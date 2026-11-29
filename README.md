@@ -78,3 +78,18 @@ git -C /tmp/l4c-configs checkout c2ce7a96e35256201526e2abb51a39d04a588b53
 ```
 
 Input is `n m` followed by `m` zero-based edge pairs. A matching output line contains a filename followed by host vertex IDs in configuration order (ring first). Upstream data format: https://github.com/near-linear-4ct/computer-checks/blob/main/FORMAT.md. The D0000 test fixture is from Yuta Inoue's MIT-licensed configuration corpus; see `third_party/near-linear-4ct-LICENSE.txt`.
+
+
+## v0.2.1 — disk-side certification and corpus audit
+
+The optional `--disk` switch requires a consistent ring-side wedge at every boundary vertex, exact interior rotations/degrees, connected interior, and the triangulated-disk Euler edge count `e = 3n-r-3`. The matcher continues searching if a candidate fails certification. The host rotation must be a valid simple spherical planar embedding; the certificate concerns its connected component only. This is **not** a D-reducibility proof or the paper's obstructing-cycle test. No graph reduction or coloring behavior changes.
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+ctest --test-dir build --output-on-failure
+./build/l4c_audit /tmp/l4c-configs/D
+./build/l4c_match --disk /tmp/l4c-configs/D < examples/k4.txt
+```
+
+`l4c_audit` reconstructs each abstract configuration, runs Boost planarity/embedding, checks the serialized rotation and disk certificate, and checks structural self-matching. It prints per-file failures and aggregate counts, exits 2 for failures and 1 for invalid input. Because the embedding is computed anew, an audit failure is not necessarily an invalid upstream pattern. The full pinned 8,200-file corpus must be audited locally; this environment tested D0000–D0003 (4/4), plus all three CTest suites (3/3). The paper's remaining topology conditions, D-reducibility/extension checking and algorithmic complexity are not certified by this tool.

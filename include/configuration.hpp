@@ -2,6 +2,7 @@
 #include "linear4color.hpp"
 #include <algorithm>
 #include <istream>
+#include <functional>
 #include <stdexcept>
 #include <string>
 namespace l4c {
@@ -46,7 +47,8 @@ inline Configuration read_configuration(std::istream& in) {
 // Checks injection, exact interior degrees/rotations and all ring edges, allowing exterior ring chords.
 // Does NOT certify the disk side, short-cycle hypotheses, or reducibility of a host occurrence.
 // Returns configuration-ID -> host-ID mapping, or empty. Both global orientations are tried.
-inline std::vector<int> match_configuration(const Configuration& c,const Adj& host){
+inline std::vector<int> match_configuration(const Configuration& c,const Adj& host,
+        const std::function<bool(const std::vector<int>&)>& accept={}){
     const int r=c.ring,n=static_cast<int>(c.rotation.size());
     if(r<3||r>=n) throw std::invalid_argument("invalid configuration");
     const int root=r;
@@ -85,7 +87,7 @@ inline std::vector<int> match_configuration(const Configuration& c,const Adj& ho
                 const auto& row=host[map[j]];
                 ok=std::find(row.begin(),row.end(),map[(j+1)%r])!=row.end();
             }
-            if(ok) return map;
+            if(ok&&(!accept||accept(map))) return map;
         }
     }
     return {};

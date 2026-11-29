@@ -1,20 +1,22 @@
-#include "configuration.hpp"
+#include "disk_certificate.hpp"
 #include <filesystem>
 #include <fstream>
 #include <iostream>
 namespace fs=std::filesystem;
 int main(int argc,char** argv){
     try{
-        if(argc!=2) throw std::invalid_argument("usage: l4c_match <.conf file or directory> < graph.txt");
+        const bool disk=argc==3&&std::string(argv[1])=="--disk";
+        if(argc!=2&&!disk) throw std::invalid_argument("usage: l4c_match [--disk] <.conf file or directory> < graph.txt");
+        const char* input=argv[disk?2:1];
         int n,m;
         if(!(std::cin>>n>>m)||n<0||m<0) throw std::invalid_argument("invalid graph header");
         l4c::Edges edges;
         for(int i=0;i<m;++i){int u,v;if(!(std::cin>>u>>v)) throw std::invalid_argument("invalid edge row");edges.emplace_back(u,v);}
         auto host=l4c::planar_embedding(n,edges);
         std::vector<fs::path> files;
-        if(fs::is_directory(argv[1])){
-            for(const auto& e:fs::directory_iterator(argv[1])) if(e.is_regular_file()&&e.path().extension()==".conf") files.push_back(e.path());
-        }else files.emplace_back(argv[1]);
+        if(fs::is_directory(input)){
+            for(const auto& e:fs::directory_iterator(input)) if(e.is_regular_file()&&e.path().extension()==".conf") files.push_back(e.path());
+        }else files.emplace_back(input);
         std::sort(files.begin(),files.end());
         if(files.empty()) throw std::invalid_argument("no configuration files");
         std::size_t matched=0,skipped=0;
@@ -23,7 +25,7 @@ int main(int argc,char** argv){
             l4c::Configuration c;
             try{if(!f) throw std::invalid_argument("cannot open file"); c=l4c::read_configuration(f);}
             catch(const std::invalid_argument& e){++skipped;std::cerr<<p<<": "<<e.what()<<'\n';continue;}
-            auto map=l4c::match_configuration(c,host);
+            auto map=l4c::match_configuration(c,host,[&](const auto& m){return !disk||l4c::certifies_disk(c,host,m);});
             if(map.empty()) continue;
             ++matched;std::cout<<p.filename().string();for(int v:map)std::cout<<' '<<v;std::cout<<'\n';
         }

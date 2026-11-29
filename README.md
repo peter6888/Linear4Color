@@ -1,4 +1,4 @@
-# Linear4Color — v0.2.2
+# Linear4Color — v0.3 development
 
 A C++17 research scaffold for reproducing the 2026 linear-time planar four-coloring algorithm. **This release is a correct-by-construction baseline, not an implementation of the paper's O(n) or O(n log n) algorithm.** It uses ordinary Kempe traversals and exact DSATUR search on a residual core. It does not guarantee practical runtime on arbitrary large planar graphs.
 
@@ -183,7 +183,7 @@ three disconnected D0000 copies selected three occurrences with zero skipped
 patterns, with vertex separation and absence of cross edges independently checked.
 
 
-## v0.2 merge scope and validation
+## v0.2 merge scope and validation (completed milestone)
 
 v0.2 is an experimental configuration-tooling milestone: parsing, structural
 matching, disk checks, corpus audit and conservative candidate packing. These
@@ -214,3 +214,66 @@ the CLI obtains these through Boost. Greedy packing is maximal for the supplied,
 successfully parsed patterns in that embedding, not maximum. Matching and packing
 have no linear-time guarantee. Short-cycle hypotheses, D-reducibility, extension
 and end-to-end complexity remain outside this release.
+
+
+## v0.3 development — fixed-boundary extension
+
+The first v0.3 module answers a finite question: for a fixed proper coloring of
+all ring vertices, can the abstract configuration's interior be colored without
+changing the ring? `l4c_extend` searches the interior with a minimum-remaining-
+colors ordering and checks every successful witness against all abstract edges.
+It does not modify a host graph or the baseline coloring executable.
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+ctest --test-dir build --output-on-failure
+
+# All boundary color classes, up to a global permutation of the four colors:
+./build/l4c_extend --census /tmp/l4c-configs/D/D0000.conf
+
+# Fixed ring colors, in configuration order, using zero-based colors:
+printf '0 1 0 1 0 2\n' | ./build/l4c_extend /tmp/l4c-configs/D/D0000.conf
+printf '0 1 0 1 0 1\n' | ./build/l4c_extend /tmp/l4c-configs/D/D0000.conf
+```
+
+Measured D0000 results:
+
+| Input | Result | Meaning |
+|---|---|---|
+| Canonical boundary census | 31 classes: 16 extended, 15 blocked, 0 unknown | Removes global color renaming only, not boundary rotations/reflections |
+| Ring `0 1 0 1 0 2` | `extended`, 5 search nodes | Full witness printed as `vertex color`; ring preserved |
+| Ring `0 1 0 1 0 1` | `blocked`, 5 search nodes | Exhaustive search found no extension with this fixed ring |
+
+Expected census line:
+
+```text
+orbits=31 extended=16 blocked=15 unknown=0 nodes=141
+```
+
+`blocked` applies only to that fixed boundary. It is **not** evidence that D0000
+is not D-reducible. This implementation does not yet model exterior Kempe
+connectivity, admissible boundary changes or the consistency condition required
+for a D-reducibility check. Those are later v0.3 milestones. No universal
+extension, reduction or linear-time claim follows from this census.
+
+Resource limits are explicit: at most 64 total vertices for fixed-boundary
+search, ring size 3–10 for a census, and a default budget of 1,000,000 search nodes.
+The census shares that budget across all boundary cases. Budget exhaustion is
+reported as `unknown`, never as `blocked`; cases after exhaustion remain unknown.
+The library accepts a custom node budget. CLI exit codes are 0 for a conclusive
+fixed search or complete census, 2 for unknown/incomplete search, and 1 for invalid
+input. A blocked fixed coloring is a conclusive result and exits 0.
+
+Validation: Release CTest **5/5** passed on Linux. The new test compares against
+an independent brute-force oracle for every proper labeled boundary of both a
+four-wheel (all 256 raw ring assignments) and D0000 (all 4,096 raw ring assignments,
+up to 256 interior assignments each). It also checks witness validity, fixed ring
+preservation, the K4 case, invalid ring input and node-budget exhaustion.
+macOS validation of this new module is pending.
+
+Upstream format research: `computer-checks/FORMAT.md` and `README.md` at commit
+`6cb85666ce89cf8bd813132e4c5dd56053e367a5` describe configuration rotations and
+cartwheel/discharging checks. They do not supply a fixed-boundary extension
+certificate in the `.conf` format. The module here is an independently written
+finite-search diagnostic, not a port of an upstream reducibility verifier.

@@ -16,6 +16,58 @@ ctest --test-dir build --output-on-failure
 
 Input: `n m` followed by `m` undirected edges (`u v`, zero-based). Simple planar graphs only; duplicate edges, loops, out-of-range endpoints and nonplanar graphs are rejected. Output: one `vertex color` line per vertex, colors 0–3. Statistics go to stderr. The result is checked independently against every input edge before return.
 
+## Visual walkthrough of v0.2
+
+The diagrams below use the D0000 fixture already exercised by the tests. They
+illustrate what the implemented checks do; the test and corpus results below
+provide the executable evidence. They do not establish D-reducibility or a
+linear-time bound.
+
+![D0000 configuration and its reflected host, with ring and interior vertices distinguished](docs/images/configuration_match.svg)
+
+**Configuration matching (v0.2.0).** The six filled boundary vertices and four
+interior vertices map injectively into the host. Exact interior degrees and cyclic
+neighbor orders must agree, allowing either global orientation. Reflection is
+covered by `configuration_match` in CTest.
+
+![An outside pendant edge passes the disk check while an inside pendant edge fails](docs/images/disk_wedges.svg)
+
+**Disk-side certification (v0.2.1).** A structural match may leave an extra edge
+inside the proposed disk. The two drawings differ only in the wedge containing
+the red pendant edge at boundary vertex 0. The outside placement passes; the
+inside placement fails the disk check for this mapping. The `disk_certificate`
+test enumerates boundary insertion positions and requires both outcomes.
+The full pinned corpus audit passed **8,200 / 8,200** on Linux and macOS;
+that audit checks structure and disk geometry, not reducibility.
+
+![Three disjoint D0000 disks selected by the packing command](docs/images/configuration_packing.svg)
+
+**Conservative packing (v0.2.2) and reproducible example.** This is the actual
+30-vertex, 63-edge graph in `examples/three_disks.txt`, not a conceptual input.
+Run from the repository root after downloading the pinned corpus:
+
+```sh
+./build/l4c_match --pack /tmp/l4c-configs/D < examples/three_disks.txt
+```
+
+Output, confirmed on Linux and macOS (the summary is written to stderr):
+
+```text
+D0000.conf 0 1 2 3 4 5 6 7 8 9
+D0000.conf 10 11 12 13 14 15 16 17 18 19
+D0000.conf 20 21 22 23 24 25 26 27 28 29
+patterns=8200 matched=3 skipped=0
+```
+
+The selected disks share no vertices and have no edges between them. CTest also
+covers rejection of adjacent occurrences and checks maximality on its fixture.
+The current Release suite passes **4 / 4** tests. The example is deliberately
+small and disconnected; it does not demonstrate scaling or simultaneous reduction.
+
+Figures are generated from the attributed D0000-derived example using
+`python docs/render_demos.py` (Python standard library only). See
+`third_party/near-linear-4ct-LICENSE.txt` for the fixture's MIT license.
+
 ## Baseline algorithm
 
 1. Canonicalize and validate edges; obtain cyclic neighbor orders using Boost's Boyer–Myrvold planarity test.

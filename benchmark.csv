@@ -1,0 +1,3 @@
+n,m,median_ms,peeled,core,search_nodes,kempe_swaps
+1000,2994,5.21842,1000,0,0,107
+10000,29994,253.793,10000,0,0,1151

@@ -1,0 +1,62 @@
+# Linear4Color — v0.1.0
+
+A C++17 research scaffold for reproducing the 2026 linear-time planar four-coloring algorithm. **This release is a correct-by-construction baseline, not an implementation of the paper's O(n) or O(n log n) algorithm.** It uses ordinary Kempe traversals and exact DSATUR search on a residual core. It does not guarantee practical runtime on arbitrary large planar graphs.
+
+## Build and run
+
+Dependencies: C++17 compiler, CMake >= 3.16, Boost Graph headers (Boyer–Myrvold planarity test). On macOS: `brew install cmake boost`; on Debian/Ubuntu: `sudo apt install cmake g++ libboost-dev`.
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+ctest --test-dir build --output-on-failure
+./build/linear4color < examples/k4.txt
+./build/l4c_bench 10000
+```
+
+Input: `n m` followed by `m` undirected edges (`u v`, zero-based). Simple planar graphs only; duplicate edges, loops, out-of-range endpoints and nonplanar graphs are rejected. Output: one `vertex color` line per vertex, colors 0–3. Statistics go to stderr. The result is checked independently against every input edge before return.
+
+## Baseline algorithm
+
+1. Canonicalize and validate edges; obtain cyclic neighbor orders using Boost's Boyer–Myrvold planarity test.
+2. Peel vertices of current degree <= 4. The queue-based peeling stage scans each edge at most a constant number of times.
+3. Color the remaining minimum-degree-five core using complete iterative DSATUR backtracking. This can take exponential time; it is not the 2026 reduction algorithm.
+4. Restore peeled vertices in reverse order. If a color is free, use it. Otherwise the four colored neighbors have distinct colors in their planar cyclic order. The two opposite-pair Kempe paths cannot both connect, since they would cross in the planar embedding. Swap the component for a disconnected pair to free a color.
+5. Verify all colors and edges.
+
+The core search is complete (finite exhaustive search, saturation-based ordering). By the four-color theorem a simple planar core is four-colorable. The degree-four extension argument preserves proper coloring, so the baseline finds a coloring for every valid finite planar input in principle, subject to resources.
+
+The library also provides `kempe_batch`: swap the union of selected two-color components for a fixed color pair in one traversal; duplicate seeds are deduplicated. This is a reusable primitive, not the compact-data-structure implementation in the paper. It assumes a valid adjacency list and proper (possibly partial) coloring. `restore_vertex` assumes a valid rotation system, proper partial coloring and at most four colored neighbors.
+
+## Complexity and measured benchmark
+
+- Input sorting: O(m log m); planarity/rotation and peeling: O(n+m).
+- Restoring vertices: O(n+m) excluding Kempe searches; up to two full traversals per restored vertex, so worst-case O(n(n+m)).
+- DSATUR core: exponential worst-case; each search node can scan the core and update neighbors.
+- A single fixed-pair batch Kempe operation: O(n+m) plus seed count.
+- Working storage: O(n+m), including the iterative search stack, ignoring implementation-dependent library overhead.
+
+`benchmark.csv` records medians of three runs of the complete baseline (including input sorting, embedding, coloring, validation) on randomly stacked triangulations generated with seed 42. These graphs peel completely and do not exercise the exponential core search. The 100,000-node benchmark attempt exceeded the session time limit; it is not reported as a measured datapoint. Neither timing nor the test suite establishes linear complexity. Timings are machine-specific.
+
+## Reproduction roadmap (not implemented)
+
+| Module | Status |
+|---|---|
+| Planarity, rotation, edge verifier, benchmark | Implemented |
+| Simple degree <= 4 reduction and Kempe restoration | Implemented |
+| Fixed-pair batched Kempe traversal | Implemented, ordinary BFS |
+| General 8,202 reducible configurations and discharging | Not implemented |
+| Non-touching configurations and obstructing-cycle recursion | Not implemented |
+| Randomized / deterministic batched extension from near-linear paper | Not implemented |
+| Recursive r-divisions, compact encodings, tabulated Kempe changes | Not implemented |
+| End-to-end O(n log n) or O(n) bound | Not achieved |
+
+The next milestone should parse and validate the upstream rotations and degree constraints, match configurations in planar embeddings, then implement the paper's obstructing-cycle and simultaneous-reduction machinery. After implementing its extension algorithm, reproduce the linear-time paper's recursive divisions, boundary connectivity and tabulation. Avoid substituting this DSATUR baseline for any of those proof-dependent steps.
+
+## References and upstream data
+
+- Inoue, Kawarabayashi, Miyashita, Mohar, Thomassen, Thorup, *The Four Color Theorem with Linearly Many Reducible Configurations and Near-Linear Time Coloring*, https://arxiv.org/abs/2603.24880 (v3).
+- Same authors, *Four-Coloring Planar Graphs in Linear Time*, https://arxiv.org/abs/2610.39753 (v1).
+- Official verification repositories: https://github.com/near-linear-4ct . Configuration data: https://github.com/near-linear-4ct/reducible-configurations ; discharging rules: https://github.com/near-linear-4ct/discharging-rules .
+
+The public repository descriptions were checked, but the build container had no GitHub network access. No upstream data or code is bundled; no upstream check was executed. Review the individual upstream licenses before vendoring. The present source code is independently written.

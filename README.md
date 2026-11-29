@@ -102,7 +102,8 @@ The library also provides `kempe_batch`: swap the union of selected two-color co
 | Conservative non-touching candidate batches | Implemented; stronger separation than the paper may require |
 | Fixed-boundary extension and small-ring census | Implemented, budgeted exact search |
 | Concrete exterior components, single/multi-step swaps and replay | Implemented, bounded search for a supplied disk-certified host |
-| D-reducibility, discharging and special cases outside the D corpus | Not implemented |
+| Complementary noncrossing boundary partitions and sufficient certificates | Implemented for small rings; 11 D0000 boundary classes remain unresolved |
+| Full D-reducibility, discharging and special cases outside the D corpus | Not implemented |
 | Obstructing-cycle recursion and simultaneous reductions | Not implemented |
 | Randomized / deterministic batched extension from near-linear paper | Not implemented |
 | Recursive r-divisions, compact encodings, tabulated Kempe changes | Not implemented |
@@ -437,12 +438,120 @@ checked. Search-node counts do not include component traversal or input checking
 
 Neither `depth_limit` nor `exhausted` is a proof about other possible exterior
 graphs. In particular, this does not implement universal D-reducibility checks.
-There is no quotient by color renaming, no abstract exterior enumeration and no
-simultaneous reduction or linear-time bound.
+There is no quotient by color renaming in this concrete sequence search and no
+simultaneous reduction or linear-time bound. The next module separately enumerates
+a conservative abstraction of boundary connectivity.
 
 Validation: Linux Release CTest **7/7** passed. The sequence test independently
 computes a shortest path with a separate transitive-closure-based BFS oracle and
 confirms length 2. It checks depth-0/depth-1 failure, state/node-budget exhaustion,
 V2 round-trip serialization, rejection of reversed/missing/tampered steps and bad
 final colors, and compatibility with the prior V1 example. macOS validation of
-the new sequence module is pending.
+the new sequence module subsequently passed all seven tests on macOS and reproduced
+the two-step search and replay result (user-reported).
+
+
+## v0.3 development — abstract complementary connectivity
+
+`l4c_abstract` goes beyond a supplied exterior graph: it enumerates a conservative
+set of possible two-color connectivity partitions on the ring. A block contains
+all ring vertices belonging to one exterior component for that color pair.
+Non-pair vertices have label `-1`. Block labels use canonical restricted-growth
+order. Ring edges whose endpoints both belong to the pair force those endpoints
+into the same block.
+
+![Complementary exterior components cannot interleave on the ring](docs/images/abstract_partitions.svg)
+
+Checking one color pair independently is too weak. For complementary pairs such
+as `(0,2)` and `(1,3)`, their components are vertex-disjoint in the same exterior
+disk. Their boundary partitions therefore must be jointly noncrossing: disjoint
+blocks cannot have alternating endpoints around the ring. The tool checks all
+jointly noncrossing pairs of partitions. This is an **overapproximation** of
+realizable colored exteriors, not a claim that every enumerated state is realizable.
+Regenerate the illustration with `python docs/render_abstract_demo.py`.
+
+### The sufficient condition and its quantifiers
+
+For one fixed proper ring coloring and one split of the four colors into two
+pairs, the tool requires:
+
+> For every enumerated joint connectivity state, there exists a choice of one
+> of the two pairs and a union of its blocks whose swap gives a ring coloring
+> with a proper extension to the abstract disk.
+
+Each successful state has its own explicit swap mask and full extension witness.
+The chosen pair and mask may differ between states. One successful state is
+insufficient: the certificate must cover the entire enumerated set, in canonical
+order. The independent verifier re-enumerates that set and checks every witness
+without invoking the extension search.
+
+Why this is sufficient for the fixed ring coloring: an actual disk-certified
+host occurrence has no interior neighbors outside its disk and boundary. After
+deleting the interior, the two complementary pairs induce one of the enumerated
+joint partitions. Ring edges force merges; disjoint paths with alternating
+boundary endpoints cannot coexist in a disk, so crossing states are excluded.
+Swapping every actual exterior component associated with the selected blocks
+preserves the exterior coloring. The recorded extension agrees with the resulting
+ring and checks all abstract disk edges. Together they form a proper host coloring.
+This argument assumes the mapped occurrence passes the existing disk/degree checks.
+It is a sufficient test, not the full D-reducibility consistency algorithm.
+
+### Reproducible results
+
+```sh
+./build/l4c_abstract examples/D0000.conf
+printf '0 1 0 1 2 3 0 2\n' | ./build/l4c_abstract --certify examples/D0000.conf > /tmp/l4c-abstract.txt
+./build/l4c_abstract --verify examples/D0000.conf /tmp/l4c-abstract.txt
+```
+
+The certify input is six ring colors followed by the chosen pair `(0,2)`; its
+complement is `(1,3)`. Measured Linux results:
+
+```text
+orbits=31 fixed=16 complementary=4 unresolved=11 unknown=0 nodes=1934
+status=certified partitions=12 nodes=102
+verified partitions=12
+```
+
+| D0000 boundary classes | Count | What was checked |
+|---|---:|---|
+| Fixed ring extends directly | 16 | Explicit proper interior coloring |
+| Complementary certificate passes | 4 | Every joint state for a chosen split has a swap/extension witness |
+| Unresolved by this sufficient test | 11 | No passing split among `(0,1)/(2,3)`, `(0,2)/(1,3)`, `(0,3)/(1,2)` |
+| Unknown due to budget | 0 | Search completed within the configured node budget |
+
+For example, ring `0 1 0 1 2 3` cannot extend directly. Neither `(0,2)` alone
+nor `(1,3)` alone passes the one-pair universal test, but their joint planarity
+constraint yields a 12-state certificate. The 11 unresolved classes are **not**
+counterexamples to reducibility: abstract states may be unrealizable, and longer
+or consistency-based transformations are not checked by this sufficient test.
+The D0000 D-reducibility verification is therefore still incomplete.
+
+### Certificate format, limits and validation
+
+`L4C_COMPLEMENT_V1` is followed by a line containing `ring_size ring_colors...`,
+a line containing `a b joint_state_count`, and one witness line per joint state.
+Each witness line contains `r` labels for the first partition, `r` for its
+complement, a pair-choice bit (0 first / 1 complement), a block mask, then
+`vertex_count full_configuration_colors...`. The file is checked against the
+supplied configuration. Missing/duplicate states, wrong masks and invalid
+boundary/interior colors are rejected.
+
+Limits: ring size 3–10, at most 64 configuration vertices, and 1,000,000 shared
+extension-search nodes per CLI invocation. The census shares this budget across
+all boundary classes and three splits. Enumeration/embedding/validation work is
+not included in that node count. The library accepts a custom node budget.
+CLI exit codes: 0 for completed census, successful certification or valid replay;
+1 for invalid input/record; 2 for unknown due to budget; 3 for an unresolved
+`--certify` request. A completed census may include unresolved classes.
+
+Linux Release CTest **8/8** passed. Tests compare all pair partitions for all 31
+canonical proper six-vertex boundaries against a separately filtered exhaustive
+set-partition oracle; compare joint states against an independent crossing
+predicate; check noncrossing counts 14 and 42 for four/five separated terminals;
+check actual exterior projections from both prior fixtures are included; reject
+missing/duplicate/tampered certificate witnesses; and instantiate one abstract
+witness as actual Kempe operations for replay by the concrete sequence verifier.
+The earlier sequence module is verified on Linux and macOS. macOS validation of
+this new abstract module is pending. No full-corpus reducibility audit or
+end-to-end complexity claim is made.

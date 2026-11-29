@@ -93,3 +93,36 @@ ctest --test-dir build --output-on-failure
 ```
 
 `l4c_audit` reconstructs each abstract configuration, runs Boost planarity/embedding, checks the serialized rotation and disk certificate, and checks structural self-matching. It prints per-file failures and aggregate counts, exits 2 for failures and 1 for invalid input. Because the embedding is computed anew, an audit failure is not necessarily an invalid upstream pattern. The full pinned 8,200-file corpus must be audited locally; this environment tested D0000–D0003 (4/4), plus all three CTest suites (3/3). The paper's remaining topology conditions, D-reducibility/extension checking and algorithmic complexity are not certified by this tool.
+
+## v0.2.2 — conservative configuration packing
+
+`l4c_match --pack` repeatedly selects disk-certified occurrences. Every selected
+occurrence includes its full ring and interior; no two selected occurrences share
+vertices or have a host edge between them. Output uses the existing filename plus
+configuration-order host IDs, with repeated filenames allowed.
+
+```sh
+./build/l4c_match --pack /tmp/l4c-configs/D < graph.txt
+```
+
+The greedy order is sorted filenames, then the matcher's vertex/orientation/shift
+order. Each pattern is exhausted before moving to the next. Because blocked
+vertices only accumulate, the result is maximal among disk-certified occurrences
+of successfully parsed input patterns in this embedding. It need not be maximum,
+need not contain a linear fraction of the graph, and may be stricter than the
+paper's non-touching condition. Empty output is valid. The operation repeatedly
+rescans the host and has no linear-time guarantee. `matched` counts selected
+occurrences in this mode; skipped patterns retain exit code 2.
+
+This prepares candidate batches only: it performs no contraction, deletion,
+D-reducibility check, obstructing-cycle test, or coloring extension. The baseline
+coloring executable is unchanged.
+
+The user independently reported the pinned v0.2.1 corpus audit passing all 8,200
+patterns on macOS, with all three prior CTest suites passing. This is evidence for
+structural/disk checks, not a proof of reducibility or the end-to-end algorithm.
+
+v0.2.2 validation in Linux/GCC 14.2 Release: CTest 4/4 passed; pinned
+corpus audit `patterns=8200 passed=8200 failed=0`; full-corpus `--pack` on
+three disconnected D0000 copies selected three occurrences with zero skipped
+patterns, with vertex separation and absence of cross edges independently checked.

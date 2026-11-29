@@ -60,3 +60,21 @@ The next milestone should parse and validate the upstream rotations and degree c
 - Official verification repositories: https://github.com/near-linear-4ct . Configuration data: https://github.com/near-linear-4ct/reducible-configurations ; discharging rules: https://github.com/near-linear-4ct/discharging-rules .
 
 The public repository descriptions were checked, but the build container had no GitHub network access. No upstream data or code is bundled; no upstream check was executed. Review the individual upstream licenses before vendoring. The present source code is independently written.
+
+
+## v0.2.0 — configuration matching (experimental)
+
+`l4c_match` reads the upstream `.conf` format and searches a planar rotation system for an injective occurrence preserving interior degrees and cyclic neighbor order, in both orientations. It checks ring edges and reports one candidate per pattern. It does **not** yet certify the disk side or the paper's short-cycle hypotheses, perform reductions, implement discharging, or replace DSATUR. Disconnected interiors or unused ring vertices are reported as unsupported; exit code 2 indicates skipped patterns. No linear-time claim is made. The full 8,200-pattern corpus has not been tested.
+
+Build and run:
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+ctest --test-dir build --output-on-failure
+git clone https://github.com/near-linear-4ct/reducible-configurations.git /tmp/l4c-configs
+git -C /tmp/l4c-configs checkout c2ce7a96e35256201526e2abb51a39d04a588b53
+./build/l4c_match /tmp/l4c-configs/D < examples/k4.txt
+```
+
+Input is `n m` followed by `m` zero-based edge pairs. A matching output line contains a filename followed by host vertex IDs in configuration order (ring first). Upstream data format: https://github.com/near-linear-4ct/computer-checks/blob/main/FORMAT.md. The D0000 test fixture is from Yuta Inoue's MIT-licensed configuration corpus; see `third_party/near-linear-4ct-LICENSE.txt`.

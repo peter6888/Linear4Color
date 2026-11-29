@@ -69,6 +69,7 @@ std::vector<int> component(const Adj& adj,const std::vector<int>& c,int seed,int
     return q;
 }
 }
+Adj planar_embedding(int n,const Edges& e) { return embed(n,e); }
 bool valid(int n,const Edges& e,const std::vector<int>& c) {
     if(n<0||c.size()!=static_cast<std::size_t>(n))return false;
     for(int k:c)if(k<0||k>3)return false;

@@ -12,6 +12,7 @@ struct Stats {
 struct Result { std::vector<int> colors; Stats stats; };
 // Requires a simple planar graph, vertices 0..n-1. Throws for invalid/nonplanar input.
 Result color(int n, const Edges& edges);
+Adj planar_embedding(int n, const Edges& edges);
 bool valid(int n, const Edges& edges, const std::vector<int>& colors);
 // Restore an uncolored vertex with <=4 colored neighbors, in embedding order.
 // -1 denotes an inactive vertex. Requires a proper partial coloring and planar rotation.

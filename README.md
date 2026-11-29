@@ -1,4 +1,4 @@
-# Linear4Color — v0.1.0
+# Linear4Color — v0.2.2
 
 A C++17 research scaffold for reproducing the 2026 linear-time planar four-coloring algorithm. **This release is a correct-by-construction baseline, not an implementation of the paper's O(n) or O(n log n) algorithm.** It uses ordinary Kempe traversals and exact DSATUR search on a residual core. It does not guarantee practical runtime on arbitrary large planar graphs.
 
@@ -15,6 +15,58 @@ ctest --test-dir build --output-on-failure
 ```
 
 Input: `n m` followed by `m` undirected edges (`u v`, zero-based). Simple planar graphs only; duplicate edges, loops, out-of-range endpoints and nonplanar graphs are rejected. Output: one `vertex color` line per vertex, colors 0–3. Statistics go to stderr. The result is checked independently against every input edge before return.
+
+## Visual walkthrough of v0.2
+
+The diagrams below use the D0000 fixture already exercised by the tests. They
+illustrate what the implemented checks do; the test and corpus results below
+provide the executable evidence. They do not establish D-reducibility or a
+linear-time bound.
+
+![D0000 configuration and its reflected host, with ring and interior vertices distinguished](docs/images/configuration_match.svg)
+
+**Configuration matching (v0.2.0).** The six filled boundary vertices and four
+interior vertices map injectively into the host. Exact interior degrees and cyclic
+neighbor orders must agree, allowing either global orientation. Reflection is
+covered by `configuration_match` in CTest.
+
+![An outside pendant edge passes the disk check while an inside pendant edge fails](docs/images/disk_wedges.svg)
+
+**Disk-side certification (v0.2.1).** A structural match may leave an extra edge
+inside the proposed disk. The two drawings differ only in the wedge containing
+the red pendant edge at boundary vertex 0. The outside placement passes; the
+inside placement fails the disk check for this mapping. The `disk_certificate`
+test enumerates boundary insertion positions and requires both outcomes.
+The full pinned corpus audit passed **8,200 / 8,200** on Linux and macOS;
+that audit checks structure and disk geometry, not reducibility.
+
+![Three disjoint D0000 disks selected by the packing command](docs/images/configuration_packing.svg)
+
+**Conservative packing (v0.2.2) and reproducible example.** This is the actual
+30-vertex, 63-edge graph in `examples/three_disks.txt`, not a conceptual input.
+Run from the repository root after downloading the pinned corpus:
+
+```sh
+./build/l4c_match --pack /tmp/l4c-configs/D < examples/three_disks.txt
+```
+
+Output, confirmed on Linux and macOS (the summary is written to stderr):
+
+```text
+D0000.conf 0 1 2 3 4 5 6 7 8 9
+D0000.conf 10 11 12 13 14 15 16 17 18 19
+D0000.conf 20 21 22 23 24 25 26 27 28 29
+patterns=8200 matched=3 skipped=0
+```
+
+The selected disks share no vertices and have no edges between them. CTest also
+covers rejection of adjacent occurrences and checks maximality on its fixture.
+The current Release suite passes **4 / 4** tests. The example is deliberately
+small and disconnected; it does not demonstrate scaling or simultaneous reduction.
+
+Figures are generated from the attributed D0000-derived example using
+`python docs/render_demos.py` (Python standard library only). See
+`third_party/near-linear-4ct-LICENSE.txt` for the fixture's MIT license.
 
 ## Baseline algorithm
 
@@ -38,20 +90,23 @@ The library also provides `kempe_batch`: swap the union of selected two-color co
 
 `benchmark.csv` records medians of three runs of the complete baseline (including input sorting, embedding, coloring, validation) on randomly stacked triangulations generated with seed 42. These graphs peel completely and do not exercise the exponential core search. The 100,000-node benchmark attempt exceeded the session time limit; it is not reported as a measured datapoint. Neither timing nor the test suite establishes linear complexity. Timings are machine-specific.
 
-## Reproduction roadmap (not implemented)
+## Reproduction roadmap
 
 | Module | Status |
 |---|---|
 | Planarity, rotation, edge verifier, benchmark | Implemented |
 | Simple degree <= 4 reduction and Kempe restoration | Implemented |
 | Fixed-pair batched Kempe traversal | Implemented, ordinary BFS |
-| General 8,202 reducible configurations and discharging | Not implemented |
-| Non-touching configurations and obstructing-cycle recursion | Not implemented |
+| Parse and structurally match the pinned 8,200-file D corpus | Implemented; full structural/disk audit passed |
+| Disk-side certification | Implemented, subject to documented embedding assumptions |
+| Conservative non-touching candidate batches | Implemented; stronger separation than the paper may require |
+| D-reducibility, discharging and special cases outside the D corpus | Not implemented |
+| Obstructing-cycle recursion and simultaneous reductions | Not implemented |
 | Randomized / deterministic batched extension from near-linear paper | Not implemented |
 | Recursive r-divisions, compact encodings, tabulated Kempe changes | Not implemented |
 | End-to-end O(n log n) or O(n) bound | Not achieved |
 
-The next milestone should parse and validate the upstream rotations and degree constraints, match configurations in planar embeddings, then implement the paper's obstructing-cycle and simultaneous-reduction machinery. After implementing its extension algorithm, reproduce the linear-time paper's recursive divisions, boundary connectivity and tabulation. Avoid substituting this DSATUR baseline for any of those proof-dependent steps.
+The v0.2 milestone covers configuration inspection and candidate selection. The next research milestone is to implement and verify the paper's reducibility/extension machinery, topology prerequisites and simultaneous reductions. After implementing its extension algorithm, reproduce the linear-time paper's recursive divisions, boundary connectivity and tabulation. Avoid substituting this DSATUR baseline for any of those proof-dependent steps.
 
 ## References and upstream data
 
@@ -59,4 +114,103 @@ The next milestone should parse and validate the upstream rotations and degree c
 - Same authors, *Four-Coloring Planar Graphs in Linear Time*, https://arxiv.org/abs/2610.39753 (v1).
 - Official verification repositories: https://github.com/near-linear-4ct . Configuration data: https://github.com/near-linear-4ct/reducible-configurations ; discharging rules: https://github.com/near-linear-4ct/discharging-rules .
 
-The public repository descriptions were checked, but the build container had no GitHub network access. No upstream data or code is bundled; no upstream check was executed. Review the individual upstream licenses before vendoring. The present source code is independently written.
+The pinned upstream D corpus is downloaded separately and was audited in full (8,200 files). That audit checks structural matching and disk certificates, not the upstream reducibility proof. The D0000 test fixture and derived example graph are attributed below; the full corpus is not bundled. Review the individual upstream licenses before vendoring more data. The present implementation is independently written.
+
+
+## v0.2.0 — configuration matching (experimental)
+
+`l4c_match` reads the upstream `.conf` format and searches a planar rotation system for an injective occurrence preserving interior degrees and cyclic neighbor order, in both orientations. It checks ring edges and reports one candidate per pattern. It does **not** yet certify the disk side or the paper's short-cycle hypotheses, perform reductions, implement discharging, or replace DSATUR. Disconnected interiors or unused ring vertices are reported as unsupported; exit code 2 indicates skipped patterns. No linear-time claim is made. The full pinned 8,200-pattern corpus subsequently passed the v0.2.1/v0.2.2 audit.
+
+Build and run:
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+ctest --test-dir build --output-on-failure
+git clone https://github.com/near-linear-4ct/reducible-configurations.git /tmp/l4c-configs
+git -C /tmp/l4c-configs checkout c2ce7a96e35256201526e2abb51a39d04a588b53
+./build/l4c_match /tmp/l4c-configs/D < examples/k4.txt
+```
+
+Input is `n m` followed by `m` zero-based edge pairs. A matching output line contains a filename followed by host vertex IDs in configuration order (ring first). Upstream data format: https://github.com/near-linear-4ct/computer-checks/blob/main/FORMAT.md. The D0000 test fixture is from Yuta Inoue's MIT-licensed configuration corpus; see `third_party/near-linear-4ct-LICENSE.txt`.
+
+
+## v0.2.1 — disk-side certification and corpus audit
+
+The optional `--disk` switch requires a consistent ring-side wedge at every boundary vertex, exact interior rotations/degrees, connected interior, and the triangulated-disk Euler edge count `e = 3n-r-3`. The matcher continues searching if a candidate fails certification. The host rotation must be a valid simple spherical planar embedding; the certificate concerns its connected component only. This is **not** a D-reducibility proof or the paper's obstructing-cycle test. No graph reduction or coloring behavior changes.
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+ctest --test-dir build --output-on-failure
+./build/l4c_audit /tmp/l4c-configs/D
+./build/l4c_match --disk /tmp/l4c-configs/D < examples/k4.txt
+```
+
+`l4c_audit` reconstructs each abstract configuration, runs Boost planarity/embedding, checks the serialized rotation and disk certificate, and checks structural self-matching. It prints per-file failures and aggregate counts, exits 2 for failures and 1 for invalid input. Because the embedding is computed anew, an audit failure is not necessarily an invalid upstream pattern. The full pinned 8,200-file corpus passed locally on macOS and in the Linux v0.2.2 validation; the current CTest suite has four passing tests. The paper's remaining topology conditions, D-reducibility/extension checking and algorithmic complexity are not certified by this tool.
+
+## v0.2.2 — conservative configuration packing
+
+`l4c_match --pack` repeatedly selects disk-certified occurrences. Every selected
+occurrence includes its full ring and interior; no two selected occurrences share
+vertices or have a host edge between them. Output uses the existing filename plus
+configuration-order host IDs, with repeated filenames allowed.
+
+```sh
+./build/l4c_match --pack /tmp/l4c-configs/D < examples/three_disks.txt
+```
+
+The greedy order is sorted filenames, then the matcher's vertex/orientation/shift
+order. Each pattern is exhausted before moving to the next. Because blocked
+vertices only accumulate, the result is maximal among disk-certified occurrences
+of successfully parsed input patterns in this embedding. It need not be maximum,
+need not contain a linear fraction of the graph, and may be stricter than the
+paper's non-touching condition. Empty output is valid. The operation repeatedly
+rescans the host and has no linear-time guarantee. `matched` counts selected
+occurrences in this mode; skipped patterns retain exit code 2.
+
+This prepares candidate batches only: it performs no contraction, deletion,
+D-reducibility check, obstructing-cycle test, or coloring extension. The baseline
+coloring executable is unchanged.
+
+The user independently reported the pinned v0.2.1 corpus audit passing all 8,200
+patterns on macOS, with all three prior CTest suites passing. This is evidence for
+structural/disk checks, not a proof of reducibility or the end-to-end algorithm.
+
+v0.2.2 validation in Linux/GCC 14.2 Release: CTest 4/4 passed; pinned
+corpus audit `patterns=8200 passed=8200 failed=0`; full-corpus `--pack` on
+three disconnected D0000 copies selected three occurrences with zero skipped
+patterns, with vertex separation and absence of cross edges independently checked.
+
+
+## v0.2 merge scope and validation
+
+v0.2 is an experimental configuration-tooling milestone: parsing, structural
+matching, disk checks, corpus audit and conservative candidate packing. These
+features do not change the baseline coloring algorithm. Completion of the full
+linear-time coloring algorithm is a later milestone, not a v0.2 merge requirement.
+The repository's default branch is `main`.
+
+Before merging, build in Release mode, run all four CTest suites, audit the pinned
+corpus, and run these CLI examples from the repository root:
+
+```sh
+./build/l4c_audit /tmp/l4c-configs/D
+./build/l4c_match --pack /tmp/l4c-configs/D < examples/k4.txt
+./build/l4c_match --pack /tmp/l4c-configs/D < examples/three_disks.txt
+```
+
+Expected summaries are respectively `patterns=8200 passed=8200 failed=0`,
+`patterns=8200 matched=0 skipped=0`, and
+`patterns=8200 matched=3 skipped=0`. The last command also prints three mappings.
+`examples/three_disks.txt` contains three disconnected copies of the MIT-licensed
+D0000 fixture (copyright 2026 Yuta Inoue); see
+`third_party/near-linear-4ct-LICENSE.txt`. It is a reproducible positive example,
+not a scaling benchmark or a test of the paper's reduction algorithm.
+
+Release validation has passed on Linux (GCC 14.2) and macOS (user-reported build
+and CTest). Disk certification assumes valid simple spherical planar rotations;
+the CLI obtains these through Boost. Greedy packing is maximal for the supplied,
+successfully parsed patterns in that embedding, not maximum. Matching and packing
+have no linear-time guarantee. Short-cycle hypotheses, D-reducibility, extension
+and end-to-end complexity remain outside this release.

@@ -41,8 +41,8 @@ def invoke(command, timeout):
     return result
 
 
-def check_proof(executable, config, proof, timeout):
-    result = invoke([str(executable), "--verify", str(config), str(proof)], timeout)
+def check_proof(executable, config, proof, timeout, extra_flags=()):
+    result = invoke([str(executable), *extra_flags, "--verify", str(config), str(proof)], timeout)
 
     def timed(info):
         info["verification_seconds"] = result["seconds"]
@@ -70,8 +70,8 @@ def check_proof(executable, config, proof, timeout):
                   "proof_sha256": sha256(proof)})
 
 
-def detect_limits(executable, timeout):
-    result = invoke([str(executable), "--limits"], min(timeout, 5))
+def detect_limits(executable, timeout, extra_flags=()):
+    result = invoke([str(executable), *extra_flags, "--limits"], min(timeout, 5))
     try:
         data = fields(result["stdout"])
         low, high, vertices = (int(data[k]) for k in ("ring_min", "ring_max", "vertices_max"))
@@ -83,7 +83,7 @@ def detect_limits(executable, timeout):
         return {"ring_min": 3, "ring_max": 10, "vertices_max": 64, "source": "legacy_fallback"}
 
 
-def audit_one(config, output, executable, timeout, resume=False, verify_only=False, limits=None):
+def audit_one(config, output, executable, timeout, resume=False, verify_only=False, limits=None, extra_flags=()):
     started = time.monotonic()
     limits = limits or {"ring_min": 3, "ring_max": 10, "vertices_max": 64}
     row = {"file": config.name, "config_sha256": sha256(config), "generation_seconds": 0.0, "verification_seconds": 0.0}
@@ -111,7 +111,7 @@ def audit_one(config, output, executable, timeout, resume=False, verify_only=Fal
         return finish()
     proof = output / (config.name + ".closure")
     def verified():
-        info = check_proof(executable, config, proof, timeout)
+        info = check_proof(executable, config, proof, timeout, extra_flags)
         for key in ("verification_seconds", "proof_read_seconds", "proof_check_seconds"):
             if key in info:
                 row[key] = row.get(key, 0.0) + info.pop(key)
@@ -127,7 +127,7 @@ def audit_one(config, output, executable, timeout, resume=False, verify_only=Fal
     elif verify_only:
         row.update(status="missing_certificate")
         return finish()
-    result = invoke([str(executable), str(config)], timeout)
+    result = invoke([str(executable), *extra_flags, str(config)], timeout)
     row["generation_seconds"] = result["seconds"]
     if result.get("timeout"):
         row.update(status="search_timeout")
@@ -173,12 +173,22 @@ def main(argv=None):
     parser.add_argument("--executable", type=Path, default=Path("build/l4c_closure"))
     parser.add_argument("--timeout", type=float, default=30, help="wall seconds per search or verification subprocess")
     parser.add_argument("--limit", type=int, help="select only the first N sorted configuration filenames")
+    parser.add_argument("--ring-size", type=int, help="select only matching well-formed ring headers before applying --limit")
+    parser.add_argument("--experimental-ring12", action="store_true", help="explicitly enable the engine's ring-12 trial mode")
+    parser.add_argument("--move-budget", type=int, help="explicit candidate-mask budget per generation subprocess")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--resume", action="store_true", help="reverify complete saved proofs; retry other supported cases")
     mode.add_argument("--verify-only", action="store_true", help="verify saved proofs without any search")
     args = parser.parse_args(argv)
     if args.timeout <= 0 or args.limit is not None and args.limit < 0:
         parser.error("timeout must be positive and limit nonnegative")
+    if args.ring_size is not None and not 3 <= args.ring_size <= 10000:
+        parser.error("ring size must be in 3..10000")
+    if args.move_budget is not None and not 0 <= args.move_budget < 2**64:
+        parser.error("move budget must be a nonnegative uint64 integer")
+    extra_flags = ["--experimental-ring12"] if args.experimental_ring12 else []
+    if args.move_budget is not None:
+        extra_flags += ["--move-budget", str(args.move_budget)]
     run_started = time.monotonic()
     directory, output, executable = args.directory.resolve(), args.output.resolve(), args.executable.resolve()
     if not directory.is_dir() or not executable.is_file():
@@ -186,7 +196,22 @@ def main(argv=None):
     files = sorted(p for p in directory.glob("*.conf") if p.is_file())
     if not files:
         parser.error("no configuration files")
-    selected = files if args.limit is None else files[:args.limit]
+    matched, filter_invalid = files, []
+    if args.ring_size is not None:
+        matched = []
+        for path in files:
+            try:
+                tokens = path.read_text().split()
+                n, ring = int(tokens[0]), int(tokens[1])
+                if not 3 <= ring < n <= 10000:
+                    raise ValueError("invalid header")
+            except (ValueError, IndexError, UnicodeError):
+                filter_invalid.append(path.name)
+                continue
+            if ring == args.ring_size:
+                matched.append(path)
+    selected = matched if args.limit is None else matched[:args.limit]
+    scope = ("all_discovered" if len(selected) == len(files) else "filename_prefix") if args.ring_size is None else ("ring_filter" if len(selected) == len(matched) else "ring_filter_prefix")
     output.mkdir(parents=True, exist_ok=True)
     # POSIX advisory lock: released even when the process is interrupted/killed.
     with (output / ".audit.lock").open("a+") as lock:
@@ -201,14 +226,17 @@ def main(argv=None):
                     raise ValueError("different manifest format")
             except (ValueError, AttributeError):
                 parser.error("output contains an unrelated or malformed manifest.json; choose another output directory")
-        limits = detect_limits(executable, args.timeout)
+        limits = detect_limits(executable, args.timeout, extra_flags)
+        if args.experimental_ring12 and limits["ring_max"] < 12:
+            parser.error("executable does not report ring-12 capability; rebuild it before enabling this trial")
         report = {"format": FORMAT, "engine_limits": limits, "started_utc": datetime.now(timezone.utc).isoformat(),
                   "directory": str(directory), "source_commit": source_revision(directory),
                   "executable": str(executable), "tool_sha256": sha256(executable),
                   "audit_script_sha256": sha256(Path(__file__)),
                   "mode": "verify-only" if args.verify_only else "resume" if args.resume else "search",
-                  "timeout_seconds": args.timeout, "discovered": len(files), "selected": len(selected),
-                  "scope": "all_discovered" if len(selected) == len(files) else "filename_prefix",
+                  "timeout_seconds": args.timeout, "discovered": len(files), "matched": len(matched), "selected": len(selected),
+                  "engine_flags": extra_flags, "filter_ring_size": args.ring_size, "filter_invalid_headers": filter_invalid,
+                  "scope": scope,
                   "rows": []}
 
         def checkpoint():
@@ -221,10 +249,10 @@ def main(argv=None):
             atomic_text(manifest, json.dumps(report, indent=2, sort_keys=True) + "\n")
 
         checkpoint()
-        print(f"discovered={len(files)} selected={len(selected)} mode={report['mode']}", flush=True)
+        print(f"discovered={len(files)} matched={len(matched)} selected={len(selected)} mode={report['mode']}", flush=True)
         try:
             for config in selected:
-                row = audit_one(config, output, executable, args.timeout, args.resume, args.verify_only, limits)
+                row = audit_one(config, output, executable, args.timeout, args.resume, args.verify_only, limits, extra_flags)
                 report["rows"].append(row)
                 processed = len(report["rows"])
                 if row["status"] != "unsupported" or processed % 100 == 0:

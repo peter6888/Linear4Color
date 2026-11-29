@@ -11,7 +11,7 @@ inline std::vector<int> canonical_ring(const std::vector<int>& ring){
     return out;
 }
 inline std::vector<std::vector<int>> boundary_orbits(int r){
-    if(r<3||r>max_enumerated_ring)throw std::invalid_argument("closure supports ring 3..11");
+    if(r<3||r>max_enumerated_ring)throw std::invalid_argument("closure supports ring 3..12");
     std::vector<std::vector<int>> out;std::vector<int> ring(r,0);
     std::function<void(int,int)> visit=[&](int i,int highest){
         if(i==r){if(ring.back()!=ring.front())out.push_back(ring);return;}

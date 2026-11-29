@@ -140,3 +140,13 @@ are exhaustively compared with the former Cartesian/filter method across all
 canonical proper rings through size 11 and every color pair. This optimization
 changes neither accepted coverage nor the requirement for strict rank descent.
 See [the recurrence and proof-check timing](closure_latency.md).
+
+
+## Experimental library bound
+
+The library can enumerate ring=12, but the normal closure CLI advertises and
+accepts only ring≤11. `--experimental-ring12` is required for both generation and
+verification of ring-12 cases. The V1 representation and rank argument are
+unchanged. Per-size templates are generated lazily with thread-safe once guards;
+the 12-run table has 1,428 entries and is not initialized by normal ring≤11 work.
+This does not certify all ring-12 configurations; see the [four-case pilot](ring12_trial.md).

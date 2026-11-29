@@ -8,7 +8,7 @@ int main(int argc,char** argv){
     require(argc==2);
     // Every color pair for every proper canonical ring through size 11,
     // including both complementary orientations and exact serialized order.
-    for(int r=3;r<=max_enumerated_ring;++r)for(const auto& ring:boundary_orbits(r)){
+    for(int r=3;r<=11;++r)for(const auto& ring:boundary_orbits(r)){
         for(int a=0;a<4;++a)for(int b=a+1;b<4;++b){
             auto old=complementary_partitions_cartesian(ring,a,b);
             auto direct=complementary_partitions(ring,a,b);

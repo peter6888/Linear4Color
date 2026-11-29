@@ -154,3 +154,18 @@ subprocess times. See [timing definitions and measurements](closure_latency.md).
 
 The current Linux suite has 12 CTest entries (including the Python batch suite),
 and the latest case-by-case validation preserves all 292 old proof hashes.
+
+
+## Opt-in sample selection
+
+`--experimental-ring12` forwards the explicit engine trial flag to capability
+queries, generation and verification. It fails early if the executable cannot
+report ring-12 support. `--move-budget N` forwards an explicit nonnegative uint64
+candidate limit; default generation budgets remain unchanged.
+
+`--ring-size N` selects matching well-formed headers before `--limit`. Additional
+manifest fields are `matched`, `filter_ring_size`, `filter_invalid_headers`,
+`engine_flags`, and the explicit `ring_filter` / `ring_filter_prefix` scope.
+Invalid headers excluded by this filter are named in the manifest, not silently
+counted as validated. The default unfiltered audit remains ring≤11. See the
+[limited ring-12 pilot](ring12_trial.md); only four of 779 ring-12 files were tested.

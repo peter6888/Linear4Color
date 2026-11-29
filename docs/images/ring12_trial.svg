@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 410" role="img" aria-labelledby="title desc">
+<title id="title">Ring-12 trial: explicit budgets and complete coverage</title>
+<desc id="desc">D0026 has 22144 boundary classes. A 50-million-move budget yields an unknown result with 15986 classes covered by a valid partial certificate. Allowing 100 million completes using 57440935 moves. Only four of 779 ring-12 files were tested.</desc>
+<rect width="1000" height="410" rx="16" fill="#f6f8fc"/>
+<text x="30" y="39" font-family="Arial, sans-serif" font-size="24" fill="#16243b">D0026 ring-12 trial: explicit budgets, explicit coverage</text>
+<text x="30" y="88" font-family="Arial, sans-serif" font-size="18" fill="#334155">50M candidates allowed: unknown, valid partial certificate</text>
+<rect x="30" y="105" width="940" height="35" rx="5" fill="#e2e8f0"/>
+<rect x="30" y="105" width="678.60" height="35" rx="5" fill="#15803d"/>
+<text x="30" y="169" font-family="Arial, sans-serif" font-size="17" fill="#16243b">15,986 / 22,144 boundary classes validated</text>
+<text x="30" y="221" font-family="Arial, sans-serif" font-size="18" fill="#334155">100M allowed, 57.44M used: complete certificate</text>
+<rect x="30" y="238" width="940" height="35" rx="5" fill="#e2e8f0"/>
+<rect x="30" y="238" width="940.00" height="35" rx="5" fill="#15803d"/>
+<text x="30" y="302" font-family="Arial, sans-serif" font-size="17" fill="#16243b">22,144 / 22,144 boundary classes validated</text>
+<text x="30" y="347" font-family="Arial, sans-serif" font-size="16" fill="#334155">Only 4 of 779 ring-12 configurations tested; all 4 passed standalone verification.</text>
+<text x="30" y="381" font-family="Arial, sans-serif" font-size="14" fill="#334155">Default audit remains ring≤11. Unknown is not a failed reducibility proof. No full-corpus claim.</text>
+</svg>

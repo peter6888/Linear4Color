@@ -1,0 +1,66 @@
+{
+  "D0026_default_budget": {
+    "certified": 15986,
+    "completed_rounds": 10,
+    "move_budget": 50000000,
+    "moves": 50000000,
+    "nodes": 105119,
+    "orbits": 22144,
+    "partial_proof_valid": true,
+    "proof_sha256": "6a541b3832d42aba38de249f17d0d20199096c797d5b3c554adc0e3f344aedef",
+    "status": "unknown"
+  },
+  "D0026_trial_budget": {
+    "base": 3350,
+    "certified": 22144,
+    "file": "D0026.conf",
+    "moves": 57440935,
+    "nodes": 105119,
+    "orbits": 22144,
+    "proof_sha256": "2b881155072b9b6768202d26e3cfe625e2363c12bc3a325c126ef9365526b0f8",
+    "rounds": 16
+  },
+  "claim": "Only first four ring-12 files selected and certified; other 775 ring-12 files untested; default closure audit remains ring<=11",
+  "corpus_commit": "c2ce7a96e35256201526e2abb51a39d04a588b53",
+  "covered_boundary_classes": 88576,
+  "default_ring_limit": 11,
+  "discovered": 8200,
+  "driver_sha256": "784c9a51571724b8de1e75dfe503ddc64a20283ee528ae37386e9c3a96f29ca2",
+  "engine_binary_sha256": "484fbf823902c05520a46a3aa5a7a1cbe51f156a5c5408a38dd4b3016268ef29",
+  "filter_ring_size": 12,
+  "format": "L4C_RING12_SAMPLE_V1",
+  "generation_audit_seconds": 52.066752,
+  "generation_flags": [
+    "--experimental-ring12",
+    "--move-budget",
+    "100000000"
+  ],
+  "matched_ring12_headers": 779,
+  "parent_commit": "6baa1820be888d07dabd792e5e37f1373357e60a",
+  "processed": 4,
+  "scope": "ring_filter_prefix",
+  "search_counts": {
+    "complete": 4
+  },
+  "selected": 4,
+  "source_hashes": {
+    "include/abstract_kempe.hpp": "1f6774bb3b3866985333220f69eaa4b2470e4595d5e924329aacf7b6cbd100c0",
+    "include/boundary_extension.hpp": "11b239fecccb805fc47352076f7aa5c7a37779a8abda7024779d5e608ad5cf28",
+    "include/closure_kempe.hpp": "0d5e12060ed419eabf693fcb30d7f6a82f2784e21c0d20e7369df76ddcbf8908",
+    "scripts/audit_closure.py": "784c9a51571724b8de1e75dfe503ddc64a20283ee528ae37386e9c3a96f29ca2",
+    "src/closure.cpp": "5c4cf301e3d5d17879a6d04a8ab525ba6469e0b634a744a7c6a1636944f3ff6c"
+  },
+  "standalone_verification_counts": {
+    "complete": 4
+  },
+  "timeout_per_subprocess_seconds": 30,
+  "trial_move_budget": 100000000,
+  "trial_ring_limit": 12,
+  "verification_flags": [
+    "--experimental-ring12",
+    "--move-budget",
+    "100000000"
+  ],
+  "verified_utc": "2026-11-29T23:48:28.416450+00:00",
+  "verify_only_audit_seconds": 6.38695
+}

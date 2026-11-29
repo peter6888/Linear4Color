@@ -805,10 +805,64 @@ the new enumeration and order for every canonical proper ring through size 11
 and all six color pairs. Independent DP counts agree in every case. Existing
 malformed/cyclic/incomplete proof tests remain, and batch tests check timing
 accounting, including zero generation time on cached/verification-only cases.
-macOS validation of this new latency stage is pending.
+This latency stage subsequently passed 12/12 tests and the existing-proof audit
+on macOS in about 48.6 seconds, with generation time zero (user-reported).
 
 See [the count recurrence, timing semantics and reuse workflow](docs/closure_latency.md),
 [before/after samples](docs/results/closure_latency_benchmark.json),
 [scope and identity report](docs/results/closure_latency_summary.json), and
 [per-case phase times](docs/results/closure_latency_cases.csv).
 Regenerate the diagram with `python docs/render_latency_demo.py`.
+
+
+## v0.3 development — opt-in ring-12 pilot
+
+Default closure/audit behavior stays **ring≤11**. Ring=12 is available only with
+`--experimental-ring12`; explicit move budgets and header filtering let you try
+one case without launching all 779 matching configurations.
+
+![Ring-12 budget experiment: unknown partial coverage versus complete D0026 certificate](docs/images/ring12_trial.svg)
+
+The first four selected ring-12 files (D0026–D0029) generated complete certificates
+and passed a later verify-only run: **4/4 selected**, covering **88,576 boundary
+classes**. The other **775 ring-12 files were not run**. The measured four-case
+trial took about 52 seconds on Linux; checking those four again took about 6.4
+seconds. This is a sample result, not full ring-12 or full-corpus certification.
+
+Try only the first matching case after rebuilding:
+
+```sh
+./build/l4c_closure --limits
+./build/l4c_closure --experimental-ring12 --limits
+python3 scripts/audit_closure.py /tmp/l4c-configs/D --output /tmp/l4c-ring12-trial --experimental-ring12 --ring-size 12 --limit 1 --move-budget 100000000 --timeout 30
+```
+
+The filtered run reports `discovered=8200 matched=779 selected=1` and should
+select D0026. The measured result is `complete=1` (exit 0). Machine-specific wall
+limits may produce a timeout instead; that is not a mathematical counterexample.
+Use `--verify-only` with the same experiment/filter/limit to reuse an existing
+trial proof rather than searching again.
+
+D0026 needs **57,440,935** candidates. The unchanged default 50-million budget
+stops `unknown` with 15,986 of 22,144 classes covered by a valid partial proof.
+Allowing 100 million completes all 22,144 in 16 rounds; it does not use the whole
+allowance. Verification also needs the experiment flag, but no search budget is
+consumed by proof checking. Defaults and the ordinary 292-case scope are not
+expanded automatically.
+
+```sh
+./build/l4c_closure --experimental-ring12 --move-budget 100000000 examples/D0026.conf > /tmp/l4c-ring12.closure
+./build/l4c_closure --experimental-ring12 --verify examples/D0026.conf /tmp/l4c-ring12.closure
+```
+
+Linux CTest **13/13** passed. Tests cover all 4,096 binary pair-membership profiles
+on a 12-cycle against the Cartesian oracle, exact ordering/counts, early budget
+stops with valid partial proofs, capability/CLI guards and filter scope. Template
+tables are initialized lazily, so default cases do not build the 12-run table.
+The old ring≤11 regressions remain, and four default prefix proofs retained their
+old hashes. macOS validation of this new pilot is pending.
+
+See [trial workflow, limitations and test argument](docs/ring12_trial.md),
+[sample scope/identity report](docs/results/ring12_summary.json), and
+[four selected case records](docs/results/ring12_sample.csv).
+Regenerate the figure with `python docs/render_ring12_demo.py`.

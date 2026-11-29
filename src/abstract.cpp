@@ -9,6 +9,7 @@ int main(int argc,char** argv){
         std::ifstream in(argv[(certify||verify)?2:1]);
         if(!in)throw std::invalid_argument("cannot open configuration");
         auto c=l4c::read_configuration(in);
+        if(c.ring>l4c::default_enumerated_ring)throw std::invalid_argument("abstract CLI stays at ring <= 11; use the explicit closure trial for ring 12");
         if(verify){
             std::ifstream record(argv[3]);if(!record)throw std::invalid_argument("cannot open certificate");
             auto x=l4c::read_complement_certificate(c,record);
@@ -28,7 +29,7 @@ int main(int argc,char** argv){
             }
             return x.status==l4c::AbstractStatus::unknown?2:3;
         }
-        if(c.ring>l4c::max_enumerated_ring)throw std::invalid_argument("abstract census supports ring sizes 3..11");
+        if(c.ring>l4c::default_enumerated_ring)throw std::invalid_argument("abstract census supports ring sizes 3..11");
         std::vector<int> ring(c.ring,0);std::uint64_t total=0,fixed=0,certified_count=0,unresolved=0,unknown=0,nodes=0;
         const std::uint64_t budget=1000000;
         l4c::validate_abstract_case(c,[&](){auto colors=ring;for(int i=0;i<c.ring;++i)colors[i]=i%2;if(c.ring%2)colors.back()=2;return colors;}());

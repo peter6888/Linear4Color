@@ -8,7 +8,7 @@ std::string encoded(const Configuration& c,const ClosureCertificate& p){std::ost
 int main(int argc,char** argv){
     require(argc==2);std::string root=argv[1];
     require(boundary_orbits(11).size()==7381);
-    bool bounded=false;try{boundary_orbits(12);}catch(const std::invalid_argument&){bounded=true;}require(bounded);
+    bool bounded=false;try{boundary_orbits(13);}catch(const std::invalid_argument&){bounded=true;}require(bounded);
     // Every canonical boundary through ring 8, every pair, every enumerated
     // partition and every mask: packed results match the vector path.
     for(int r=3;r<=8;++r)for(const auto& ring:boundary_orbits(r)){

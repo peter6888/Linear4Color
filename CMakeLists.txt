@@ -76,3 +76,7 @@ target_link_libraries(l4c_closure_bench PRIVATE l4c)
 add_executable(l4c_direct_partitions_test tests/direct_partitions_test.cpp)
 target_link_libraries(l4c_direct_partitions_test PRIVATE l4c)
 add_test(NAME direct_partitions COMMAND l4c_direct_partitions_test ${CMAKE_CURRENT_SOURCE_DIR}/examples)
+
+add_executable(l4c_ring12_test tests/ring12_test.cpp)
+target_link_libraries(l4c_ring12_test PRIVATE l4c)
+add_test(NAME ring12 COMMAND l4c_ring12_test ${CMAKE_CURRENT_SOURCE_DIR}/examples)

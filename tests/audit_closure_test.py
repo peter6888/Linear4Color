@@ -80,6 +80,41 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(report["engine_limits"]["ring_max"], 11)
         self.assertEqual(report["engine_limits"]["source"], "reported")
 
+    def test_ring_filter_and_explicit_trial(self):
+        shutil.copyfile(EXAMPLES / "D0026.conf", self.configs / "large.conf")
+        (self.configs / "broken.conf").write_text("invalid header\n")
+        default = self.run_audit("--ring-size", "12", "--limit", "1", expected=2)
+        self.assertEqual(default["counts"], {"unsupported": 1})
+        self.assertEqual(default["scope"], "ring_filter")
+        self.assertEqual((default["discovered"], default["matched"], default["selected"]), (3, 1, 1))
+        self.assertEqual(default["filter_invalid_headers"], ["broken.conf"])
+        trial = self.run_audit("--experimental-ring12", "--ring-size", "12", "--limit", "1", "--move-budget", "0", expected=2)
+        self.assertEqual(trial["counts"], {"unknown": 1})
+        self.assertEqual(trial["engine_limits"]["ring_max"], 12)
+        self.assertEqual(trial["rows"][0]["moves"], 0)
+        checked = self.run_audit("--experimental-ring12", "--ring-size", "12", "--verify-only", expected=2)
+        self.assertEqual(checked["counts"], {"partial": 1})
+        self.assertEqual(checked["phase_totals"]["generation_seconds"], 0)
+        self.assertEqual(checked["engine_flags"], ["--experimental-ring12"])
+
+    def test_trial_guards_and_budget_arguments(self):
+        conf = str(EXAMPLES / "D0026.conf")
+        commands = [[str(EXECUTABLE), conf],
+                    [str(EXECUTABLE), "--move-budget", "-1", str(EXAMPLES / "D0000.conf")],
+                    [str(EXECUTABLE), "--move-budget", "18446744073709551616", str(EXAMPLES / "D0000.conf")],
+                    [str(EXECUTABLE.parent / "l4c_abstract"), conf],
+                    [str(EXECUTABLE.parent / "l4c_extend"), "--census", conf]]
+        for command in commands:
+            result = subprocess.run(command, capture_output=True, text=True, timeout=5)
+            self.assertEqual(result.returncode, 1)
+            self.assertTrue(result.stderr)
+        legacy = self.root / "only-ring11"
+        legacy.write_text("#!" + sys.executable + "\nprint('ring_min=3 ring_max=11 vertices_max=64')\n")
+        legacy.chmod(0o755)
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            audit.main([str(self.configs), "--output", str(self.output), "--executable", str(legacy), "--experimental-ring12"])
+        self.assertFalse((self.output / "manifest.json").exists())
+
     def test_scope_and_distinct_noncoverage(self):
         shutil.copyfile(EXAMPLES / "D0000.conf", self.configs / "b.conf")
         (self.configs / "bad.conf").write_text("invalid header\n")

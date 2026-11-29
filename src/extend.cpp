@@ -9,6 +9,7 @@ int main(int argc,char** argv){
         if(!in) throw std::invalid_argument("cannot open configuration");
         auto c=l4c::read_configuration(in);
         if(census){
+            if(c.ring>l4c::default_enumerated_ring)throw std::invalid_argument("census CLI stays at ring <= 11; use the explicit closure trial for ring 12");
             auto x=l4c::boundary_census(c);
             std::cout<<"orbits="<<x.total<<" extended="<<x.extended<<" blocked="<<x.blocked<<" unknown="<<x.unknown<<" nodes="<<x.nodes<<'\n';
             return x.unknown?2:0;

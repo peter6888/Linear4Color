@@ -1,6 +1,8 @@
 #pragma once
 #include "boundary_extension.hpp"
 #include <numeric>
+#include <array>
+#include <mutex>
 namespace l4c {
 using BoundaryPartition=std::vector<int>; // canonical block IDs; -1 outside pair
 // All noncrossing partitions for a color pair, forcing endpoints of every
@@ -8,7 +10,7 @@ using BoundaryPartition=std::vector<int>; // canonical block IDs; -1 outside pai
 // exterior connectivity states; no assertion of realizability is made.
 inline void validate_pair_ring(const std::vector<int>& ring,int a,int b){
     int r=static_cast<int>(ring.size());
-    if(r<3||r>max_enumerated_ring||a<0||a>=b||b>3)throw std::invalid_argument("abstract partitions require ring 3..11 and 0 <= a < b <= 3");
+    if(r<3||r>max_enumerated_ring||a<0||a>=b||b>3)throw std::invalid_argument("abstract partitions require ring 3..12 and 0 <= a < b <= 3");
     for(int i=0;i<r;++i)if(ring[i]<0||ring[i]>3||ring[i]==ring[(i+1)%r])
         throw std::invalid_argument("invalid ring coloring");
 }
@@ -164,30 +166,29 @@ inline std::size_t complementary_partition_count(const std::vector<int>& ring,in
 }
 // Immutable, certificate-independent templates for alternating cyclic runs.
 // Swapping the two group names does not change which runs may share a block.
+inline std::vector<BoundaryPartition> build_complementary_run_templates(int m){
+    std::vector<BoundaryPartition> out;
+    std::vector<int> labels(m,-1),block_group(m,-1);
+    std::function<void(int,int)> visit=[&](int l,int highest){
+        if(l==m){out.push_back(labels);return;}
+        for(int label=0;label<=highest+1;++label){
+            if(label<=highest&&block_group[label]!=l%2)continue;
+            labels[l]=label;bool crossing=false;
+            for(int i=0;i<l&&!crossing;++i)for(int j=i+1;j<l&&!crossing;++j)for(int k=j+1;k<l;++k)
+                if(labels[i]==labels[k]&&labels[j]==label&&labels[i]!=label){crossing=true;break;}
+            if(crossing)continue;
+            if(label>highest)block_group[label]=l%2;
+            visit(l+1,std::max(highest,label));
+        }
+        labels[l]=-1;
+    };
+    visit(0,-1);return out;
+}
 inline const std::vector<BoundaryPartition>& complementary_run_templates(int count){
     if(count<1||count>max_enumerated_ring||(count>1&&count%2))throw std::invalid_argument("invalid cyclic run count");
-    static const auto table=[](){
-        std::vector<std::vector<BoundaryPartition>> all(max_enumerated_ring+1);
-        for(int m=1;m<=max_enumerated_ring;++m){
-            if(m>1&&m%2)continue;
-            std::vector<int> labels(m,-1),block_group(m,-1);
-            std::function<void(int,int)> visit=[&](int l,int highest){
-                if(l==m){all[m].push_back(labels);return;}
-                for(int label=0;label<=highest+1;++label){
-                    if(label<=highest&&block_group[label]!=l%2)continue;
-                    labels[l]=label;bool crossing=false;
-                    for(int i=0;i<l&&!crossing;++i)for(int j=i+1;j<l&&!crossing;++j)for(int k=j+1;k<l;++k)
-                        if(labels[i]==labels[k]&&labels[j]==label&&labels[i]!=label){crossing=true;break;}
-                    if(crossing)continue;
-                    if(label>highest)block_group[label]=l%2;
-                    visit(l+1,std::max(highest,label));
-                }
-                labels[l]=-1;
-            };
-            visit(0,-1);
-        }
-        return all;
-    }();
+    static std::array<std::once_flag,max_enumerated_ring+1> initialized;
+    static std::array<std::vector<BoundaryPartition>,max_enumerated_ring+1> table;
+    std::call_once(initialized[count],[count](){table[count]=build_complementary_run_templates(count);});
     return table[count];
 }
 // Expand all joint states after contracting forced same-pair runs. Sorting

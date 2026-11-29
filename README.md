@@ -102,7 +102,7 @@ The library also provides `kempe_batch`: swap the union of selected two-color co
 | Conservative non-touching candidate batches | Implemented; stronger separation than the paper may require |
 | Fixed-boundary extension and small-ring census | Implemented, budgeted exact search |
 | Concrete exterior components, single/multi-step swaps and replay | Implemented, bounded search for a supplied disk-certified host |
-| Complementary partitions and ranked closure certificates | Implemented for small rings; D0000 covers all 31 boundary classes |
+| Complementary partitions and ranked closure certificates | Complete certificates for all 82 supported corpus configurations; larger rings unsupported |
 | Full D-reducibility, discharging and special cases outside the D corpus | Not implemented |
 | Obstructing-cycle recursion and simultaneous reductions | Not implemented |
 | Randomized / deterministic batched extension from near-linear paper | Not implemented |
@@ -627,7 +627,8 @@ Additional pinned-corpus smoke checks completed with verified certificates:
 
 These are four individual checks, not a full 8,200-configuration reducibility
 audit. The older full-corpus structural/disk audit is a separate result.
-macOS validation of this new closure stage is pending.
+macOS validation of the closure stage subsequently passed all nine tests and
+reproduced the complete D0000 certificate (user-reported).
 
 Default limits are 64 rounds, 1,000,000 interior-search nodes and 5,000,000
 candidate-mask checks, with ring sizes 3–10 and at most 64 configuration vertices.
@@ -644,3 +645,54 @@ finite sufficient-condition certificate in the documented disk model. It is not
 a formal proof assistant verification, the complete upstream D-reducibility
 implementation, discharging, simultaneous graph reduction or an O(n) coloring
 algorithm. Those remain subsequent milestones.
+
+
+## v0.3 development — resumable corpus certification
+
+The batch driver classifies the full pinned corpus, generates certificates for
+supported inputs, and invokes standalone verification before counting a case as
+complete. It supports checkpoints, semantic resume and a verification-only mode.
+
+![Measured closure coverage: 82 certified and 8118 outside the current limits](docs/images/closure_batch.svg)
+
+| Scope | Result |
+|---|---|
+| All discovered configuration files | 8,200 classified |
+| Current supported subset (ring≤10, vertices≤64) | **82 / 82 complete certificates**, all reverified |
+| Boundary classes covered in those certificates | 161,452 |
+| Maximum closure rank in supported cases | 13 |
+| Larger-ring configurations | **8,118 unsupported**, not certified |
+
+Start with a short prefix, then resume across the full corpus:
+
+```sh
+python3 scripts/audit_closure.py /tmp/l4c-configs/D --output /tmp/l4c-closure-audit --limit 4
+python3 scripts/audit_closure.py /tmp/l4c-configs/D --output /tmp/l4c-closure-audit --resume --timeout 30
+python3 scripts/audit_closure.py /tmp/l4c-configs/D --output /tmp/l4c-closure-audit --verify-only --timeout 30
+```
+
+The prefix run reports `complete=4`. Full-scope runs report
+`complete=82 unsupported=8118` and intentionally exit **2** because all 8,200
+selected cases have not been certified. Unsupported is distinct from a failed
+proof or a reducibility counterexample. Prefix selection is always explicit in
+the manifest; it never silently becomes a full-corpus claim.
+
+Cached proofs are reverified with the current executable. Tampered/partial proofs
+are not counted complete, even if a manifest says otherwise. Per-file input,
+tool/script and proof hashes record provenance; atomic checkpoints and an output
+lock support safe resume. `--verify-only` performs no search. Default wall limit
+is 30 seconds per search or verification subprocess, in addition to C++ budgets.
+The driver requires Python 3 on macOS/Linux (standard library only).
+
+Linux CTest **10/10** passed, including eight batch integration tests. The measured
+full classification and standalone re-verification both completed with the counts
+above. Earlier C++ stages through 9/9 tests are verified on macOS; this new batch
+stage awaits macOS validation. If Python is unavailable at configure time, the
+nine C++ tests remain available and the Python batch test is not registered.
+
+See [batch workflow, status meanings and ring histogram](docs/closure_batch.md),
+[measured summary](docs/results/closure_audit_summary.json) and
+[82 supported-case records](docs/results/closure_supported.csv).
+Regenerate the figure with `python docs/render_batch_demo.py`.
+The next scalability work concerns ring sizes 11–18; no full-corpus reducibility,
+discharging, simultaneous reduction or linear-time claim is established here.

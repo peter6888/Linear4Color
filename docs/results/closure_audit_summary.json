@@ -1,0 +1,45 @@
+{
+  "claim": "82 complete individual closure certificates; 8118 configurations outside current limits; not full-corpus reducibility certification",
+  "corpus_commit": "c2ce7a96e35256201526e2abb51a39d04a588b53",
+  "corpus_git_tracked_dirty": false,
+  "discovered": 8200,
+  "engine_base_commit": "427a0048c1fc2e3dbd419c51a68f5c0782166be3",
+  "engine_binary_sha256": "2cde5f9188eacabb34976fdec576d15f9c9ee522331c6e84aebf9206829687b9",
+  "format": "L4C_CLOSURE_AUDIT_SUMMARY_V1",
+  "input_inventory_sha256": "c69852fdd19e44610e439cfdce6608d933206951182161e2360e525116fe280a",
+  "max_rounds": 13,
+  "processed": 8200,
+  "ring_histogram": {
+    "10": 60,
+    "11": 210,
+    "12": 779,
+    "13": 2025,
+    "14": 2799,
+    "15": 1695,
+    "16": 526,
+    "17": 69,
+    "18": 15,
+    "6": 1,
+    "7": 1,
+    "8": 5,
+    "9": 15
+  },
+  "search_counts": {
+    "complete": 82,
+    "unsupported": 8118
+  },
+  "selected": 8200,
+  "standalone_verification_counts": {
+    "complete": 82,
+    "unsupported": 8118
+  },
+  "supported_boundary_classes": 161452,
+  "supported_limits": {
+    "ring_max": 10,
+    "ring_min": 3,
+    "timeout_per_subprocess_seconds": 10,
+    "vertices_max": 64
+  },
+  "verification_script_sha256": "315d1a63deab91a8af9a053b38ff686715dabce47021a074479da225fa2d1417",
+  "verified_utc": "2026-11-29T20:37:55.228362+00:00"
+}

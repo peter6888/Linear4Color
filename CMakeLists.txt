@@ -57,3 +57,10 @@ target_link_libraries(l4c_closure PRIVATE l4c)
 add_executable(l4c_closure_test tests/closure_test.cpp)
 target_link_libraries(l4c_closure_test PRIVATE l4c)
 add_test(NAME kempe_closure COMMAND l4c_closure_test ${CMAKE_CURRENT_SOURCE_DIR}/examples)
+
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Python3_Interpreter_FOUND AND UNIX)
+  add_test(NAME closure_batch COMMAND ${Python3_EXECUTABLE}
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/audit_closure_test.py
+    $<TARGET_FILE:l4c_closure> ${CMAKE_CURRENT_SOURCE_DIR}/examples)
+endif()

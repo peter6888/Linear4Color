@@ -100,6 +100,8 @@ The library also provides `kempe_batch`: swap the union of selected two-color co
 | Parse and structurally match the pinned 8,200-file D corpus | Implemented; full structural/disk audit passed |
 | Disk-side certification | Implemented, subject to documented embedding assumptions |
 | Conservative non-touching candidate batches | Implemented; stronger separation than the paper may require |
+| Fixed-boundary extension and small-ring census | Implemented, budgeted exact search |
+| Concrete exterior components, single swaps and record replay | Implemented for a supplied disk-certified host |
 | D-reducibility, discharging and special cases outside the D corpus | Not implemented |
 | Obstructing-cycle recursion and simultaneous reductions | Not implemented |
 | Randomized / deterministic batched extension from near-linear paper | Not implemented |
@@ -147,7 +149,7 @@ ctest --test-dir build --output-on-failure
 ./build/l4c_match --disk /tmp/l4c-configs/D < examples/k4.txt
 ```
 
-`l4c_audit` reconstructs each abstract configuration, runs Boost planarity/embedding, checks the serialized rotation and disk certificate, and checks structural self-matching. It prints per-file failures and aggregate counts, exits 2 for failures and 1 for invalid input. Because the embedding is computed anew, an audit failure is not necessarily an invalid upstream pattern. The full pinned 8,200-file corpus passed locally on macOS and in the Linux v0.2.2 validation; the current CTest suite has four passing tests. The paper's remaining topology conditions, D-reducibility/extension checking and algorithmic complexity are not certified by this tool.
+`l4c_audit` reconstructs each abstract configuration, runs Boost planarity/embedding, checks the serialized rotation and disk certificate, and checks structural self-matching. It prints per-file failures and aggregate counts, exits 2 for failures and 1 for invalid input. Because the embedding is computed anew, an audit failure is not necessarily an invalid upstream pattern. The full pinned 8,200-file corpus passed locally on macOS and in the Linux v0.2.2 validation; the v0.2 CTest suite had four passing tests. The paper's remaining topology conditions, D-reducibility/extension checking and algorithmic complexity are not certified by this tool.
 
 ## v0.2.2 — conservative configuration packing
 
@@ -252,9 +254,10 @@ orbits=31 extended=16 blocked=15 unknown=0 nodes=141
 ```
 
 `blocked` applies only to that fixed boundary. It is **not** evidence that D0000
-is not D-reducible. This implementation does not yet model exterior Kempe
-connectivity, admissible boundary changes or the consistency condition required
-for a D-reducibility check. Those are later v0.3 milestones. No universal
+is not D-reducible. This census alone does not model exterior Kempe connectivity.
+The concrete-exterior module below handles swaps in one supplied host; the
+consistency condition and quantification over possible exteriors remain later
+v0.3 milestones. No universal
 extension, reduction or linear-time claim follows from this census.
 
 Resource limits are explicit: at most 64 total vertices for fixed-boundary
@@ -270,10 +273,104 @@ an independent brute-force oracle for every proper labeled boundary of both a
 four-wheel (all 256 raw ring assignments) and D0000 (all 4,096 raw ring assignments,
 up to 256 interior assignments each). It also checks witness validity, fixed ring
 preservation, the K4 case, invalid ring input and node-budget exhaustion.
-macOS validation of this new module is pending.
+macOS validation of this fixed-boundary module subsequently passed all five
+tests and reproduced the census line above (user-reported).
 
 Upstream format research: `computer-checks/FORMAT.md` and `README.md` at commit
 `6cb85666ce89cf8bd813132e4c5dd56053e367a5` describe configuration rotations and
 cartwheel/discharging checks. They do not supply a fixed-boundary extension
 certificate in the `.conf` format. The module here is an independently written
 finite-search diagnostic, not a port of an upstream reducibility verifier.
+
+
+## v0.3 development — concrete exterior Kempe swaps and replay
+
+`l4c_kempe` now connects the fixed-boundary solver to an actual partially colored
+host graph. It requires a disk-certified occurrence, leaves precisely that
+occurrence's interior uncolored, and computes two-color components in the
+remaining exterior graph **including ring edges and all exterior vertices**.
+It never traverses the deleted interior. Therefore two ring vertices joined
+through an exterior vertex must swap together, even when they are disconnected
+in the ring alone.
+
+Search first tries direct extension. It then tries each single initial exterior
+component meeting the ring, for all six unordered color pairs. A successful
+record contains the pair, seed, exact component and final coloring of the entire
+host. `--verify` recomputes the component, checks every exterior color is either
+preserved or swapped as specified, and checks all final host edges. Replay does
+not call the extension solver and does not trust the recorded component list.
+
+### Reproducible example
+
+`examples/kempe_case.txt` adds a colored exterior hub (vertex 10) to the D0000 disk.
+The hub connects to every ring vertex. It and the D0000 example are derived from
+the existing MIT-licensed fixture; see `third_party/near-linear-4ct-LICENSE.txt`.
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+ctest --test-dir build --output-on-failure
+./build/l4c_kempe examples/D0000.conf examples/kempe_case.txt > /tmp/l4c-kempe-record.txt
+./build/l4c_kempe --verify examples/D0000.conf examples/kempe_case.txt /tmp/l4c-kempe-record.txt
+```
+
+Measured Linux output: search prints `status=extended attempts=5 nodes=25` to
+stderr; replay prints `verified` to stdout. The successful record specifies color
+pair `(0,3)`, seed vertex `2`, and the one-vertex exterior component `{2}`.
+
+| Stage | Ring colors (vertices 0–5) | Result |
+|---|---|---|
+| Initial exterior | `0 1 0 1 0 1` | Fixed-boundary extension is blocked |
+| Swap component `{2}` for pair `(0,3)` | `0 1 3 1 0 1` | Fixed-boundary extension succeeds |
+| Fill interior vertices 6–9 | `2 0 2 3` | All 27 host edges pass the final coloring check |
+
+The exterior hub stays color `2`. In contrast, for pair `(0,2)` the component
+seeded at ring vertex 0 is `{0,2,4,10}`. Swapping vertex 0 alone for that pair would
+be invalid: connectivity through vertex 10 must be respected. The tests check
+this component against an independent transitive-closure oracle for every pair
+and every eligible seed in the example.
+
+### Case and record formats
+
+A case file contains `n m`, then `m` zero-based host edge pairs, then one host
+vertex ID for every configuration vertex in configuration order, then `n` host
+colors. Exactly the mapped interior vertices must have color `-1`; every other
+vertex must be colored 0–3, properly. The CLI computes a planar embedding and
+checks the mapped disk; if the chosen embedding does not certify this occurrence,
+the case is rejected. It does not search alternative embeddings or mappings.
+
+The plain-text record has four lines:
+
+```text
+L4C_KEMPE_V1
+0 3 2
+1 2
+11 0 1 3 1 0 1 2 0 2 3 2
+```
+
+Line 2 is `color_a color_b seed`. Line 3 is the component size followed by its
+sorted host IDs. Line 4 is the final color count followed by colors in host ID
+order. A direct-extension record uses `-1 -1 -1` and an empty component. A record
+is checked against the supplied case and configuration; it is not a standalone
+proof of reducibility or a cryptographically signed certificate.
+
+Search has a shared default budget of 1,000,000 interior-search nodes. CLI exit
+codes: 0 for a successful search or valid replay; 1 for invalid input/record;
+2 for an unknown result due to exhausted budget; 3 when direct extension and all
+examined single-component swaps conclusively fail. `no_single_swap` says nothing
+about longer swap sequences or a different exterior. The node budget does not
+bound the cost of component traversal or input validation. The library accepts
+a custom search-node budget and requires a valid simple spherical rotation system.
+
+Validation: Linux Release CTest **6/6** passed. New tests cover the full exterior
+component relation, successful replay, direct extension, exhausted budget,
+incorrectly colored interiors, and tampered components, pairs and final colors.
+The concrete CLI search/replay example passes. macOS validation of this new
+exterior module is pending. The fixed-boundary module was already verified on
+both Linux and macOS.
+
+Remaining v0.3 research: exterior-state enumeration with the correct topological
+constraints and quantifiers, admissible multi-step boundary transformations,
+and the consistency condition needed for D-reducibility. This concrete-exterior
+search is a verified operation on one supplied graph, not a proof covering all
+possible exteriors. It does not implement simultaneous reduction or an O(n) bound.

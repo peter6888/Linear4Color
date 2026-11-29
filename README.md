@@ -102,7 +102,7 @@ The library also provides `kempe_batch`: swap the union of selected two-color co
 | Conservative non-touching candidate batches | Implemented; stronger separation than the paper may require |
 | Fixed-boundary extension and small-ring census | Implemented, budgeted exact search |
 | Concrete exterior components, single/multi-step swaps and replay | Implemented, bounded search for a supplied disk-certified host |
-| Complementary noncrossing boundary partitions and sufficient certificates | Implemented for small rings; 11 D0000 boundary classes remain unresolved |
+| Complementary partitions and ranked closure certificates | Implemented for small rings; D0000 covers all 31 boundary classes |
 | Full D-reducibility, discharging and special cases outside the D corpus | Not implemented |
 | Obstructing-cycle recursion and simultaneous reductions | Not implemented |
 | Randomized / deterministic batched extension from near-linear paper | Not implemented |
@@ -525,7 +525,8 @@ nor `(1,3)` alone passes the one-pair universal test, but their joint planarity
 constraint yields a 12-state certificate. The 11 unresolved classes are **not**
 counterexamples to reducibility: abstract states may be unrealizable, and longer
 or consistency-based transformations are not checked by this sufficient test.
-The D0000 D-reducibility verification is therefore still incomplete.
+This one-step test alone does not complete the D0000 check. The ranked closure
+module below covers the remaining classes by referencing lower-rank states.
 
 ### Certificate format, limits and validation
 
@@ -552,6 +553,94 @@ predicate; check noncrossing counts 14 and 42 for four/five separated terminals;
 check actual exterior projections from both prior fixtures are included; reject
 missing/duplicate/tampered certificate witnesses; and instantiate one abstract
 witness as actual Kempe operations for replay by the concrete sequence verifier.
-The earlier sequence module is verified on Linux and macOS. macOS validation of
-this new abstract module is pending. No full-corpus reducibility audit or
+The earlier sequence and complementary modules are verified on Linux and macOS
+(user-reported 8/8 tests, census and 12-state certificate replay). No full-corpus reducibility audit or
 end-to-end complexity claim is made.
+
+
+## v0.3 development — ranked closure and strategy instantiation
+
+A state that cannot reach a direct extension in one abstract move can still
+reach an already certified state. `l4c_closure` iterates this sufficient condition
+in synchronous rounds and emits a certificate whose dependencies always point
+to strictly lower ranks. Global color renaming is normalized; ring positions
+are not rotated or reflected.
+
+![D0000 closure covers all 31 boundary classes in five rounds](docs/images/kempe_closure.svg)
+
+For D0000, the base has 16 directly extending classes. Five rounds add
+**4, 3, 4, 3, 1**, covering **31/31** with zero uncovered classes. This supersedes
+the 11 unresolved classes of the earlier one-step sufficient test; that older
+CLI retains its original meaning and output.
+
+```sh
+./build/l4c_closure examples/D0000.conf > /tmp/l4c-closure.txt
+./build/l4c_closure --verify examples/D0000.conf /tmp/l4c-closure.txt
+
+# Turn the abstract strategy into actual exterior component swaps:
+./build/l4c_closure --instantiate examples/D0000.conf examples/kempe_case.txt /tmp/l4c-closure.txt > /tmp/l4c-closure-sequence.txt
+./build/l4c_kempe --verify examples/D0000.conf examples/kempe_case.txt /tmp/l4c-closure-sequence.txt
+```
+
+Measured Linux output:
+
+```text
+status=complete orbits=31 base=16 certified=31 unresolved=0 rounds=5 nodes=141 moves=897
+verified orbits=31 certified=31
+status=extended steps=1
+verified
+```
+
+The five proof rounds are worst-case strategy ranks, not a claim that every
+concrete exterior needs five swaps. The supplied hub case follows a one-swap
+branch. Instantiation recomputes the actual joint connectivity at each stage,
+translates canonical color names to actual colors, swaps complete actual
+components, and finally fills the interior with a rank-zero witness. The output
+is an ordinary V2 record, checked by the existing concrete replay verifier.
+
+`examples/D0000.closure` bundles the complete generated certificate; verify it
+with `./build/l4c_closure --verify examples/D0000.conf examples/D0000.closure`.
+The diagram reads its counts from this file; regenerate it with
+`python docs/render_closure_demo.py`. The proof applies to the supplied abstract
+configuration; the fixture's MIT attribution remains in
+`third_party/near-linear-4ct-LICENSE.txt`.
+
+### Validation and scope
+
+Linux Release CTest **9/9** passed. The new test independently enumerates all
+ordinary six-terminal partitions and filters them globally, constructs the
+transition rules with separate color normalization/manual swaps, and uses an
+independent exhaustive interior-coloring oracle for base states. Its synchronous
+fixed-point computation reproduces every class's rank and the six rank counts
+`16,4,3,4,3,1`. Tests reject circular links, missing state coverage, invalid masks
+and bad base witnesses, verify partial/budget-limited certificates, and instantiate
+all 31 classes with both original and permuted host IDs/color names.
+
+Additional pinned-corpus smoke checks completed with verified certificates:
+
+| Configuration | Boundary classes | Base | Final covered | Rounds |
+|---|---:|---:|---:|---:|
+| D0000 | 31 | 16 | 31 | 5 |
+| D0001 | 91 | 39 | 91 | 6 |
+| D0002 | 274 | 111 | 274 | 8 |
+| D0003 | 274 | 100 | 274 | 7 |
+
+These are four individual checks, not a full 8,200-configuration reducibility
+audit. The older full-corpus structural/disk audit is a separate result.
+macOS validation of this new closure stage is pending.
+
+Default limits are 64 rounds, 1,000,000 interior-search nodes and 5,000,000
+candidate-mask checks, with ring sizes 3–10 and at most 64 configuration vertices.
+The counters exclude enumeration/embedding/validation. Search always emits a
+verifiable certificate, including partial results; exit 0 means complete,
+2 budget-unknown, 3 fixed-point/round-limited partial, and 1 invalid input.
+`--verify` exits 0 for a valid partial certificate as well, so inspect its
+`certified` count. No claims are made for rank `-1` rows. Library instantiation
+caps output at 1,024 swaps to match V2 parsing.
+
+See [the certificate argument and format](docs/closure_certificate.md) for the
+quantifiers, normalization, strict-rank induction and assumptions. This is a
+finite sufficient-condition certificate in the documented disk model. It is not
+a formal proof assistant verification, the complete upstream D-reducibility
+implementation, discharging, simultaneous graph reduction or an O(n) coloring
+algorithm. Those remain subsequent milestones.

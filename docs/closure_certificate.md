@@ -97,8 +97,8 @@ not through a file hash or a digital signature.
 
 ## Limits and scope
 
-The generator supports ring sizes 3–10, at most 64 configuration vertices,
-at most 64 rounds, one million interior-search nodes and five million candidate
+The generator supports ring sizes 3–11, at most 64 configuration vertices,
+at most 64 rounds, one million interior-search nodes and fifty million candidate
 block-mask checks by default. The library accepts custom budgets within the
 round limit. Enumeration, embedding and input validation are outside those
 counters. Instantiation rejects sequences longer than 1,024 component swaps,
@@ -110,3 +110,21 @@ D-reducibility certificate, discharging proof, host reduction algorithm,
 simultaneous extension implementation or complexity proof. The existing 8,200-file
 structural/disk audit remains a separate check and must not be described as
 8,200 reducibility certifications.
+
+
+## Packed search implementation
+
+The ring≤11 search uses two-bit canonical color keys and four-bit partition
+labels (15 denotes a vertex outside the pair). Cached joint partitions are
+keyed by the fixed ring class and color split; the 64 MiB default cap counts
+retained packed payload, not total memory/RSS. Uncached oversized entries use a
+temporary buffer; eviction and cache disabling affect performance only.
+The round snapshot copies ranks rather than whole witnesses.
+
+Verification keeps the vector representation, re-enumerates joint states and
+recomputes each canonical swapped target. Neither packed keys nor cached search
+entries are serialized or trusted by the verifier. The V1 proof format is unchanged.
+The ring bound is still explicit: current encodings must be reviewed before
+extending beyond their compile-time bound; larger rings are not enabled by this
+change. The batch driver queries `l4c_closure --limits` and conservatively falls
+back to ring≤10 for binaries without a valid capability reply.

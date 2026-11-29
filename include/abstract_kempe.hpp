@@ -8,7 +8,7 @@ using BoundaryPartition=std::vector<int>; // canonical block IDs; -1 outside pai
 // exterior connectivity states; no assertion of realizability is made.
 inline std::vector<BoundaryPartition> noncrossing_partitions(const std::vector<int>& ring,int a,int b){
     int r=static_cast<int>(ring.size());
-    if(r<3||r>10||a<0||a>=b||b>3)throw std::invalid_argument("abstract partitions require ring 3..10 and 0 <= a < b <= 3");
+    if(r<3||r>max_enumerated_ring||a<0||a>=b||b>3)throw std::invalid_argument("abstract partitions require ring 3..11 and 0 <= a < b <= 3");
     for(int i=0;i<r;++i)if(ring[i]<0||ring[i]>3||ring[i]==ring[(i+1)%r])
         throw std::invalid_argument("invalid ring coloring");
     std::vector<BoundaryPartition> result;
@@ -112,7 +112,7 @@ inline std::pair<int,int> complementary_pair(int a,int b){
 }
 inline bool jointly_noncrossing(const BoundaryPartition& p,const BoundaryPartition& q){
     const int r=static_cast<int>(p.size());
-    if(r<3||r>10||q.size()!=p.size())throw std::invalid_argument("incompatible joint partition sizes");
+    if(r<3||r>max_enumerated_ring||q.size()!=p.size())throw std::invalid_argument("incompatible joint partition sizes");
     for(int i=0;i<r;++i)if((p[i]>=0)==(q[i]>=0)||p[i]<-1||q[i]<-1||p[i]>=r||q[i]>=r)
         throw std::invalid_argument("joint partitions must cover each boundary vertex once");
     std::vector<int> combined(r);

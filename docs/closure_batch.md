@@ -23,13 +23,13 @@ The first command selects the first four sorted filenames, not four arbitrary
 supported cases. It reports `discovered=8200 selected=4` and should finish with
 `complete=4`. `--resume` without a limit selects all discovered files, independently
 reverifies complete saved proofs, and generates/retries all other supported cases.
-The full current run reports `complete=82 unsupported=8118`. Its exit code is
+The full current run reports `complete=292 unsupported=7908`. Its exit code is
 **2**, intentionally indicating that the selected scope was not fully certified.
-That is expected for the current ring-size limit, not an unexpected process crash.
+That is expected for the current ring≤11 limit, not an unexpected process crash.
 
 `--verify-only` performs no extension or closure search. Missing certificates,
 invalid certificates and valid partial certificates are separate results. It
-must report the same 82 complete proofs after the full search succeeds. Cached
+must report the same 292 complete proofs after the full search succeeds. Cached
 manifest flags are never trusted as evidence of completeness.
 
 ## Scope and provenance
@@ -38,7 +38,8 @@ The input directory is scanned nonrecursively for `.conf` files and sorted by
 filename. `--limit N` selects only the first N names; it never changes the claimed
 full-corpus denominator. The manifest records discovered, selected and processed
 counts separately, along with mode, source Git commit when available, input-file
-SHA-256 hashes, tool/script SHA-256 hashes and verified certificate hashes.
+SHA-256 hashes, tool/script SHA-256 hashes and verified certificate hashes. The engine-reported limits and their source
+(`reported` or conservative `legacy_fallback`) are explicit in the manifest.
 A source Git commit alone is not a claim that local files match that commit;
 the per-file hashes identify the actual inputs. Each configuration is hashed
 again after processing; changes during its check invalidate that row's result.
@@ -59,8 +60,9 @@ are retried in resume mode; a complete proof is reused only after the current
 verifier accepts it with `certified == orbits > 0`. This also applies when the
 executable has changed. Hashes are provenance, not a signature or formal proof.
 
-The summary and supported-case CSV committed under `docs/results/` describe the
-measured pinned run. Full generated proof sets are not bundled; regenerate them
+The ring-11 summary and supported-case CSV committed under `docs/results/`
+describe the current measured pinned run; earlier ring-10 reports remain historical
+comparison data. Full generated proof sets are not bundled; regenerate them
 with the commands above. The CSV includes each supported configuration's input
 hash, proof hash and verified coverage, plus generator statistics.
 
@@ -71,7 +73,7 @@ hash, proof hash and verified coverage, plus generator statistics.
 | `complete` | Standalone verification accepted every boundary class |
 | `partial` | A valid certificate covers only some classes |
 | `unknown` | The generator hit a node/move budget; its partial proof was still checked |
-| `unsupported` | Header is outside ring≤10 / configuration≤64 limits |
+| `unsupported` | Header is outside the engine-reported ring / vertex limits (currently ring≤11 / vertices≤64) |
 | `search_timeout` | Generation exceeded the per-process wall limit |
 | `verification_timeout` | Proof checking exceeded the per-process wall limit |
 | `invalid_input` | Malformed header or generator rejection |
@@ -102,11 +104,11 @@ locks release automatically when the process exits. An unrelated or malformed
 ## Measured pinned coverage
 
 Corpus commit: `c2ce7a96e35256201526e2abb51a39d04a588b53`.
-All 8,200 files were classified. All 82 supported cases generated complete proofs
+All 8,200 files were classified. All 292 supported cases generated complete proofs
 and passed a subsequent verify-only invocation. No supported case timed out or
-remained partial. The 82 proofs cover 161,452 boundary classes, with maximum
-closure rank 13. The 8,118 larger-ring cases remain outside this implementation's
-scope; this is not an 8,200-configuration reducibility certification.
+remained partial. These include all 210 ring-11 configurations. The 7,908 larger-
+ring cases remain outside scope; this is not full-corpus reducibility certification.
+Every one of the original 82 proof files remained byte-identical.
 
 | Ring size | Configuration count | Current result |
 |---:|---:|---|
@@ -115,7 +117,7 @@ scope; this is not an 8,200-configuration reducibility certification.
 | 8 | 5 | Complete |
 | 9 | 15 | Complete |
 | 10 | 60 | Complete |
-| 11 | 210 | Unsupported |
+| 11 | 210 | Complete |
 | 12 | 779 | Unsupported |
 | 13 | 2,025 | Unsupported |
 | 14 | 2,799 | Unsupported |
@@ -124,9 +126,12 @@ scope; this is not an 8,200-configuration reducibility certification.
 | 17 | 69 | Unsupported |
 | 18 | 15 | Unsupported |
 
+See [ring-11 implementation and benchmark](closure_ring11.md) and the measured
+[summary](results/closure_ring11_summary.json) / [case list](results/closure_ring11_supported.csv).
+
 Validation includes real-generator integration tests for scope changes, semantic
 resume, corrupt-certificate detection/repair, forged manifest flags, valid
 zero-coverage proofs, verify-only behavior, search/check timeouts, output locking
 and protection of unrelated manifests. Python is optional at CMake configure time;
-when found on a POSIX platform, `closure_batch` is registered in CTest (10 total tests in the measured
+when found on a POSIX platform, `closure_batch` is registered in CTest (11 total tests in the current measured
 Linux run). The driver itself requires Python 3 and POSIX `fcntl`.

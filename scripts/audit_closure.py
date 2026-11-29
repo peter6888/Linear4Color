@@ -55,8 +55,22 @@ def check_proof(executable, config, proof, timeout):
             "proof_sha256": sha256(proof)}
 
 
-def audit_one(config, output, executable, timeout, resume=False, verify_only=False):
+def detect_limits(executable, timeout):
+    result = invoke([str(executable), "--limits"], min(timeout, 5))
+    try:
+        data = fields(result["stdout"])
+        low, high, vertices = (int(data[k]) for k in ("ring_min", "ring_max", "vertices_max"))
+        if result["returncode"] != 0 or not 3 <= low <= high < vertices <= 10000:
+            raise ValueError("invalid limits")
+        return {"ring_min": low, "ring_max": high, "vertices_max": vertices, "source": "reported"}
+    except (KeyError, ValueError):
+        # Older binaries have no capability query. Stay within their known cap.
+        return {"ring_min": 3, "ring_max": 10, "vertices_max": 64, "source": "legacy_fallback"}
+
+
+def audit_one(config, output, executable, timeout, resume=False, verify_only=False, limits=None):
     started = time.monotonic()
+    limits = limits or {"ring_min": 3, "ring_max": 10, "vertices_max": 64}
     row = {"file": config.name, "config_sha256": sha256(config)}
 
     def finish():
@@ -74,8 +88,8 @@ def audit_one(config, output, executable, timeout, resume=False, verify_only=Fal
     except (ValueError, IndexError, UnicodeError) as error:
         row.update(status="invalid_input", diagnostic=str(error))
         return finish()
-    if ring > 10 or n > 64:
-        row.update(status="unsupported", diagnostic="requires ring <= 10 and vertices <= 64")
+    if not limits["ring_min"] <= ring <= limits["ring_max"] or n > limits["vertices_max"]:
+        row.update(status="unsupported", diagnostic=f"requires ring {limits['ring_min']}..{limits['ring_max']} and vertices <= {limits['vertices_max']}")
         return finish()
     proof = output / (config.name + ".closure")
     if (resume or verify_only) and proof.is_file():
@@ -154,7 +168,8 @@ def main(argv=None):
                     raise ValueError("different manifest format")
             except (ValueError, AttributeError):
                 parser.error("output contains an unrelated or malformed manifest.json; choose another output directory")
-        report = {"format": FORMAT, "started_utc": datetime.now(timezone.utc).isoformat(),
+        limits = detect_limits(executable, args.timeout)
+        report = {"format": FORMAT, "engine_limits": limits, "started_utc": datetime.now(timezone.utc).isoformat(),
                   "directory": str(directory), "source_commit": source_revision(directory),
                   "executable": str(executable), "tool_sha256": sha256(executable),
                   "audit_script_sha256": sha256(Path(__file__)),
@@ -173,7 +188,7 @@ def main(argv=None):
         print(f"discovered={len(files)} selected={len(selected)} mode={report['mode']}", flush=True)
         try:
             for config in selected:
-                row = audit_one(config, output, executable, args.timeout, args.resume, args.verify_only)
+                row = audit_one(config, output, executable, args.timeout, args.resume, args.verify_only, limits)
                 report["rows"].append(row)
                 processed = len(report["rows"])
                 if row["status"] != "unsupported" or processed % 100 == 0:

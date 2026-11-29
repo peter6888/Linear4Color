@@ -1,0 +1,58 @@
+{
+  "claim": "292 complete individual closure certificates; 7908 configurations outside current limits; not full-corpus reducibility certification",
+  "corpus_commit": "c2ce7a96e35256201526e2abb51a39d04a588b53",
+  "corpus_git_tracked_dirty": false,
+  "default_candidate_mask_budget": 50000000,
+  "default_partition_cache_payload_bytes": 67108864,
+  "discovered": 8200,
+  "engine_binary_sha256": "b19ac0ddd765c077bed62bce2e90a2556d19c3d76841133991382f8e2ff1eecc",
+  "engine_limits": {
+    "ring_max": 11,
+    "ring_min": 3,
+    "source": "reported",
+    "vertices_max": 64
+  },
+  "format": "L4C_CLOSURE_AUDIT_SUMMARY_V1",
+  "implementation_parent_commit": "a711a7f13f530b75e29028cc9b13c3044be0a2ad",
+  "input_inventory_sha256": "c69852fdd19e44610e439cfdce6608d933206951182161e2360e525116fe280a",
+  "legacy_proof_hashes_identical": 82,
+  "max_candidate_masks_observed": 10727011,
+  "max_rounds": 15,
+  "processed": 8200,
+  "ring_histogram": {
+    "10": 60,
+    "11": 210,
+    "12": 779,
+    "13": 2025,
+    "14": 2799,
+    "15": 1695,
+    "16": 526,
+    "17": 69,
+    "18": 15,
+    "6": 1,
+    "7": 1,
+    "8": 5,
+    "9": 15
+  },
+  "search_counts": {
+    "complete": 292,
+    "unsupported": 7908
+  },
+  "selected": 8200,
+  "source_hashes": {
+    "include/abstract_kempe.hpp": "376aabd5fa04ae015cfa617f5548407cb5f51067c7cffa6f016678aa104bc754",
+    "include/boundary_extension.hpp": "d92b9dea3f609c63b6bea8b3c812b50f7eb002d75524aef0233dad2bdc0adc38",
+    "include/closure_io.hpp": "e8bb4c1314765a5ed87f539a9b52337c9598b649e19639927bffe07030e6ba8b",
+    "include/closure_kempe.hpp": "b0fd9b66e8b35827b8663b1e81de29e448f96ceaec7e76b0c87201fd6c615cc0",
+    "scripts/audit_closure.py": "06557827bb8d316d3c82ca5d78eb90e50170c927064af8ccbd0c0021479523df",
+    "src/closure.cpp": "ff64c04eca5112f77d938cc0c49251650533cc12f6b6ca8ae418d119c3d852f4"
+  },
+  "standalone_verification_counts": {
+    "complete": 292,
+    "unsupported": 7908
+  },
+  "supported_boundary_classes": 1711462,
+  "timeout_per_subprocess_seconds": 30,
+  "verification_script_sha256": "06557827bb8d316d3c82ca5d78eb90e50170c927064af8ccbd0c0021479523df",
+  "verified_utc": "2026-11-29T21:11:33.224464+00:00"
+}

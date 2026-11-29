@@ -32,7 +32,7 @@ inline ClosureCertificate read_closure(const Configuration& c,std::istream& in){
                 throw std::invalid_argument("incomplete closure state coverage");
             for(long long k=0;k<size;++k){
                 int second;long long mask,target;
-                if(!(in>>second>>mask>>target)||(second!=0&&second!=1)||mask<0||mask>1023||target<0||target>=count)
+                if(!(in>>second>>mask>>target)||(second!=0&&second!=1)||mask<0||mask>=static_cast<long long>(1u<<c.ring)||target<0||target>=count)
                     throw std::invalid_argument("invalid closure link");
                 row.links.push_back({second!=0,static_cast<unsigned>(mask),static_cast<std::size_t>(target)});
             }

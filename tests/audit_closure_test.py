@@ -55,6 +55,23 @@ class AuditTests(unittest.TestCase):
         (self.output / "manifest.json").write_text(json.dumps(forged))
         self.assertEqual(self.run_audit("--resume")["counts"], {"complete": 1})
 
+    def test_reported_and_legacy_limits(self):
+        self.assertEqual(audit.detect_limits(EXECUTABLE, 5)["ring_max"], 11)
+        legacy = self.root / "legacy-tool"
+        legacy.write_text("#!" + sys.executable + "\nimport sys\nsys.exit(1)\n")
+        legacy.chmod(0o755)
+        self.assertEqual(audit.detect_limits(legacy, 5),
+                         {"ring_min": 3, "ring_max": 10, "vertices_max": 64, "source": "legacy_fallback"})
+        malformed = self.root / "malformed-limits-tool"
+        malformed.write_text("#!" + sys.executable + "\nprint('ring_min=3 ring_max=99 vertices_max=64')\n")
+        malformed.chmod(0o755)
+        self.assertEqual(audit.detect_limits(malformed, 5)["source"], "legacy_fallback")
+        shutil.copyfile(EXAMPLES / "D0017.conf", self.configs / "large.conf")
+        report = self.run_audit()
+        self.assertEqual(report["counts"], {"complete": 2})
+        self.assertEqual(report["engine_limits"]["ring_max"], 11)
+        self.assertEqual(report["engine_limits"]["source"], "reported")
+
     def test_scope_and_distinct_noncoverage(self):
         shutil.copyfile(EXAMPLES / "D0000.conf", self.configs / "b.conf")
         (self.configs / "bad.conf").write_text("invalid header\n")

@@ -2,6 +2,7 @@
 #include "disk_certificate.hpp"
 #include <cstdint>
 namespace l4c {
+inline constexpr int max_enumerated_ring=11;
 enum class ExtensionStatus { extended, blocked, unknown };
 struct ExtensionResult {
     ExtensionStatus status;
@@ -68,7 +69,7 @@ struct BoundaryCensus {
 // One restricted-growth representative per global color-permutation orbit.
 // No quotient by rotations/reflections. Global search-node budget across cases.
 inline BoundaryCensus boundary_census(const Configuration& c,std::uint64_t budget=1000000){
-    if(c.ring<3||c.ring>10) throw std::invalid_argument("census supports ring sizes 3..10");
+    if(c.ring<3||c.ring>max_enumerated_ring) throw std::invalid_argument("census supports ring sizes 3..11");
     BoundaryCensus out;
     std::vector<int> ring(c.ring,0);
     std::function<void(int,int)> visit=[&](int i,int highest){

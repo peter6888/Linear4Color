@@ -15,7 +15,7 @@ inline void write_complement_certificate(std::ostream& out,const ComplementCerti
 inline ComplementCertificate read_complement_certificate(const Configuration& c,std::istream& in){
     if(c.rotation.size()>64)throw std::invalid_argument("certificate configuration too large");
     std::string version;int r;ComplementCertificate x;long long count;
-    if(!(in>>version>>r)||version!="L4C_COMPLEMENT_V1"||r!=c.ring||r<3||r>10)
+    if(!(in>>version>>r)||version!="L4C_COMPLEMENT_V1"||r!=c.ring||r<3||r>max_enumerated_ring)
         throw std::invalid_argument("invalid pair certificate header");
     x.ring.resize(r);for(int& a:x.ring)if(!(in>>a))throw std::invalid_argument("missing ring color");
     if(!(in>>x.a>>x.b>>count)||count<0)throw std::invalid_argument("invalid pair/coverage count");
@@ -27,7 +27,7 @@ inline ComplementCertificate read_complement_certificate(const Configuration& c,
         int second;if(!(in>>second)||(second!=0&&second!=1))throw std::invalid_argument("invalid pair choice");
         w.second=second!=0;
         long long mask,n;
-        if(!(in>>mask>>n)||mask<0||mask>1023||n!=static_cast<long long>(c.rotation.size()))throw std::invalid_argument("invalid mask/witness size");
+        if(!(in>>mask>>n)||mask<0||mask>=static_cast<long long>(1u<<r)||n!=static_cast<long long>(c.rotation.size()))throw std::invalid_argument("invalid mask/witness size");
         w.mask=static_cast<unsigned>(mask);w.colors.resize(c.rotation.size());
         for(int& a:w.colors)if(!(in>>a))throw std::invalid_argument("missing witness color");
         x.witnesses.push_back(std::move(w));

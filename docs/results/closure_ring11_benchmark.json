@@ -1,0 +1,24 @@
+{
+  "benchmark_binary_sha256": "19681790dd0bec0ae8646379d42766912221b680cf3625aee09a51b2e665000b",
+  "configuration": "examples/D0017.conf",
+  "context": "Linux Release; alternating order; verification outside timing; no concurrent audit process in this session; illustrative single-fixture benchmark, not a performance guarantee",
+  "fixture_sha256": "944bfca0b05f8b065c0972e4fb2b888f3742b6ea64fcc681a3600470d391b410",
+  "packed_search_median_seconds": 0.860346,
+  "packed_trials": [
+    0.856528,
+    0.860346,
+    0.87065
+  ],
+  "proof_bytes_identical": true,
+  "reference_search_median_seconds": 5.15626,
+  "reference_source_sha256": "6561fd86b4f5ea93515b5b7a19c8b02010978847330230d3c7c15bb6a3d283bc",
+  "reference_trials": [
+    5.06644,
+    5.15626,
+    5.25587
+  ],
+  "reference_uses_current_ring_bound_and_budgets": true,
+  "search_only": true,
+  "trial_count": 3,
+  "trials_sorted": true
+}

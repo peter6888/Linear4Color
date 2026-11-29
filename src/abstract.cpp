@@ -28,7 +28,7 @@ int main(int argc,char** argv){
             }
             return x.status==l4c::AbstractStatus::unknown?2:3;
         }
-        if(c.ring>10)throw std::invalid_argument("abstract census supports ring sizes 3..10");
+        if(c.ring>l4c::max_enumerated_ring)throw std::invalid_argument("abstract census supports ring sizes 3..11");
         std::vector<int> ring(c.ring,0);std::uint64_t total=0,fixed=0,certified_count=0,unresolved=0,unknown=0,nodes=0;
         const std::uint64_t budget=1000000;
         l4c::validate_abstract_case(c,[&](){auto colors=ring;for(int i=0;i<c.ring;++i)colors[i]=i%2;if(c.ring%2)colors.back()=2;return colors;}());

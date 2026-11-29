@@ -102,7 +102,7 @@ The library also provides `kempe_batch`: swap the union of selected two-color co
 | Conservative non-touching candidate batches | Implemented; stronger separation than the paper may require |
 | Fixed-boundary extension and small-ring census | Implemented, budgeted exact search |
 | Concrete exterior components, single/multi-step swaps and replay | Implemented, bounded search for a supplied disk-certified host |
-| Complementary partitions and ranked closure certificates | Complete certificates for all 82 supported corpus configurations; larger rings unsupported |
+| Complementary partitions and ranked closure certificates | Complete certificates for all 292 supported configurations (ring≤11); larger rings unsupported |
 | Full D-reducibility, discharging and special cases outside the D corpus | Not implemented |
 | Obstructing-cycle recursion and simultaneous reductions | Not implemented |
 | Randomized / deterministic batched extension from near-linear paper | Not implemented |
@@ -647,7 +647,11 @@ implementation, discharging, simultaneous graph reduction or an O(n) coloring
 algorithm. Those remain subsequent milestones.
 
 
-## v0.3 development — resumable corpus certification
+## v0.3 development — resumable corpus certification (ring≤10 baseline)
+
+The figures in this section record the ring≤10 baseline. Current limits are
+reported by `l4c_closure --limits`; see the ring-11 milestone below for the latest
+scope and expected full-directory results.
 
 The batch driver classifies the full pinned corpus, generates certificates for
 supported inputs, and invokes standalone verification before counting a case as
@@ -686,9 +690,9 @@ The driver requires Python 3 on macOS/Linux (standard library only).
 
 Linux CTest **10/10** passed, including eight batch integration tests. The measured
 full classification and standalone re-verification both completed with the counts
-above. Earlier C++ stages through 9/9 tests are verified on macOS; this new batch
-stage awaits macOS validation. If Python is unavailable at configure time, the
-nine C++ tests remain available and the Python batch test is not registered.
+above. The ring≤10 batch stage subsequently passed 10/10 tests and reproduced
+`complete=82 unsupported=8118` on macOS (user-reported). At that baseline milestone, nine C++ tests remained available without Python.
+The current suite adds the packed-closure C++ test.
 
 See [batch workflow, status meanings and ring histogram](docs/closure_batch.md),
 [measured summary](docs/results/closure_audit_summary.json) and
@@ -696,3 +700,60 @@ See [batch workflow, status meanings and ring histogram](docs/closure_batch.md),
 Regenerate the figure with `python docs/render_batch_demo.py`.
 The next scalability work concerns ring sizes 11–18; no full-corpus reducibility,
 discharging, simultaneous reduction or linear-time claim is established here.
+
+
+## v0.3 development — packed search and ring-11 coverage
+
+The current engine supports ring≤11. It reports its actual range with
+`l4c_closure --limits`; the batch driver queries it automatically and falls back
+to ring≤10 only for older binaries without that capability query.
+
+![Ring-11 coverage: 292 complete certificates and 7908 still outside the current limits](docs/images/closure_ring11.svg)
+
+All **292 supported configurations** now have complete certificates, including
+all **210 ring-11 configurations**. They cover **1,711,462 boundary classes**,
+with maximum closure rank **15**. A separate full-directory verify-only run
+accepted all 292. The other **7,908** files (ring sizes 12–18) remain unsupported.
+The original 82 proof files are byte-identical after the search optimization.
+
+Search now uses two-bit canonical color keys, a bounded packed partition cache,
+and rank-only snapshots. The default candidate-mask budget is **50,000,000**,
+up from 5,000,000; D0017 needs 7,267,445 checks and correctly returned unknown
+under the old budget. The partition cache defaults to **64 MiB of retained
+payload**, not total process memory. The one-million interior-search-node and
+64-round limits remain. Verification retains vector-based states and swaps;
+it does not trust the packed search representation or cache. V1 proof files
+and concrete V2 replay records retain their formats.
+
+```sh
+./build/l4c_closure --limits
+./build/l4c_closure examples/D0017.conf > /tmp/l4c-ring11.closure
+./build/l4c_closure --verify examples/D0017.conf /tmp/l4c-ring11.closure
+
+# Reuse your existing directory; old complete proofs are reverified:
+python3 scripts/audit_closure.py /tmp/l4c-configs/D --output /tmp/l4c-closure-audit --resume --timeout 30
+python3 scripts/audit_closure.py /tmp/l4c-configs/D --output /tmp/l4c-closure-audit --verify-only --timeout 30
+```
+
+D0017 reports `certified=7381 unresolved=0 rounds=13 nodes=36620 moves=7267445`
+(with additional cache counters); standalone verification prints
+`verified orbits=7381 certified=7381`. The directory summary is now
+`complete=292 unsupported=7908`, still intentionally exiting **2** for incomplete
+full-corpus coverage. Rebuild before running the wider audit; an old executable
+is deliberately kept within its conservative legacy limits by the driver.
+
+Linux Release CTest **11/11** passed. Differential tests compare packed versus
+vector swaps for all canonical boundaries through ring 8, old-search byte
+identity under disabled/tiny/default caches, a reference two-round ring-11 proof,
+and complete ring-11 verification plus concrete strategy instantiation. The
+optional `l4c_closure_bench` requires byte-identical verified proofs across three
+alternating-order trials per implementation. It is a single-fixture search
+benchmark, not an asymptotic result. macOS validation of this new stage is pending.
+
+See [implementation, limits and benchmark](docs/closure_ring11.md),
+[measured coverage](docs/results/closure_ring11_summary.json),
+[292 per-case records](docs/results/closure_ring11_supported.csv), and the
+[benchmark data](docs/results/closure_ring11_benchmark.json).
+Regenerate the coverage diagram with `python docs/render_ring11_demo.py`.
+The next scalability range is ring 12–18; no full-corpus reducibility,
+discharging, simultaneous reduction or O(n) coloring claim is made.

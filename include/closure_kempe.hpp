@@ -2,6 +2,8 @@
 #include "abstract_kempe.hpp"
 #include "kempe_sequence.hpp"
 #include <map>
+#include <unordered_map>
+#include <array>
 namespace l4c {
 inline std::vector<int> canonical_ring(const std::vector<int>& ring){
     std::vector<int> names(4,-1),out;int next=0;
@@ -9,7 +11,7 @@ inline std::vector<int> canonical_ring(const std::vector<int>& ring){
     return out;
 }
 inline std::vector<std::vector<int>> boundary_orbits(int r){
-    if(r<3||r>10)throw std::invalid_argument("closure supports ring 3..10");
+    if(r<3||r>max_enumerated_ring)throw std::invalid_argument("closure supports ring 3..11");
     std::vector<std::vector<int>> out;std::vector<int> ring(r,0);
     std::function<void(int,int)> visit=[&](int i,int highest){
         if(i==r){if(ring.back()!=ring.front())out.push_back(ring);return;}
@@ -23,22 +25,72 @@ struct ClosureRow {
     std::vector<ClosureLink> links;
 };
 struct ClosureCertificate { std::vector<ClosureRow> rows; };
-struct ClosureLimits { std::size_t rounds=64; std::uint64_t nodes=1000000,moves=5000000; };
+struct ClosureLimits { std::size_t rounds=64; std::uint64_t nodes=1000000,moves=50000000; std::size_t cache_bytes=64u*1024u*1024u; };
 enum class ClosureStatus { complete, fixed_point, round_limit, unknown };
 struct ClosureSearch {
     ClosureStatus status=ClosureStatus::unknown;
     ClosureCertificate certificate;
     std::uint64_t nodes=0,moves=0;
-    std::size_t rounds=0;
+    std::size_t rounds=0,partition_builds=0,cache_hits=0,cache_peak_bytes=0;
 };
 inline std::size_t closure_covered(const ClosureCertificate& x){
     return std::count_if(x.rows.begin(),x.rows.end(),[](const auto& row){return row.level>=0;});
 }
+// Two bits per canonical color; four bits per block (15 denotes absent).
+// Changing the supported ring bound requires revisiting both encodings.
+static_assert(max_enumerated_ring<=15,"packed closure encodings require ring <= 15");
+inline std::uint32_t ring_code(const std::vector<int>& ring){
+    std::uint32_t code=0;
+    for(std::size_t i=0;i<ring.size();++i)code|=static_cast<std::uint32_t>(ring[i])<<(2*i);
+    return code;
+}
+inline std::uint64_t pack_partition(const BoundaryPartition& p){
+    std::uint64_t code=0;
+    for(std::size_t i=0;i<p.size();++i)code|=static_cast<std::uint64_t>(p[i]<0?15:p[i])<<(4*i);
+    return code;
+}
+inline int packed_blocks(std::uint64_t p,int r){
+    int highest=-1;for(int i=0;i<r;++i){int label=static_cast<int>((p>>(4*i))&15);if(label!=15)highest=std::max(highest,label);}return highest+1;
+}
+inline std::uint32_t swapped_ring_code(const std::vector<int>& ring,std::uint64_t p,int a,int b,unsigned mask){
+    std::array<int,4> names{{-1,-1,-1,-1}};int next=0;std::uint32_t code=0;
+    for(std::size_t i=0;i<ring.size();++i){
+        int color=ring[i],block=static_cast<int>((p>>(4*i))&15);
+        if(block!=15&&(mask&(1u<<block)))color=color==a?b:a;
+        if(names[color]<0)names[color]=next++;
+        code|=static_cast<std::uint32_t>(names[color])<<(2*i);
+    }
+    return code;
+}
+struct PackedJoint { std::uint64_t first,second; };
+// Cache only affects search speed. Verification retains vector-based states,
+// swaps and canonicalization. The limit counts packed payload, not process RSS.
+class ClosurePartitionCache {
+    const std::vector<std::vector<int>>& rings_;
+    std::vector<std::vector<PackedJoint>> table_;
+    std::vector<PackedJoint> scratch_;
+    std::size_t limit_,bytes_=0;
+public:
+    std::size_t builds=0,hits=0,peak_bytes=0;
+    ClosurePartitionCache(const std::vector<std::vector<int>>& rings,std::size_t limit):rings_(rings),table_(rings.size()*3),limit_(limit){}
+    const std::vector<PackedJoint>& get(std::size_t id,int b){
+        auto& entry=table_[id*3+static_cast<std::size_t>(b-1)];
+        if(!entry.empty()){++hits;return entry;}
+        auto states=complementary_partitions(rings_[id],0,b);++builds;
+        std::vector<PackedJoint> packed;packed.reserve(states.size());
+        for(const auto& state:states)packed.push_back({pack_partition(state.first),pack_partition(state.second)});
+        std::size_t needed=packed.size()*sizeof(PackedJoint);
+        if(needed>limit_){scratch_=std::move(packed);return scratch_;}
+        if(needed>limit_-bytes_){for(auto& old:table_)std::vector<PackedJoint>().swap(old);bytes_=0;}
+        entry=std::move(packed);bytes_+=needed;peak_bytes=std::max(peak_bytes,bytes_);return entry;
+    }
+};
 inline ClosureSearch search_closure(const Configuration& c,ClosureLimits limits={}){
     auto rings=boundary_orbits(c.ring);validate_abstract_case(c,rings.front());
     if(limits.rounds>64)throw std::invalid_argument("closure supports at most 64 rounds");
-    std::map<std::vector<int>,std::size_t> index;
-    for(std::size_t i=0;i<rings.size();++i)index.emplace(rings[i],i);
+    std::unordered_map<std::uint32_t,std::size_t> index;index.reserve(rings.size()*2);
+    for(std::size_t i=0;i<rings.size();++i)index.emplace(ring_code(rings[i]),i);
+    ClosurePartitionCache cache(rings,limits.cache_bytes);
     ClosureSearch out;out.certificate.rows.resize(rings.size());bool base_unknown=false;
     for(std::size_t i=0;i<rings.size();++i){
         auto x=extend_boundary(c,rings[i],limits.nodes-out.nodes);out.nodes+=x.nodes;
@@ -48,21 +100,26 @@ inline ClosureSearch search_closure(const Configuration& c,ClosureLimits limits=
     if(closure_covered(out.certificate)==rings.size()){out.status=ClosureStatus::complete;return out;}
     for(std::size_t round=1;round<=limits.rounds;++round){
         // Synchronous rounds: targets may reference only the previous snapshot.
-        auto previous=out.certificate.rows;std::size_t added=0;
-        for(std::size_t i=0;i<rings.size();++i)if(previous[i].level<0){
+        std::vector<int> previous;previous.reserve(rings.size());
+        for(const auto& row:out.certificate.rows)previous.push_back(row.level);
+        std::size_t added=0;
+        for(std::size_t i=0;i<rings.size();++i)if(previous[i]<0){
             for(int b=1;b<4;++b){
-                auto states=complementary_partitions(rings[i],0,b);auto [u,v]=complementary_pair(0,b);
+                const auto& states=cache.get(i,b);
+                out.partition_builds=cache.builds;out.cache_hits=cache.hits;out.cache_peak_bytes=cache.peak_bytes;
+                auto [u,v]=complementary_pair(0,b);
                 std::vector<ClosureLink> links;bool all=true;
                 for(const auto& state:states){
                     bool found=false;
                     for(int second=0;second<2&&!found;++second){
                         const auto& p=second?state.second:state.first;
-                        for(unsigned mask=0;mask<(1u<<partition_blocks(p));++mask){
+                        const unsigned masks=1u<<packed_blocks(p,c.ring);
+                        for(unsigned mask=0;mask<masks;++mask){
                             if(out.moves==limits.moves)return out;
                             ++out.moves;
-                            auto next=canonical_ring(swap_partition(rings[i],p,second?u:0,second?v:b,mask));
+                            auto next=swapped_ring_code(rings[i],p,second?u:0,second?v:b,mask);
                             auto target=index.at(next);
-                            if(previous[target].level>=0){links.push_back({second!=0,mask,target});found=true;break;}
+                            if(previous[target]>=0){links.push_back({second!=0,mask,target});found=true;break;}
                         }
                     }
                     if(!found){all=false;break;}

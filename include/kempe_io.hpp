@@ -1,5 +1,5 @@
 #pragma once
-#include "exterior_kempe.hpp"
+#include "kempe_sequence.hpp"
 #include <ostream>
 namespace l4c {
 inline KempeCase read_kempe_case(Configuration c,std::istream& in){
@@ -31,4 +31,34 @@ inline KempeRecord read_kempe_record(std::istream& in,std::size_t host_size){
     std::string extra;if(in>>extra)throw std::invalid_argument("trailing record data");
     return x;
 }
+inline void write_kempe_sequence(std::ostream& out,const KempeSequence& x){
+    out<<"L4C_KEMPE_V2\n"<<x.steps.size()<<'\n';
+    for(const auto& step:x.steps){
+        out<<step.a<<' '<<step.b<<' '<<step.seed<<' '<<step.component.size();
+        for(int v:step.component)out<<' '<<v;
+        out<<'\n';
+    }
+    out<<x.final_colors.size();for(int a:x.final_colors)out<<' '<<a;out<<'\n';
+}
+inline KempeSequence read_kempe_sequence(std::istream& in,std::size_t host_size){
+    std::string version;long long count;
+    if(!(in>>version>>count)||version!="L4C_KEMPE_V2"||count<0||count>1024)
+        throw std::invalid_argument("invalid sequence header or step count");
+    KempeSequence x;
+    for(long long k=0;k<count;++k){
+        KempeStep step;long long size;
+        if(!(in>>step.a>>step.b>>step.seed>>size)||size<0||static_cast<unsigned long long>(size)>host_size)
+            throw std::invalid_argument("invalid sequence step");
+        step.component.resize(static_cast<std::size_t>(size));
+        for(int& v:step.component)if(!(in>>v))throw std::invalid_argument("truncated sequence component");
+        x.steps.push_back(std::move(step));
+    }
+    if(!(in>>count)||count<0||static_cast<unsigned long long>(count)!=host_size)
+        throw std::invalid_argument("invalid sequence final color count");
+    x.final_colors.resize(host_size);
+    for(int& a:x.final_colors)if(!(in>>a))throw std::invalid_argument("truncated sequence final colors");
+    std::string extra;if(in>>extra)throw std::invalid_argument("trailing sequence data");
+    return x;
+}
+
 }

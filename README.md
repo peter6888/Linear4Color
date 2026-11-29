@@ -101,7 +101,7 @@ The library also provides `kempe_batch`: swap the union of selected two-color co
 | Disk-side certification | Implemented, subject to documented embedding assumptions |
 | Conservative non-touching candidate batches | Implemented; stronger separation than the paper may require |
 | Fixed-boundary extension and small-ring census | Implemented, budgeted exact search |
-| Concrete exterior components, single swaps and record replay | Implemented for a supplied disk-certified host |
+| Concrete exterior components, single/multi-step swaps and replay | Implemented, bounded search for a supplied disk-certified host |
 | D-reducibility, discharging and special cases outside the D corpus | Not implemented |
 | Obstructing-cycle recursion and simultaneous reductions | Not implemented |
 | Randomized / deterministic batched extension from near-linear paper | Not implemented |
@@ -365,12 +365,84 @@ a custom search-node budget and requires a valid simple spherical rotation syste
 Validation: Linux Release CTest **6/6** passed. New tests cover the full exterior
 component relation, successful replay, direct extension, exhausted budget,
 incorrectly colored interiors, and tampered components, pairs and final colors.
-The concrete CLI search/replay example passes. macOS validation of this new
-exterior module is pending. The fixed-boundary module was already verified on
+The concrete CLI search/replay example passes. macOS validation of this single-step exterior module subsequently passed all six
+tests and reproduced the 5-attempt/25-node search and successful replay (user-reported). The fixed-boundary module was already verified on
 both Linux and macOS.
 
-Remaining v0.3 research: exterior-state enumeration with the correct topological
-constraints and quantifiers, admissible multi-step boundary transformations,
+Remaining v0.3 research: abstract exterior-state enumeration with the correct
+topological constraints and quantifiers, universally admissible boundary transformations,
 and the consistency condition needed for D-reducibility. This concrete-exterior
 search is a verified operation on one supplied graph, not a proof covering all
 possible exteriors. It does not implement simultaneous reduction or an O(n) bound.
+
+
+## v0.3 development — bounded multi-step Kempe search
+
+`l4c_kempe --sequence` now performs breadth-first search of **full exterior
+colorings**. Every step recomputes the component in the current state. Components
+not meeting the ring are also considered: although such a swap does not change
+ring colors immediately, it may change connectivity for a later step. Distinct
+exterior states are never merged just because their ring colors agree.
+
+![A shortest two-step Kempe extension on the synthetic seven-vertex fixture](docs/images/kempe_sequence.svg)
+
+The new synthetic wheel fixture has one interior vertex and six ring vertices,
+with three additional exterior chords. Direct extension and every single initial
+component swap fail. Two steps succeed:
+
+| State | Ring colors (vertices 0–5) | Operation / result |
+|---|---|---|
+| Initial | `3 1 2 3 0 2` | Four colors used; the center has no available color |
+| Step 1 | `0 1 2 3 0 2` | Swap component `{0}` for pair `(0,3)`; still blocked |
+| Step 2 | `0 3 2 3 0 2` | Swap component `{1}` for pair `(1,3)`; center gets color 1 |
+
+Before step 1, vertices 0 and 1 are connected for pair `(1,3)`. After step 1,
+vertex 1 is a singleton for that pair. Thus the record cannot be replayed in
+reverse order. The illustration shows the ring and spokes only; the fixture
+also contains exterior chords `(1,4)`, `(1,5)`, `(2,4)`. Regenerate the figure with
+`python docs/render_sequence_demo.py` (standard library only).
+
+```sh
+./build/l4c_kempe --sequence examples/two_step.conf examples/two_step_case.txt > /tmp/l4c-sequence.txt
+./build/l4c_kempe --verify examples/two_step.conf examples/two_step_case.txt /tmp/l4c-sequence.txt
+```
+
+Measured Linux summary:
+
+```text
+status=extended steps=2 states=111 attempts=27 nodes=28
+verified
+```
+
+The old single-step command on this case returns `no_single_swap` (exit 3).
+The new record format is `L4C_KEMPE_V2`, followed by a step count, then one line
+per step containing `a b seed component_size component_vertices...`, and finally
+`host_size final_colors...`. `--verify` accepts both V1 and V2. It recomputes and
+checks every component using the evolving exterior coloring, then checks the
+complete final host coloring without calling an extension solver.
+
+Default limits: depth 3, 1,000 stored exterior states and 1,000,000 shared interior
+search nodes. The library accepts custom `SequenceLimits`. Hosts are limited to
+256 vertices, configuration extension still to 64 vertices, and depths/serialized
+records to 1,024 steps. These are small-instance diagnostics; storage and runtime
+can grow exponentially. State limits may stop search before queued states are
+checked. Search-node counts do not include component traversal or input checking.
+
+| Sequence status | Meaning | CLI exit |
+|---|---|---|
+| `extended` | A verified sequence and full final coloring were found | 0 |
+| `depth_limit` | All states within the configured depth were checked without extension; deeper moves were cut | 3 |
+| `exhausted` | The reachable Kempe orbit of this supplied exterior was exhausted without extension | 3 |
+| `unknown` | State or interior-search budget prevented completion | 2 |
+
+Neither `depth_limit` nor `exhausted` is a proof about other possible exterior
+graphs. In particular, this does not implement universal D-reducibility checks.
+There is no quotient by color renaming, no abstract exterior enumeration and no
+simultaneous reduction or linear-time bound.
+
+Validation: Linux Release CTest **7/7** passed. The sequence test independently
+computes a shortest path with a separate transitive-closure-based BFS oracle and
+confirms length 2. It checks depth-0/depth-1 failure, state/node-budget exhaustion,
+V2 round-trip serialization, rejection of reversed/missing/tampered steps and bad
+final colors, and compatibility with the prior V1 example. macOS validation of
+the new sequence module is pending.

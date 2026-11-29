@@ -41,3 +41,7 @@ target_link_libraries(l4c_kempe PRIVATE l4c)
 add_executable(l4c_kempe_test tests/kempe_test.cpp)
 target_link_libraries(l4c_kempe_test PRIVATE l4c)
 add_test(NAME exterior_kempe COMMAND l4c_kempe_test)
+
+add_executable(l4c_sequence_test tests/sequence_test.cpp)
+target_link_libraries(l4c_sequence_test PRIVATE l4c)
+add_test(NAME kempe_sequence COMMAND l4c_sequence_test ${CMAKE_CURRENT_SOURCE_DIR}/examples)

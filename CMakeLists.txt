@@ -72,3 +72,7 @@ add_test(NAME packed_closure COMMAND l4c_packed_closure_test ${CMAKE_CURRENT_SOU
 add_executable(l4c_closure_bench src/closure_benchmark.cpp)
 target_include_directories(l4c_closure_bench PRIVATE tests)
 target_link_libraries(l4c_closure_bench PRIVATE l4c)
+
+add_executable(l4c_direct_partitions_test tests/direct_partitions_test.cpp)
+target_link_libraries(l4c_direct_partitions_test PRIVATE l4c)
+add_test(NAME direct_partitions COMMAND l4c_direct_partitions_test ${CMAKE_CURRENT_SOURCE_DIR}/examples)

@@ -19,8 +19,8 @@ inline ComplementCertificate read_complement_certificate(const Configuration& c,
         throw std::invalid_argument("invalid pair certificate header");
     x.ring.resize(r);for(int& a:x.ring)if(!(in>>a))throw std::invalid_argument("missing ring color");
     if(!(in>>x.a>>x.b>>count)||count<0)throw std::invalid_argument("invalid pair/coverage count");
-    auto partitions=complementary_partitions(x.ring,x.a,x.b);
-    if(static_cast<unsigned long long>(count)!=partitions.size())throw std::invalid_argument("incomplete partition coverage");
+    auto partition_count=complementary_partition_count(x.ring,x.a,x.b);
+    if(static_cast<unsigned long long>(count)!=partition_count)throw std::invalid_argument("incomplete partition coverage");
     for(long long k=0;k<count;++k){
         ComplementWitness w;w.partitions.first.resize(r);w.partitions.second.resize(r);
         for(auto* p:{&w.partitions.first,&w.partitions.second})for(int& block:*p)if(!(in>>block))throw std::invalid_argument("missing partition entry");

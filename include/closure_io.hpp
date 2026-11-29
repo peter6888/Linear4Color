@@ -28,7 +28,7 @@ inline ClosureCertificate read_closure(const Configuration& c,std::istream& in){
         }else if(row.level>0){
             long long size;
             if(!(in>>row.b>>size)||row.b<1||row.b>3||size<0)throw std::invalid_argument("invalid closure split/count");
-            if(static_cast<unsigned long long>(size)!=complementary_partitions(rings[i],0,row.b).size())
+            if(static_cast<unsigned long long>(size)!=complementary_partition_count(rings[i],0,row.b))
                 throw std::invalid_argument("incomplete closure state coverage");
             for(long long k=0;k<size;++k){
                 int second;long long mask,target;

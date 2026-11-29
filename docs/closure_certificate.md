@@ -128,3 +128,15 @@ The ring bound is still explicit: current encodings must be reviewed before
 extending beyond their compile-time bound; larger rings are not enabled by this
 change. The batch driver queries `l4c_closure --limits` and conservatively falls
 back to ring≤10 for binaries without a valid capability reply.
+
+
+## Exact counts without duplicate enumeration
+
+The reader validates joint-state counts with interval DP on forced cyclic runs.
+The checker expands all states from immutable, certificate-independent run
+templates and verifies every obligation. Contraction/expansion is bijective;
+canonical sorting preserves the prior V1 order. The new enumeration and count
+are exhaustively compared with the former Cartesian/filter method across all
+canonical proper rings through size 11 and every color pair. This optimization
+changes neither accepted coverage nor the requirement for strict rank descent.
+See [the recurrence and proof-check timing](closure_latency.md).

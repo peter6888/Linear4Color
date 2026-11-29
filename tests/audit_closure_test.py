@@ -37,10 +37,18 @@ class AuditTests(unittest.TestCase):
     def test_resume_revalidates_and_repairs_tampering(self):
         first = self.run_audit()
         self.assertEqual(first["counts"], {"complete": 1})
+        row = first["rows"][0]
+        self.assertGreater(row["generation_seconds"], 0)
+        self.assertGreater(row["verification_seconds"], 0)
+        self.assertGreaterEqual(row["seconds"] + .00001, row["generation_seconds"] + row["verification_seconds"])
+        self.assertEqual(first["phase_totals"]["generation_seconds"], row["generation_seconds"])
+        self.assertGreaterEqual(first["elapsed_seconds"], row["seconds"])
         proof = self.output / "a.conf.closure"
         original = proof.read_text()
         resumed = self.run_audit("--resume")
         self.assertTrue(resumed["rows"][0]["reused"])
+        self.assertEqual(resumed["rows"][0]["generation_seconds"], 0)
+        self.assertGreater(resumed["rows"][0]["verification_seconds"], 0)
         self.assertEqual(resumed["rows"][0]["proof_sha256"], audit.sha256(proof))
         proof.write_text("L4C_CLOSURE_V1 broken\n")
         invalid = self.run_audit("--verify-only", expected=2)
@@ -92,6 +100,8 @@ class AuditTests(unittest.TestCase):
         verified = self.run_audit("--verify-only")
         self.assertEqual(verified["counts"], {"complete": 1})
         self.assertEqual(verified["mode"], "verify-only")
+        self.assertEqual(verified["phase_totals"]["generation_seconds"], 0)
+        self.assertGreater(verified["phase_totals"]["verification_seconds"], 0)
         self.assertNotIn("nodes", verified["rows"][0])
         self.assertIn("nodes", json.loads((self.output / "last_search.json").read_text())["rows"][0])
         self.assertEqual(json.loads((self.output / "last_verification.json").read_text())["mode"], "verify-only")

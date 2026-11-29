@@ -6,11 +6,15 @@ using BoundaryPartition=std::vector<int>; // canonical block IDs; -1 outside pai
 // All noncrossing partitions for a color pair, forcing endpoints of every
 // two-colored ring edge into the same block. This is a SUPERSET of realizable
 // exterior connectivity states; no assertion of realizability is made.
-inline std::vector<BoundaryPartition> noncrossing_partitions(const std::vector<int>& ring,int a,int b){
+inline void validate_pair_ring(const std::vector<int>& ring,int a,int b){
     int r=static_cast<int>(ring.size());
     if(r<3||r>max_enumerated_ring||a<0||a>=b||b>3)throw std::invalid_argument("abstract partitions require ring 3..11 and 0 <= a < b <= 3");
     for(int i=0;i<r;++i)if(ring[i]<0||ring[i]>3||ring[i]==ring[(i+1)%r])
         throw std::invalid_argument("invalid ring coloring");
+}
+inline std::vector<BoundaryPartition> noncrossing_partitions(const std::vector<int>& ring,int a,int b){
+    validate_pair_ring(ring,a,b);
+    int r=static_cast<int>(ring.size());
     std::vector<BoundaryPartition> result;
     BoundaryPartition p(r,-1);
     std::function<void(int,int)> visit=[&](int l,int highest){
@@ -47,7 +51,7 @@ inline void validate_abstract_case(const Configuration& c,const std::vector<int>
             seen.push_back(j);
         }
     }
-    noncrossing_partitions(ring,0,1); // validates all ring colors and size
+    validate_pair_ring(ring,0,1);
     auto host=planar_embedding(static_cast<int>(c.rotation.size()),configuration_edges(c));
     std::vector<int> identity(c.rotation.size());std::iota(identity.begin(),identity.end(),0);
     if(!certifies_disk(c,host,identity))throw std::invalid_argument("configuration does not certify as an abstract disk");
@@ -122,12 +126,87 @@ inline bool jointly_noncrossing(const BoundaryPartition& p,const BoundaryPartiti
     return true;
 }
 using JointPartition=std::pair<BoundaryPartition,BoundaryPartition>;
-inline std::vector<JointPartition> complementary_partitions(const std::vector<int>& ring,int a,int b){
-    auto [c,d]=complementary_pair(a,b);
-    auto first=noncrossing_partitions(ring,a,b),second=noncrossing_partitions(ring,c,d);
-    std::vector<JointPartition> out;
-    for(const auto& p:first)for(const auto& q:second)if(jointly_noncrossing(p,q))out.push_back({p,q});
+struct ComplementaryRuns {
+    std::vector<int> groups,position_to_run,run_groups;
+};
+inline ComplementaryRuns complementary_runs(const std::vector<int>& ring,int a,int b){
+    validate_pair_ring(ring,a,b);
+    const int r=static_cast<int>(ring.size());
+    ComplementaryRuns out;
+    for(int i=0;i<r;++i){
+        int group=(ring[i]==a||ring[i]==b)?0:1;out.groups.push_back(group);
+        if(i==0||group!=out.groups[i-1])out.run_groups.push_back(group);
+        out.position_to_run.push_back(static_cast<int>(out.run_groups.size())-1);
+    }
+    // The first and last linear runs may be one cyclic run.
+    if(out.run_groups.size()>1&&out.run_groups.front()==out.run_groups.back()){
+        int last=static_cast<int>(out.run_groups.size())-1;
+        for(int& id:out.position_to_run)if(id==last)id=0;
+        out.run_groups.pop_back();
+    }
     return out;
+}
+// Count without enumerating states. F[l][r] counts colored noncrossing
+// partitions of [l,r); H[l][k] counts their first-block prefix ending at k.
+inline std::size_t complementary_partition_count(const std::vector<int>& ring,int a,int b){
+    auto runs=complementary_runs(ring,a,b);const auto& group=runs.run_groups;
+    int m=static_cast<int>(group.size());
+    std::size_t f[max_enumerated_ring+1][max_enumerated_ring+1]={};
+    std::size_t h[max_enumerated_ring+1][max_enumerated_ring+1]={};
+    for(int i=0;i<=m;++i)f[i][i]=1;
+    for(int length=1;length<=m;++length)for(int l=0;l+length<=m;++l){
+        int r=l+length,k=r-1;
+        if(length==1)h[l][k]=1;
+        else if(group[l]==group[k])for(int j=l;j<k;++j)h[l][k]+=h[l][j]*f[j+1][k];
+        for(int j=l;j<r;++j)f[l][r]+=h[l][j]*f[j+1][r];
+    }
+    return f[0][m];
+}
+// Immutable, certificate-independent templates for alternating cyclic runs.
+// Swapping the two group names does not change which runs may share a block.
+inline const std::vector<BoundaryPartition>& complementary_run_templates(int count){
+    if(count<1||count>max_enumerated_ring||(count>1&&count%2))throw std::invalid_argument("invalid cyclic run count");
+    static const auto table=[](){
+        std::vector<std::vector<BoundaryPartition>> all(max_enumerated_ring+1);
+        for(int m=1;m<=max_enumerated_ring;++m){
+            if(m>1&&m%2)continue;
+            std::vector<int> labels(m,-1),block_group(m,-1);
+            std::function<void(int,int)> visit=[&](int l,int highest){
+                if(l==m){all[m].push_back(labels);return;}
+                for(int label=0;label<=highest+1;++label){
+                    if(label<=highest&&block_group[label]!=l%2)continue;
+                    labels[l]=label;bool crossing=false;
+                    for(int i=0;i<l&&!crossing;++i)for(int j=i+1;j<l&&!crossing;++j)for(int k=j+1;k<l;++k)
+                        if(labels[i]==labels[k]&&labels[j]==label&&labels[i]!=label){crossing=true;break;}
+                    if(crossing)continue;
+                    if(label>highest)block_group[label]=l%2;
+                    visit(l+1,std::max(highest,label));
+                }
+                labels[l]=-1;
+            };
+            visit(0,-1);
+        }
+        return all;
+    }();
+    return table[count];
+}
+// Expand all joint states after contracting forced same-pair runs. Sorting
+// expanded vectors preserves the existing V1 canonical state order exactly.
+inline std::vector<JointPartition> complementary_partitions(const std::vector<int>& ring,int a,int b){
+    auto runs=complementary_runs(ring,a,b);
+    const int r=static_cast<int>(ring.size()),m=static_cast<int>(runs.run_groups.size());
+    std::vector<JointPartition> out;
+    for(const auto& labels:complementary_run_templates(m)){
+        JointPartition joint{BoundaryPartition(r,-1),BoundaryPartition(r,-1)};
+        std::vector<int> names[2]={std::vector<int>(m,-1),std::vector<int>(m,-1)};int next[2]={0,0};
+        for(int i=0;i<r;++i){
+            int group=runs.groups[i],block=labels[runs.position_to_run[i]];
+            if(names[group][block]<0)names[group][block]=next[group]++;
+            (group?joint.second:joint.first)[i]=names[group][block];
+        }
+        out.push_back(std::move(joint));
+    }
+    std::sort(out.begin(),out.end());return out;
 }
 struct ComplementWitness { JointPartition partitions; bool second=false; unsigned mask=0; std::vector<int> colors; };
 struct ComplementCertificate { std::vector<int> ring; int a,b; std::vector<ComplementWitness> witnesses; };

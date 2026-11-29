@@ -1,0 +1,46 @@
+{
+  "baseline_binary_sha256": "b19ac0ddd765c077bed62bce2e90a2556d19c3d76841133991382f8e2ff1eecc",
+  "baseline_commit": "c40f07e88cd7b1f329255633cc56ef2a5e7aa602",
+  "configuration": "examples/D0017.conf",
+  "configuration_sha256": "944bfca0b05f8b065c0972e4fb2b888f3742b6ea64fcc681a3600470d391b410",
+  "context": "Linux Release; alternating process order; end-to-end CLI generation includes internal self-check and output capture; verification includes parsing and full check; concurrent corpus audit active; timings are machine-specific",
+  "coverage": {
+    "certified": 7381,
+    "orbits": 7381
+  },
+  "current_binary_sha256": "33a1c1db9418d5fbbd131f27634c2a2ca2dccc364864709e3abba41ca974bf02",
+  "format": "L4C_CLOSURE_LATENCY_V1",
+  "proof_bytes_identical": true,
+  "proof_sha256": "c35338265dc9c47e4158475f5e7bb7974d7eefbc53836c2c004a75753d4039d6",
+  "results": {
+    "baseline": {
+      "generation_median_seconds": 1.2937461469998652,
+      "generation_seconds": [
+        1.34673312599989,
+        1.2937461469998652,
+        1.2876124330000494
+      ],
+      "verification_median_seconds": 0.7161395790001279,
+      "verification_seconds": [
+        0.7161395790001279,
+        0.7061781380000411,
+        0.7447162609998941
+      ]
+    },
+    "current": {
+      "generation_median_seconds": 0.8046528009999747,
+      "generation_seconds": [
+        0.8584252309999556,
+        0.8046528009999747,
+        0.7940610089999609
+      ],
+      "verification_median_seconds": 0.22556620599993948,
+      "verification_seconds": [
+        0.22556620599993948,
+        0.22453818999997566,
+        0.22913022500006264
+      ]
+    }
+  },
+  "trials": 3
+}

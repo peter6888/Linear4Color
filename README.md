@@ -748,7 +748,8 @@ identity under disabled/tiny/default caches, a reference two-round ring-11 proof
 and complete ring-11 verification plus concrete strategy instantiation. The
 optional `l4c_closure_bench` requires byte-identical verified proofs across three
 alternating-order trials per implementation. It is a single-fixture search
-benchmark, not an asymptotic result. macOS validation of this new stage is pending.
+benchmark, not an asymptotic result. This ring-11 stage subsequently passed
+11/11 tests and reproduced the 292-case audit on macOS (user-reported).
 
 See [implementation, limits and benchmark](docs/closure_ring11.md),
 [measured coverage](docs/results/closure_ring11_summary.json),
@@ -757,3 +758,57 @@ See [implementation, limits and benchmark](docs/closure_ring11.md),
 Regenerate the coverage diagram with `python docs/render_ring11_demo.py`.
 The next scalability range is ring 12–18; no full-corpus reducibility,
 discharging, simultaneous reduction or O(n) coloring claim is made.
+
+
+## v0.3 development — faster certificate checks and phase timings
+
+This step keeps the same ring≤11 scope. All **292 supported certificates** were
+regenerated and reverified, and every proof file remained **byte-identical** to
+the previous milestone. The other 7,908 configurations are still unsupported.
+No proof obligation or cache-integrity check is skipped to improve runtime.
+
+![D0017 before and after CLI timings with unchanged proof bytes](docs/images/closure_latency.svg)
+
+The reader now checks state counts with independent interval dynamic programming,
+instead of enumerating every joint state and discarding it before verification.
+Joint states are constructed from contracted cyclic runs and immutable templates,
+expanded and sorted into the exact old V1 order. The full checker still checks
+every boundary class, joint state, target/rank and base coloring.
+
+Measured Linux CLI medians for D0017, three alternating-order trials:
+
+| Entire CLI command | c40f07e | Current | Observed ratio |
+|---|---:|---:|---:|
+| Generation, including internal self-check and output | 1.294 s | 0.805 s | 1.6× |
+| Standalone verification, including parsing and full checking | 0.716 s | 0.226 s | 3.2× |
+
+A concurrent corpus run was active. These are single-fixture, machine-specific
+measurements, not general performance or asymptotic guarantees. The current full
+verification-only audit took about **58 seconds** on this machine, with
+**zero generation time**; no comparable whole-corpus before-run time is claimed.
+
+Reuse your existing proof directory after rebuilding:
+
+```sh
+python3 scripts/audit_closure.py /tmp/l4c-configs/D --output /tmp/l4c-closure-audit --verify-only --timeout 30
+```
+
+Expected scope remains `complete=292 unsupported=7908` (exit 2). Progress now
+includes per-case total/generation/verification seconds; the final summary and
+manifest include elapsed time and phase totals. C++ diagnostics distinguish
+search, internal self-check, proof reading and full proof checking. Nested phase
+times must not be added twice. Resume still performs full semantic verification;
+`--verify-only` never searches for a new proof.
+
+Linux CTest **12/12** passed. A frozen Cartesian/filter oracle is compared with
+the new enumeration and order for every canonical proper ring through size 11
+and all six color pairs. Independent DP counts agree in every case. Existing
+malformed/cyclic/incomplete proof tests remain, and batch tests check timing
+accounting, including zero generation time on cached/verification-only cases.
+macOS validation of this new latency stage is pending.
+
+See [the count recurrence, timing semantics and reuse workflow](docs/closure_latency.md),
+[before/after samples](docs/results/closure_latency_benchmark.json),
+[scope and identity report](docs/results/closure_latency_summary.json), and
+[per-case phase times](docs/results/closure_latency_cases.csv).
+Regenerate the diagram with `python docs/render_latency_demo.py`.

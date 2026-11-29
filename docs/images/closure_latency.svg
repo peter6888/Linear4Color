@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 430" role="img" aria-labelledby="title desc">
+<title id="title">D0017 CLI latency before and after</title>
+<desc id="desc">Three alternating-order trials per executable. Generated proof bytes are identical. Generation includes self-check and output; verification includes parsing and every proof obligation. Single-machine timings, not a general guarantee.</desc>
+<rect width="1000" height="430" rx="16" fill="#f6f8fc"/>
+<text x="30" y="38" font-family="Arial, sans-serif" font-size="24" fill="#16243b">D0017: same complete proof, shorter CLI checks</text>
+<text x="30" y="78" font-family="Arial, sans-serif" font-size="17" fill="#16243b">Generation, including internal self-check</text>
+<text x="30" y="116" font-family="Arial, sans-serif" font-size="16" fill="#334155">c40f07e</text>
+<rect x="170" y="95" width="650.00" height="28" rx="4" fill="#2563eb"/>
+<text x="840" y="116" font-family="Arial, sans-serif" font-size="17" fill="#16243b">1.294 s</text>
+<text x="30" y="156" font-family="Arial, sans-serif" font-size="16" fill="#334155">Current</text>
+<rect x="170" y="135" width="404.27" height="28" rx="4" fill="#15803d"/>
+<text x="840" y="156" font-family="Arial, sans-serif" font-size="17" fill="#16243b">0.805 s</text>
+<text x="170" y="185" font-family="Arial, sans-serif" font-size="15" fill="#334155">Observed median ratio: 1.6×</text>
+<text x="30" y="218" font-family="Arial, sans-serif" font-size="17" fill="#16243b">Standalone verification, including proof reading</text>
+<text x="30" y="256" font-family="Arial, sans-serif" font-size="16" fill="#334155">c40f07e</text>
+<rect x="170" y="235" width="359.80" height="28" rx="4" fill="#2563eb"/>
+<text x="840" y="256" font-family="Arial, sans-serif" font-size="17" fill="#16243b">0.716 s</text>
+<text x="30" y="296" font-family="Arial, sans-serif" font-size="16" fill="#334155">Current</text>
+<rect x="170" y="275" width="113.33" height="28" rx="4" fill="#15803d"/>
+<text x="840" y="296" font-family="Arial, sans-serif" font-size="17" fill="#16243b">0.226 s</text>
+<text x="170" y="325" font-family="Arial, sans-serif" font-size="15" fill="#334155">Observed median ratio: 3.2×</text>
+<text x="30" y="382" font-family="Arial, sans-serif" font-size="16" fill="#334155">Three trials; common seconds scale; 7,381 classes verified; all proof bytes identical.</text>
+<text x="30" y="410" font-family="Arial, sans-serif" font-size="13" fill="#334155">Machine-specific single-fixture measurement with a concurrent corpus audit; no general speed guarantee.</text>
+</svg>

@@ -1,0 +1,57 @@
+{
+  "claim": "Coverage and proof bytes unchanged; all 292 supported proofs regenerated and reverified; 7908 unsupported; runtime measurements are machine-specific",
+  "corpus_commit": "c2ce7a96e35256201526e2abb51a39d04a588b53",
+  "discovered": 8200,
+  "engine_binary_sha256": "33a1c1db9418d5fbbd131f27634c2a2ca2dccc364864709e3abba41ca974bf02",
+  "engine_limits": {
+    "ring_max": 11,
+    "ring_min": 3,
+    "source": "reported",
+    "vertices_max": 64
+  },
+  "format": "L4C_CLOSURE_LATENCY_AUDIT_V1",
+  "fresh_generation_audit": {
+    "elapsed_seconds": 216.002801,
+    "phase_totals": {
+      "closure_search_seconds": 104.972827,
+      "generation_seconds": 158.834926,
+      "proof_check_seconds": 39.132001,
+      "proof_read_seconds": 10.953286,
+      "self_check_seconds": 39.61583,
+      "verification_seconds": 51.065131
+    }
+  },
+  "parent_commit": "c40f07e88cd7b1f329255633cc56ef2a5e7aa602",
+  "processed": 8200,
+  "proofs_byte_identical_to_parent": 292,
+  "search_counts": {
+    "complete": 292,
+    "unsupported": 7908
+  },
+  "selected": 8200,
+  "source_hashes": {
+    "include/abstract_io.hpp": "97629fe149b47d8a4f43591d7b685d798ae48fecefff2ec5b29f5ef75312c461",
+    "include/abstract_kempe.hpp": "68bba5d4fe1ff76673292ef835c86b3545a9f75d6b920df9851d78186c109272",
+    "include/closure_io.hpp": "c77a0a3c332a1094fff0d94763b3074dee799a746a21b6daa9bdb7d2d7fed56e",
+    "scripts/audit_closure.py": "fe7f367fbee682ed3800fc930275c5ca25b67a1738beec67ad86c0c8f1e522b7",
+    "src/closure.cpp": "3654c600f918985182702fee6b4016006ef2d562f7aad9aca455800956a57269"
+  },
+  "standalone_verification_counts": {
+    "complete": 292,
+    "unsupported": 7908
+  },
+  "supported_boundary_classes": 1711462,
+  "verification_only_audit": {
+    "elapsed_seconds": 57.990961,
+    "phase_totals": {
+      "closure_search_seconds": 0.0,
+      "generation_seconds": 0.0,
+      "proof_check_seconds": 39.712642,
+      "proof_read_seconds": 11.682033,
+      "self_check_seconds": 0.0,
+      "verification_seconds": 52.402633
+    }
+  },
+  "verification_script_sha256": "fe7f367fbee682ed3800fc930275c5ca25b67a1738beec67ad86c0c8f1e522b7",
+  "verified_utc": "2026-11-29T22:56:05.460016+00:00"
+}

@@ -29,30 +29,45 @@ def fields(text):
 
 
 def invoke(command, timeout):
+    started = time.monotonic()
     try:
         p = subprocess.run(command, capture_output=True, text=True, timeout=timeout)
-        return {"returncode": p.returncode, "stdout": p.stdout, "stderr": p.stderr}
+        result = {"returncode": p.returncode, "stdout": p.stdout, "stderr": p.stderr}
     except subprocess.TimeoutExpired:
-        return {"timeout": True}
+        result = {"timeout": True}
     except OSError as error:
-        return {"error": str(error)}
+        result = {"error": str(error)}
+    result["seconds"] = time.monotonic() - started
+    return result
 
 
 def check_proof(executable, config, proof, timeout):
     result = invoke([str(executable), "--verify", str(config), str(proof)], timeout)
+
+    def timed(info):
+        info["verification_seconds"] = result["seconds"]
+        profile = fields(result.get("stderr", ""))
+        for key in ("proof_read_seconds", "proof_check_seconds"):
+            if key in profile:
+                try:
+                    info[key] = float(profile[key])
+                except ValueError:
+                    pass
+        return info
+
     if result.get("timeout"):
-        return {"status": "verification_timeout"}
+        return timed({"status": "verification_timeout"})
     if result.get("error"):
-        return {"status": "error", "error": result["error"]}
+        return timed({"status": "error", "error": result["error"]})
     data = fields(result["stdout"])
     try:
         total, covered = int(data["orbits"]), int(data["certified"])
         if result["returncode"] != 0 or not result["stdout"].startswith("verified ") or not 0 <= covered <= total or total == 0:
             raise ValueError("verification rejected")
     except (KeyError, ValueError):
-        return {"status": "invalid_certificate", "diagnostic": result["stderr"].strip()}
-    return {"status": "complete" if total == covered else "partial", "orbits": total, "certified": covered,
-            "proof_sha256": sha256(proof)}
+        return timed({"status": "invalid_certificate", "diagnostic": result["stderr"].strip()})
+    return timed({"status": "complete" if total == covered else "partial", "orbits": total, "certified": covered,
+                  "proof_sha256": sha256(proof)})
 
 
 def detect_limits(executable, timeout):
@@ -71,10 +86,13 @@ def detect_limits(executable, timeout):
 def audit_one(config, output, executable, timeout, resume=False, verify_only=False, limits=None):
     started = time.monotonic()
     limits = limits or {"ring_min": 3, "ring_max": 10, "vertices_max": 64}
-    row = {"file": config.name, "config_sha256": sha256(config)}
+    row = {"file": config.name, "config_sha256": sha256(config), "generation_seconds": 0.0, "verification_seconds": 0.0}
 
     def finish():
         row["seconds"] = round(time.monotonic() - started, 6)
+        for key in list(row):
+            if key.endswith("_seconds"):
+                row[key] = round(row[key], 6)
         if sha256(config) != row["config_sha256"]:
             row["status"] = "input_changed"
         return row
@@ -92,8 +110,15 @@ def audit_one(config, output, executable, timeout, resume=False, verify_only=Fal
         row.update(status="unsupported", diagnostic=f"requires ring {limits['ring_min']}..{limits['ring_max']} and vertices <= {limits['vertices_max']}")
         return finish()
     proof = output / (config.name + ".closure")
+    def verified():
+        info = check_proof(executable, config, proof, timeout)
+        for key in ("verification_seconds", "proof_read_seconds", "proof_check_seconds"):
+            if key in info:
+                row[key] = row.get(key, 0.0) + info.pop(key)
+        return info
+
     if (resume or verify_only) and proof.is_file():
-        checked = check_proof(executable, config, proof, timeout)
+        checked = verified()
         if verify_only or checked["status"] == "complete":
             row.update(checked, reused=not verify_only, seconds=round(time.monotonic() - started, 6))
             return finish()
@@ -103,6 +128,7 @@ def audit_one(config, output, executable, timeout, resume=False, verify_only=Fal
         row.update(status="missing_certificate")
         return finish()
     result = invoke([str(executable), str(config)], timeout)
+    row["generation_seconds"] = result["seconds"]
     if result.get("timeout"):
         row.update(status="search_timeout")
     elif result.get("error"):
@@ -111,7 +137,7 @@ def audit_one(config, output, executable, timeout, resume=False, verify_only=Fal
         row.update(status="invalid_input" if result["returncode"] == 1 else "error", diagnostic=result["stderr"].strip())
     else:
         atomic_text(proof, result["stdout"])
-        row.update(check_proof(executable, config, proof, timeout))
+        row.update(verified())
         stats = fields(result["stderr"])
         row["search_status"] = stats.get("status", "unreported")
         for key in ("base", "rounds", "nodes", "moves"):
@@ -120,6 +146,12 @@ def audit_one(config, output, executable, timeout, resume=False, verify_only=Fal
                     row[key] = int(stats[key])
                 except ValueError:
                     row[key] = stats[key]
+        for key in ("closure_search_seconds", "self_check_seconds"):
+            if key in stats:
+                try:
+                    row[key] = float(stats[key])
+                except ValueError:
+                    pass
         # Verification, not the search summary, determines complete coverage.
         # A valid incomplete proof still keeps the search's budget distinction.
         if row["status"] == "partial" and result["returncode"] == 2:
@@ -147,6 +179,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.timeout <= 0 or args.limit is not None and args.limit < 0:
         parser.error("timeout must be positive and limit nonnegative")
+    run_started = time.monotonic()
     directory, output, executable = args.directory.resolve(), args.output.resolve(), args.executable.resolve()
     if not directory.is_dir() or not executable.is_file():
         parser.error("configuration directory and executable must exist")
@@ -181,6 +214,9 @@ def main(argv=None):
         def checkpoint():
             report["processed"] = len(report["rows"])
             report["counts"] = dict(sorted(Counter(row["status"] for row in report["rows"]).items()))
+            report["elapsed_seconds"] = round(time.monotonic() - run_started, 6)
+            report["phase_totals"] = {key: round(sum(row.get(key, 0.0) for row in report["rows"]), 6)
+                                      for key in ("generation_seconds", "verification_seconds", "closure_search_seconds", "self_check_seconds", "proof_read_seconds", "proof_check_seconds")}
             report["rings"] = dict(sorted(Counter(str(row.get("ring", "invalid")) for row in report["rows"]).items(), key=lambda p: str(p[0])))
             atomic_text(manifest, json.dumps(report, indent=2, sort_keys=True) + "\n")
 
@@ -193,7 +229,9 @@ def main(argv=None):
                 processed = len(report["rows"])
                 if row["status"] != "unsupported" or processed % 100 == 0:
                     checkpoint()
-                    print(f"processed={processed}/{len(selected)} file={config.name} status={row['status']}", flush=True)
+                    print(f"processed={processed}/{len(selected)} file={config.name} status={row['status']}"
+                          f" seconds={row['seconds']:.3f} generation={row['generation_seconds']:.3f}"
+                          f" verification={row['verification_seconds']:.3f}", flush=True)
         except KeyboardInterrupt:
             report["interrupted"] = True
             checkpoint()
@@ -203,6 +241,9 @@ def main(argv=None):
         snapshot = "last_verification.json" if args.verify_only else "last_resume.json" if args.resume else "last_search.json"
         atomic_text(output / snapshot, json.dumps(report, indent=2, sort_keys=True) + "\n")
         print("summary " + " ".join(f"{key}={value}" for key, value in report["counts"].items()), flush=True)
+        print(f"elapsed_seconds={report['elapsed_seconds']:.3f}"
+              f" generation_seconds={report['phase_totals']['generation_seconds']:.3f}"
+              f" verification_seconds={report['phase_totals']['verification_seconds']:.3f}", flush=True)
         print(f"manifest={manifest}", flush=True)
         return 0 if report["counts"].get("complete", 0) == len(selected) else 2
 

@@ -133,5 +133,24 @@ Validation includes real-generator integration tests for scope changes, semantic
 resume, corrupt-certificate detection/repair, forged manifest flags, valid
 zero-coverage proofs, verify-only behavior, search/check timeouts, output locking
 and protection of unrelated manifests. Python is optional at CMake configure time;
-when found on a POSIX platform, `closure_batch` is registered in CTest (11 total tests in the current measured
+when found on a POSIX platform, `closure_batch` is registered in CTest (12 total tests in the current measured
 Linux run). The driver itself requires Python 3 and POSIX `fcntl`.
+
+
+## Phase timing and faster existing-proof checks
+
+The current reader uses exact DP counts and the full checker expands cyclic-run
+templates in the unchanged canonical order. Existing proof files can be checked
+with `--verify-only`; regeneration is not required. Every proof is still checked.
+
+Progress lines include `seconds`, `generation` and `verification`. Manifest rows
+use `generation_seconds` / `verification_seconds` for the two entire subprocess
+phases, and optional nested `closure_search_seconds`, `self_check_seconds`,
+`proof_read_seconds`, `proof_check_seconds` from the C++ tool. Rejected-cache
+verification time is included if resume subsequently regenerates a proof.
+`phase_totals` aggregates them; `elapsed_seconds` includes surrounding hashing,
+classification and checkpoint work. Do not add nested phases to their enclosing
+subprocess times. See [timing definitions and measurements](closure_latency.md).
+
+The current Linux suite has 12 CTest entries (including the Python batch suite),
+and the latest case-by-case validation preserves all 292 old proof hashes.

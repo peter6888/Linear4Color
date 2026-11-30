@@ -1071,3 +1071,32 @@ limitations. The `certified_catalog` regression uses two distinct configurations
 (D0000 and a degree-three triangular disk), checks both are selected on a mixed
 graph, determinism, ordering/caps, duplicates, empty fallback and invalid unused
 candidate rejection. The small triangular certificate is generated in the test.
+
+### Load a catalog from the command line
+
+```sh
+./build/l4c_auto --catalog examples/demo.catalog < examples/mixed_disks.txt
+```
+
+The demo mixes D0000 with a triangular disk. Expected summary includes
+`layers=2 original=14 smallest=9 stop=no_match fallback=baseline` and
+`candidates=2 selected=0,1,`. Indices refer to manifest entry order, not filenames.
+The trailing comma terminates the simple selection list. Single-candidate CLI
+usage remains supported and now reports candidate selection too.
+
+A manifest starts with `L4C_CATALOG_V1 N`, then N pairs of configuration/proof
+paths. Double-quoted paths support spaces. Relative paths resolve against the
+manifest's parent directory, regardless of the working directory. Absolute paths
+are allowed. This is a local file loader, not a sandbox for untrusted manifests.
+Order and duplicate entries are preserved. N must be in 0..10000; zero requests
+explicit baseline fallback. Missing files, truncated/trailing input and invalid
+or partial proofs reject the whole catalog without output colors. Loading never
+searches for or silently generates certificates. Header limits do not cap total
+proof memory or execution time.
+
+The demo's triangular certificate is a single checked base witness; D0000 keeps
+its existing attributed fixture/proof. The `catalog_cli` integration test verifies
+original edges, deterministic two-candidate selection, different working
+directories, paths containing spaces, empty catalogs, bad headers, missing files,
+truncated/trailing data and partial-proof rejection. Catalogs do not establish
+coverage of the full upstream set or an unavoidability theorem.

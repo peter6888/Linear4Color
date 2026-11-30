@@ -113,7 +113,7 @@ The library also provides `kempe_batch`: swap the union of selected two-color co
 | Automatic discovery and ordered certified catalogs (v0.5) | Implemented; deterministic candidate scheduling, catalog CLI and explicit baseline fallback; no unavoidability guarantee |
 | Search budgets and cooperative cancellation (v0.6) | Implemented in baseline, automatic reduction and recovery; CLI node budget/SIGINT statuses; no hard time/memory limit |
 | Planar endpoint pairings and vertex/edge boundary conversion (v0.7, in development) | Implemented primitives; Catalan counts through 18 endpoints and boundary round trips through ring 10 tested; no new corpus certification |
-| Full D-reducibility consistency engine and pinned 8,200-file coverage | In development: [implementation/coverage gates](docs/reducibility_plan.md); generic fixed-point pilot implemented for ring≤8; checked extension seeds integrated for ring≤8; strategy certificates and upstream equivalence pending |
+| Full D-reducibility consistency engine and pinned 8,200-file coverage | In development: [implementation/coverage gates](docs/reducibility_plan.md); generic fixed-point pilot implemented for ring≤8; checked extension seeds and in-memory strategy replay implemented for ring≤8; serialization and upstream equivalence pending |
 | Independent local-rule soundness and global proof composition | Conditional stack argument documented; full mathematical obligations remain open |
 | Unavoidability/discharging and special cases outside the D corpus | Not implemented |
 | Obstructing-cycle recursion and simultaneous reductions | Not implemented |
@@ -1273,3 +1273,21 @@ incomplete closure (fixed/round/budget limits); no exit code proves non-reducibi
 states, malformed witness rejection, zero/one-node shared budgets, unknown
 preservation and a zero-round closure limit. This is the first configuration
 integration of the new engine; existing published coverage counts are unchanged.
+
+### Ranked pair-strategy certificates (in memory)
+
+`consistency_certificate.hpp` introduces `make_consistency_certificate` and
+`verify_consistency_certificate`. Rows follow the canonical edge-boundary order.
+Rank 0 carries a checked interior coloring; a positive rank carries a fixed color
+and one reachable target per enumerated planar matching. Each target must have a
+strictly lower nonnegative rank. Rank -1 makes no claim and must carry no data.
+The verifier reconstructs full matching coverage and reachable targets, checks
+all base witnesses, and never calls extension or fixed-point search.
+
+The D0000 regression replays all 31 rows and rejects self-links, missing matching
+coverage, invalid fixed colors, corrupted seed colors, rank/data mismatch and
+wrong state count. An all-unresolved partial certificate is valid but proves no
+coverage. This is in-memory proof replay, not yet a serialized standalone checker
+or upstream equivalence. Generator and verifier share transition enumeration;
+previous slow-oracle tests reduce but do not eliminate that common trust base.
+No mathematical full D-reducibility or additional corpus coverage claim is added.

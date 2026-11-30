@@ -118,3 +118,15 @@ This does not yet carry an independently replayable pair-strategy certificate,
 nor compare converted data/results with the pinned upstream planar checker.
 It is diagnostic evidence, not an added official coverage entry. No results for
 D0017/D0026 or the remaining target files are claimed by this increment.
+
+### In-memory ranked strategy replay
+
+The new certificate format in memory records each positive-rank fixed-color
+choice and a lower-rank target for every planar matching. A separate verifier
+reconstructs matching coverage and reachable target sets, checks ranks and
+base-color witnesses, and does not invoke either search engine. D0000's 31 rows
+pass; malformed coverage, cyclic/self dependencies and damaged witnesses fail.
+Rank -1 rows are allowed only as empty unresolved claims. This is partial
+progress on stage 4. File serialization, independent-process replay and pinned
+upstream comparison remain pending. The verifier shares transition primitives
+with generation, so no independently implemented full checker claim is made.

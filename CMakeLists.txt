@@ -154,3 +154,7 @@ target_link_libraries(l4c_configuration_consistency_test PRIVATE l4c)
 add_test(NAME configuration_consistency COMMAND l4c_configuration_consistency_test ${CMAKE_CURRENT_SOURCE_DIR}/examples)
 add_executable(l4c_consistency src/consistency.cpp)
 target_link_libraries(l4c_consistency PRIVATE l4c)
+
+add_executable(l4c_consistency_certificate_test tests/consistency_certificate_test.cpp)
+target_link_libraries(l4c_consistency_certificate_test PRIVATE l4c)
+add_test(NAME consistency_certificate COMMAND l4c_consistency_certificate_test ${CMAKE_CURRENT_SOURCE_DIR}/examples)

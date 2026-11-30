@@ -1049,3 +1049,25 @@ The CLI's layer cap is not a timeout or a memory bound; baseline search is still
 potentially exponential. `automatic_cli` tests independently verify every input
 edge for both fixtures, K4 fallback, zero/one-layer caps, malformed graphs,
 invalid cap arguments and partial-certificate rejection.
+
+### Ordered certified configuration catalogs
+
+`color_with_reductions(n, edges, candidates, max_layers=64)` accepts an ordered
+vector of `CertifiedConfiguration { configuration, certificate }` entries.
+Every certificate is validated before matching, even with a zero layer cap.
+At each round the scheduler scans from candidate zero, selects its first
+ disk-certified occurrence, reduces once and restarts scanning. The result's
+`selected_candidates` records a zero-based candidate index per layer in deletion
+order. Duplicate candidates are permitted; earlier entries have priority.
+The singular `color_with_reduction` API delegates to this path and remains
+compatible. The current `l4c_auto` CLI still accepts one candidate only.
+
+An empty catalog explicitly uses baseline coloring; `no_match` means no accepted
+occurrence was found among the supplied candidates, not among an unavoidability
+set. `layer_limit` still takes precedence at the cap. A catalog is neither an
+unavoidability proof nor an implicit certification of configurations not supplied.
+Copies, repeated matching and certificate checks retain the earlier resource
+limitations. The `certified_catalog` regression uses two distinct configurations
+(D0000 and a degree-three triangular disk), checks both are selected on a mixed
+graph, determinism, ordering/caps, duplicates, empty fallback and invalid unused
+candidate rejection. The small triangular certificate is generated in the test.

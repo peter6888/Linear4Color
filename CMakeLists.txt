@@ -112,3 +112,7 @@ if(Python3_Interpreter_FOUND)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/auto_cli_test.py
     $<TARGET_FILE:l4c_auto> ${CMAKE_CURRENT_SOURCE_DIR}/examples)
 endif()
+
+add_executable(l4c_catalog_test tests/catalog_test.cpp)
+target_link_libraries(l4c_catalog_test PRIVATE l4c)
+add_test(NAME certified_catalog COMMAND l4c_catalog_test ${CMAKE_CURRENT_SOURCE_DIR}/examples)

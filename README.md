@@ -897,3 +897,14 @@ A partial certificate can only recover a boundary it actually certifies.
 graph, full-host recovery and edge checks, wrong-length color rejection and
 rejection of an uncertified boundary. No O(n) or production-readiness claim is
 introduced.
+
+The next v0.4 increment removes precoloring from the new entry points:
+`reduce_disk(configuration, host_rotation, mapping)` needs no colors, and
+`recover_disk(configuration, host_rotation, mapping, reduced_colors, certificate)`
+lifts the smaller graph's coloring and checks certificate recovery. Caller-supplied
+rotations must still describe a simple spherical planar embedding; adjacency
+indices, symmetry, loops and duplicates are checked before disk traversal.
+The older colored-case APIs remain available. This permits deleting first and
+coloring afterward, but automatic occurrence selection and recursive stacks are
+not yet implemented. Tests compare both paths and reject malformed adjacency and
+noninjective mappings.

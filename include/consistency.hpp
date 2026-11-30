@@ -1,12 +1,27 @@
 #pragma once
 #include "planar_pairings.hpp"
 namespace l4c {
-inline constexpr int max_consistency_ring = 12;
+inline constexpr int max_consistency_ring = 13;
+static_assert(2*max_consistency_ring<=32,"packed consistency states require two bits per edge");
 inline std::vector<std::vector<int>> edge_boundary_states(int ring){
-    if(ring<3||ring>max_consistency_ring)throw std::invalid_argument("consistency pilot supports ring 3..12");
-    std::set<std::vector<int>> states;
-    for(const auto& colors:boundary_orbits(ring))states.insert(canonical_edge_colors(boundary_edge_colors(colors)));
-    return {states.begin(),states.end()};
+    if(ring<3||ring>max_consistency_ring)throw std::invalid_argument("consistency pilot supports ring 3..13");
+    std::vector<std::vector<int>> states;
+    std::vector<int> state(ring,1);
+    // Enumerate restricted-growth color labels in ascending order. The last
+    // edge is determined by the XOR of the preceding edges.
+    const auto visit=[&](const auto& self,int position,int highest,int parity)->void {
+        const int limit=std::min(3,highest+1);
+        if(position==ring-1){
+            if(parity>0&&parity<=limit){state[position]=parity;states.push_back(state);}
+            return;
+        }
+        for(int color=1;color<=limit;++color){
+            state[position]=color;
+            self(self,position+1,std::max(highest,color),parity^color);
+        }
+    };
+    visit(visit,1,1,1);
+    return states;
 }
 enum class ConsistencyStatus { complete, fixed_point, round_limit, budget_limit };
 struct ConsistencyLimits { std::size_t rounds=64;std::uint64_t pairings=1000000; };

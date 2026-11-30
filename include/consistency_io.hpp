@@ -25,7 +25,7 @@ inline void write_consistency_certificate(std::ostream& out,const Configuration&
 }
 inline ConsistencyCertificate read_consistency_certificate(std::istream& in,const Configuration& c){
     auto states=edge_boundary_states(c.ring);
-    validate_abstract_case(c,boundary_vertex_colors(states.front()));
+    validate_abstract_disk(c);
     std::string version;long long ring,n,count;
     if(!(in>>version>>ring>>n>>count)||version!="L4C_CONSISTENCY_V1"||ring!=c.ring||
        n!=static_cast<long long>(c.rotation.size())||count!=static_cast<long long>(states.size()))

@@ -7,7 +7,7 @@ import subprocess
 import time
 from compare_consistency import compare, digest
 
-MAX_PROBE_RING = 12
+MAX_PROBE_RING = 13
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)

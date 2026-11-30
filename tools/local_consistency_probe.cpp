@@ -8,7 +8,7 @@ int main(int argc,char** argv){try{
         limits.pairings=l4c::parse_consistency_pairing_budget(argv[4]);
     else if(argc!=3)return 1;
     std::ifstream input(argv[1]);auto c=l4c::read_configuration(input);
-    if(c.ring<4||c.ring>l4c::max_consistency_ring)throw std::invalid_argument("probe supports ring 4..12");
+    if(c.ring<4||c.ring>l4c::max_consistency_ring)throw std::invalid_argument("probe supports ring 4..13");
     auto edges=l4c::configuration_edges(c);auto host=l4c::planar_embedding(c.rotation.size(),edges);
     std::set<std::pair<int,int>> visited;std::vector<std::vector<int>> faces;int outer=0;
     for(int v=0;v<static_cast<int>(host.size());++v)for(int u:host[v])if(!visited.count({v,u})){

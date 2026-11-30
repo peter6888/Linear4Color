@@ -20,7 +20,7 @@ inline constexpr std::uint64_t default_consistency_node_budget = 1000000;
 inline ConfigurationConsistency check_configuration_consistency(const Configuration& c,
         std::uint64_t node_budget=default_consistency_node_budget,ConsistencyLimits limits={}){
     auto states=edge_boundary_states(c.ring);
-    validate_abstract_case(c,boundary_vertex_colors(states.front()));
+    validate_abstract_disk(c);
     ConfigurationConsistency out;std::vector<bool> seeds(states.size(),false);
     for(std::size_t i=0;i<states.size();++i){
         auto extension=extend_boundary(c,boundary_vertex_colors(states[i]),node_budget-out.nodes);

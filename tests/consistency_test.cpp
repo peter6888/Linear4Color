@@ -33,6 +33,12 @@ int main(){
             check(actual==expected);check(result.status==(actual==full?ConsistencyStatus::complete:ConsistencyStatus::fixed_point));
         }
     }
+    for(int ring=3;ring<=max_enumerated_ring;++ring){
+        std::set<std::vector<int>> legacy;
+        for(const auto& state:boundary_orbits(ring))legacy.insert(canonical_edge_colors(boundary_edge_colors(state)));
+        check(edge_boundary_states(ring)==std::vector<std::vector<int>>(legacy.begin(),legacy.end()));
+    }
+    check(edge_boundary_states(13).size()==66430);
     check(edge_boundary_states(9).size()==820);
     check(edge_boundary_states(10).size()==2461);
     check(edge_boundary_states(11).size()==7381);

@@ -49,7 +49,7 @@ Build the normal library first. On macOS, use `g++-15` for the upstream probe if
 Apple Clang rejects the pinned logger's formatting of a `vector<bool>` proxy.
 The ring 9–10 pilot used GCC 15.2 for upstream and Apple Clang for the local
 probe. Expected output:
-`states=31 base=16 final=31 equal=True`. Probes currently restrict rings to 4..12;
+`states=31 base=16 final=31 equal=True`. Probes currently restrict rings to 4..13;
 this is an experiment harness, not a hardened general dual converter.
 The runner uses a fresh temporary directory for upstream tables, subprocess
 30-second timeouts and explicit failure on unequal maps. Reproduction reports
@@ -243,5 +243,42 @@ configuration had individual 120-second timeouts.
 
 The [follow-up report](results/ring11_12_comparison_remainder.json) records the
 probe and certificate binary hashes, comparison and replay outcomes, counts and
-per-file state-map and proof hashes. The remaining 7,129 corpus configurations
-have rings above the current probe and consistency limits.
+per-file state-map and proof hashes. The corpus has 7,129 configurations above
+this completed ring window.
+
+## Ring 13 pilot
+
+The pinned corpus contains 2,025 ring 13 configurations. Each has 66,430
+canonical boundary states. A state and fixed color can have at most 132
+noncrossing matchings, and an exhaustive pass across all states and three
+fixed colors visits 6,128,486 matchings.
+
+The consistency path enumerates edge colors directly in lexicographic order.
+It introduces labels in order of first occurrence and uses the XOR of the
+prefix to determine the final edge. Tests compare the entire ordered state
+list against the previous vertex-boundary enumeration through ring 12.
+The consistency path validates the embedded disk independently of the
+vertex-partition enumeration limit.
+
+Reproduce the first two configurations and the following 14 using the default
+extension-node and round limits, a 25-million matching budget, and a 120-second
+timeout for each subprocess. Both selections use filename order.
+
+```sh
+python3 scripts/audit_consistency_corpus.py /tmp/l4c-configs/D \
+  --ring 13 --limit 2 --workers 2 --pairing-budget 25000000 --timeout 120 \
+  --local-probe /tmp/l4c_local_probe --upstream-probe /tmp/l4c_upstream_probe \
+  --certificate-cli ./build/l4c_consistency --output /tmp/l4c-ring13-pilot
+python3 scripts/audit_consistency_corpus.py /tmp/l4c-configs/D \
+  --ring 13 --offset 2 --limit 14 --workers 6 --pairing-budget 25000000 --timeout 120 \
+  --local-probe /tmp/l4c_local_probe --upstream-probe /tmp/l4c_upstream_probe \
+  --certificate-cli ./build/l4c_consistency --output /tmp/l4c-ring13-followup
+```
+
+Both batches matched the upstream state sets and passed complete certificate
+replay. The 16 configurations cover 1,062,880 states. Their largest observed
+searches used 405,380 extension nodes, 10,184,718 matching evaluations and 15
+closure rounds. The D0026 and D0027 ring 12 regressions retained their previous
+state-map and proof hashes. The [pilot report](results/ring13_comparison_pilot.json)
+records all inputs, outcomes, tool hashes and per-file proof hashes. There are
+2,009 ring 13 configurations and 5,104 larger configurations still unchecked.

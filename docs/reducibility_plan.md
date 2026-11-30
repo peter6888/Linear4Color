@@ -172,6 +172,15 @@ and 220,502 states. See the
 ### Complete comparison through ring 12
 
 Every one of the 1,071 ring 4–12 corpus configurations matched upstream and
-passed separate-process replay, covering 18,961,638 states. The remaining
-7,129 configurations have rings above 12. See the
+passed separate-process replay, covering 18,961,638 states. The corpus contains
+7,129 configurations above this completed ring window. See the
 [follow-up evidence](upstream_consistency_comparison.md#complete-ring-1112-corpus-window).
+
+### Ring 13 pilot
+
+Direct edge-color enumeration extends the experimental consistency path to
+ring 13. It preserves the ordered state lists and certificate format. The
+first 16 ring 13 configurations matched the upstream planar initial and final
+sets and passed separate-process replay across 1,062,880 states. The new
+comparison path now covers 1,087 configurations. See the
+[pilot reproduction and evidence](upstream_consistency_comparison.md#ring-13-pilot).

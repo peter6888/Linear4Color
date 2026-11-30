@@ -35,7 +35,7 @@ inline bool verifies_pairing_target(const std::vector<int>& source,const std::ve
 inline bool verify_consistency_certificate(const Configuration& c,const ConsistencyCertificate& proof){
     try{
         auto states=edge_boundary_states(c.ring);
-        validate_abstract_case(c,boundary_vertex_colors(states.front()));
+        validate_abstract_disk(c);
         if(proof.rows.size()!=states.size())return false;
         for(std::size_t i=0;i<states.size();++i){
             const auto& row=proof.rows[i];

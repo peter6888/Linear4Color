@@ -113,7 +113,7 @@ The library also provides `kempe_batch`: swap the union of selected two-color co
 | Automatic discovery and ordered certified catalogs (v0.5) | Implemented; deterministic candidate scheduling, catalog CLI and explicit baseline fallback; no unavoidability guarantee |
 | Search budgets and cooperative cancellation (v0.6) | Implemented in baseline, automatic reduction and recovery; CLI node budget/SIGINT statuses; no hard time/memory limit |
 | Planar endpoint pairings and vertex/edge boundary conversion (v0.7) | Implemented primitives; Catalan counts through 18 endpoints and boundary round trips through ring 12 tested |
-| Full D-reducibility consistency engine and pinned 8,200-file coverage | Experimental fixed point, checked extension seeds and standalone strategy replay through ring 12. All 1,071 ring 4–12 configurations compared and replayed. See the [implementation and coverage gates](docs/reducibility_plan.md). |
+| Full D-reducibility consistency engine and pinned 8,200-file coverage | Experimental fixed point, checked extension seeds and standalone strategy replay through ring 13. All 1,071 ring 4–12 configurations and 16 ring 13 samples compared and replayed. See the [implementation and coverage gates](docs/reducibility_plan.md). |
 | Independent local-rule soundness and global proof composition | Conditional stack argument documented; full mathematical obligations remain open |
 | Unavoidability/discharging and special cases outside the D corpus | Not implemented |
 | Obstructing-cycle recursion and simultaneous reductions | Not implemented |
@@ -1226,7 +1226,7 @@ upstream equivalence or additional corpus reducibility.
 ### Consistency fixed-point pilot
 
 `consistency.hpp` provides canonical `edge_boundary_states(ring)` and
-`consistency_closure(ring, seeds, limits)` for ring sizes 3..12. A state is promoted
+`consistency_closure(ring, seeds, limits)` for ring sizes 3..13. A state is promoted
 when there exists a fixed color such that every planar endpoint matching has at
 least one target already feasible in the **previous** round. Updates are
 synchronous. Ranks are zero for caller seeds, positive for promoted states and
@@ -1252,7 +1252,7 @@ Zero-round/zero-pairing limits, all-seeded completion and bad seed sizes are tes
 ./build/l4c_consistency examples/D0000.conf
 ```
 
-The experimental ring≤12 diagnostic validates the configuration's abstract disk,
+The experimental ring≤13 diagnostic validates the configuration's abstract disk,
 searches every edge-boundary class for an interior extension and checks every
 successful witness against the boundary and configuration edges before seeding
 closure. The extension node budget is shared across all states (default one
@@ -1339,7 +1339,7 @@ default CTest; instructions pin dependencies and generate only small planar tabl
 ## v0.8: bounded external comparison batches
 
 `scripts/batch_compare_consistency.py` selects sorted configurations with at most
-64 vertices. `--min-ring` and `--max-ring` select a window within ring 4..12 and
+64 vertices. `--min-ring` and `--max-ring` select a window within ring 4..13 and
 default to 4..8. `--offset` and `--limit` (default 4) apply within that window.
 It checkpoints `batch.json`, retains individual state-set reports, and separates
 equal, different, timeout, unknown, resource-limit, probe-error and invalid-output
@@ -1349,8 +1349,10 @@ in the local probe.
 
 All **1,071** ring 4–12 configurations in the pinned corpus matched the upstream
 planar initial and final state sets and passed separate certificate replay,
-covering **18,961,638 states**. The remaining **7,129** configurations have
-rings above 12. See the [comparison evidence and reproduction instructions](docs/upstream_consistency_comparison.md).
+covering **18,961,638 states**. The ring 13 pilot verified **16 of 2,025** configurations in
+that ring, bringing the corpus total to **1,087 configurations** and
+**20,024,518 states**. The unchecked set contains **7,113** configurations. See the
+[comparison evidence and reproduction instructions](docs/upstream_consistency_comparison.md).
 
 After building the external probes as documented in the
 [comparison instructions](docs/upstream_consistency_comparison.md):

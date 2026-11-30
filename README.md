@@ -1,4 +1,4 @@
-# Linear4Color — v0.5 development
+# Linear4Color — v0.6 development
 
 A C++17 research scaffold for reproducing the 2026 linear-time planar four-coloring algorithm. **This release is a correct-by-construction baseline, not an implementation of the paper's O(n) or O(n log n) algorithm.** It uses ordinary Kempe traversals and exact DSATUR search on a residual core. It does not guarantee practical runtime on arbitrary large planar graphs.
 
@@ -1100,3 +1100,87 @@ original edges, deterministic two-candidate selection, different working
 directories, paths containing spaces, empty catalogs, bad headers, missing files,
 truncated/trailing data and partial-proof rejection. Catalogs do not establish
 coverage of the full upstream set or an unavoidability theorem.
+
+## v0.6: cooperative baseline resource control
+
+`color_controlled(n, edges, SolveLimits)` returns `ControlledResult` containing
+`status` and `result` (colors/stats). Status is `success`, `node_limit`, or
+`cancelled`. Non-success always clears colors; statistics reflect completed work.
+Invalid graph input and exceptions thrown by the cancellation callback propagate.
+The original `color` API retains unlimited behavior through the same engine.
+
+`SolveLimits::search_nodes` caps DSATUR color assignments, including backtracking
+assignments, not total operations. Zero prevents core assignments but permits a
+graph which peels completely. Cancellation is checked first, before the next
+assignment budget check. The default budget is the maximum uint64 value.
+`SolveLimits::cancelled` is an optional callback returning true to stop; callbacks
+can read a caller-owned atomic flag. The solver invokes them synchronously and
+does not create threads. Captured objects must outlive the call and callers must
+provide synchronization if another thread changes cancellation state.
+
+Checkpoints occur before/after embedding, during peeling, each core search
+iteration and between restored vertices. An already requested cancellation takes
+precedence over graph validation. Embedding, individual neighbor scans, Kempe
+traversals and final verification are not interruptible internally. This is
+cooperative cancellation, not a hard wall-clock deadline or memory limit. The
+automatic reduction API and CLIs are not yet connected to these controls.
+
+`resource_control` checks zero/one/exact assignment budgets on the icosahedron,
+success on a peelable graph with zero core budget, immediate/mid-run cancellation,
+empty interrupted colors, callback exception propagation, invalid-input rejection
+and compatibility with unlimited coloring.
+
+### Controls across automatic reduction
+
+`color_with_reductions_controlled(n, edges, candidates, limits, max_layers=64)`
+returns `ControlledAutomaticColoring { status, result }`. The result retains
+completed reduction metadata and baseline statistics. On node exhaustion or
+cancellation it returns no colors; baseline interruption skips recovery entirely.
+Existing unlimited APIs remain wrappers over this same path.
+
+Cancellation is polled before/after embedding, between candidate validations,
+before candidate matching, after successful pushes, through the controlled
+baseline, between recovery layers and around final verification. Already-requested
+cancellation precedes input validation; callback exceptions propagate. An
+individual match, certificate verification or single-disk recovery is not
+internally interruptible. The node budget applies only to residual baseline
+DSATUR assignments, not matching, certificate verification or Kempe recovery.
+This remains cooperative control, not a total runtime/memory bound. CLI controls
+are not yet wired in.
+
+`ReductionStack::recover_with_control(colors, callback)` returns a `StackRecovery`
+whose `cancelled` flag is true on interruption, with empty colors and traces.
+It does not consume or mutate the stack; normal return has `cancelled=false`.
+The automatic-control test sweeps cancellation across all checkpoints of its
+successful fixture path and checks no interrupted colors, residual-node budget
+propagation, peelable zero-budget success and compatibility. Existing catalog
+regressions remain.
+
+### CLI node budgets and cancellation
+
+```sh
+./build/l4c_auto --catalog examples/demo.catalog --node-budget 100000 --max-layers 64 < graph.txt
+```
+
+Options follow the configuration/proof or catalog arguments, in either order.
+`--node-budget N` caps residual baseline DSATUR assignments; default is uint64
+maximum. Negative/overflowing values and duplicate/unknown options are rejected.
+Exit codes: 0 successful verified coloring; 1 input/exception failure; 2 node
+budget exhausted; 130 cooperative SIGINT cancellation. Codes 2/130 emit no
+coloring on stdout and report `status=node_limit|cancelled verified=false` with
+completed-layer and baseline-search counts on stderr. Zero budget can succeed
+when the residual graph peels completely. This is not a budget for matching,
+certificate checks, Kempe traversal, allocations or total runtime.
+
+Ctrl+C sets a signal-safe flag. The controlled solver observes it at cooperative
+checkpoints; expensive individual operations may delay exit. Catalog/input
+reading is not itself cancellable, so pending cancellation is checked only after
+successful parsing enters the solver; parse failures still return code 1.
+Once a completed coloring begins writing, this handler does not retract output
+or cancel publication. No hard deadline or guaranteed signal-response latency is
+claimed. The library does not install process signal handlers.
+
+`controlled_cli` checks icosahedron budget exhaustion at exactly zero/one nodes,
+valid success with sufficient budget, peelable zero-budget success and malformed
+limit options. A local SIGINT smoke run while awaiting graph input returned 130
+with empty stdout; it is not a timing-dependent CTest requirement.

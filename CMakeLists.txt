@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(Linear4Color VERSION 0.5.0 LANGUAGES CXX)
+project(Linear4Color VERSION 0.6.0 LANGUAGES CXX)
 if(POLICY CMP0167)
   cmake_policy(SET CMP0167 NEW)
 endif()
@@ -120,5 +120,19 @@ add_test(NAME certified_catalog COMMAND l4c_catalog_test ${CMAKE_CURRENT_SOURCE_
 if(Python3_Interpreter_FOUND)
   add_test(NAME catalog_cli COMMAND ${Python3_EXECUTABLE}
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/catalog_cli_test.py
+    $<TARGET_FILE:l4c_auto> ${CMAKE_CURRENT_SOURCE_DIR}/examples)
+endif()
+
+add_executable(l4c_control_test tests/control_test.cpp)
+target_link_libraries(l4c_control_test PRIVATE l4c)
+add_test(NAME resource_control COMMAND l4c_control_test)
+
+add_executable(l4c_automatic_control_test tests/automatic_control_test.cpp)
+target_link_libraries(l4c_automatic_control_test PRIVATE l4c)
+add_test(NAME automatic_control COMMAND l4c_automatic_control_test ${CMAKE_CURRENT_SOURCE_DIR}/examples)
+
+if(Python3_Interpreter_FOUND)
+  add_test(NAME controlled_cli COMMAND ${Python3_EXECUTABLE}
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/controlled_cli_test.py
     $<TARGET_FILE:l4c_auto> ${CMAKE_CURRENT_SOURCE_DIR}/examples)
 endif()

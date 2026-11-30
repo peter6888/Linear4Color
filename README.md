@@ -2,6 +2,12 @@
 
 A C++17 research scaffold for reproducing the 2026 linear-time planar four-coloring algorithm. **This release is a correct-by-construction baseline, not an implementation of the paper's O(n) or O(n log n) algorithm.** It uses ordinary Kempe traversals and exact DSATUR search on a residual core. It does not guarantee practical runtime on arbitrary large planar graphs.
 
+The destination is a complete, reviewable proof and a dependable reusable library.
+The [proof and library release contract](docs/release_contract.md) separates the
+v0.3 merge gates from the remaining mathematical and production requirements.
+CI checks Linux/macOS Release builds and a Linux sanitizer build; check results
+must pass before merging this milestone.
+
 ## Build and run
 
 Dependencies: C++17 compiler, CMake >= 3.16, Boost Graph headers (Boyer–Myrvold planarity test). On macOS: `brew install cmake boost`; on Debian/Ubuntu: `sudo apt install cmake g++ libboost-dev`.

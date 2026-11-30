@@ -25,20 +25,27 @@ public:
         current_=std::move(next);
         return reduced;
     }
-    // Does not consume snapshots: repeatable recovery, no partial result on error.
-    StackRecovery recover_with_trace(std::vector<int> colors) const {
+private:
+    StackRecovery recover_impl(std::vector<int> colors,bool keep_trace) const {
         StackRecovery result;
         Edges edges;
         for(int v=0;v<static_cast<int>(current_.size());++v)for(int u:current_[v])if(v<u)edges.emplace_back(v,u);
         if(!valid(static_cast<int>(current_.size()),edges,colors))throw std::invalid_argument("invalid smallest-graph coloring");
         for(auto it=layers_.rbegin();it!=layers_.rend();++it){
             auto record=recover_disk(it->configuration,it->host,it->map,colors,it->proof);
-            colors=record.final_colors;result.layers.push_back(std::move(record));
+            if(keep_trace){
+                colors=record.final_colors;result.layers.push_back(std::move(record));
+            }else colors=std::move(record.final_colors);
         }
         result.colors=std::move(colors);return result;
     }
+    // Does not consume snapshots: repeatable recovery, no partial result on error.
+public:
+    StackRecovery recover_with_trace(std::vector<int> colors) const {
+        return recover_impl(std::move(colors),true);
+    }
     std::vector<int> recover(std::vector<int> colors) const {
-        return recover_with_trace(std::move(colors)).colors;
+        return recover_impl(std::move(colors),false).colors;
     }
 };
 }

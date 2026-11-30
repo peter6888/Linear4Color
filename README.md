@@ -995,3 +995,8 @@ lifted input, verifies each sequence, rejects a corrupted component and checks
 the final original graph. This supplies explicit nontrivial recovery coverage;
 it does not establish that a swap crosses the bridge or touches the other disk's
 restored interior. Such interacting and nested cases remain open test coverage.
+
+See [conditional stack correctness](docs/reduction_soundness.md) for the reverse
+induction argument, its local soundness assumptions and remaining proof gaps.
+Plain `recover` discards completed layer records; only `recover_with_trace`
+retains all traces. Host snapshots and certificates are still stored per layer.

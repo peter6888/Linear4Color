@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(Linear4Color VERSION 0.4.0 LANGUAGES CXX)
+project(Linear4Color VERSION 0.5.0 LANGUAGES CXX)
 if(POLICY CMP0167)
   cmake_policy(SET CMP0167 NEW)
 endif()
@@ -100,3 +100,25 @@ endif()
 add_executable(l4c_stack_kempe_test tests/stack_kempe_test.cpp)
 target_link_libraries(l4c_stack_kempe_test PRIVATE l4c)
 add_test(NAME stack_kempe COMMAND l4c_stack_kempe_test ${CMAKE_CURRENT_SOURCE_DIR}/examples)
+
+add_executable(l4c_automatic_test tests/automatic_test.cpp)
+target_link_libraries(l4c_automatic_test PRIVATE l4c)
+add_test(NAME automatic_reduction COMMAND l4c_automatic_test ${CMAKE_CURRENT_SOURCE_DIR}/examples)
+
+add_executable(l4c_auto src/auto.cpp)
+target_link_libraries(l4c_auto PRIVATE l4c)
+if(Python3_Interpreter_FOUND)
+  add_test(NAME automatic_cli COMMAND ${Python3_EXECUTABLE}
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/auto_cli_test.py
+    $<TARGET_FILE:l4c_auto> ${CMAKE_CURRENT_SOURCE_DIR}/examples)
+endif()
+
+add_executable(l4c_catalog_test tests/catalog_test.cpp)
+target_link_libraries(l4c_catalog_test PRIVATE l4c)
+add_test(NAME certified_catalog COMMAND l4c_catalog_test ${CMAKE_CURRENT_SOURCE_DIR}/examples)
+
+if(Python3_Interpreter_FOUND)
+  add_test(NAME catalog_cli COMMAND ${Python3_EXECUTABLE}
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/catalog_cli_test.py
+    $<TARGET_FILE:l4c_auto> ${CMAKE_CURRENT_SOURCE_DIR}/examples)
+endif()

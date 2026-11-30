@@ -1,4 +1,4 @@
-# Linear4Color — v0.4 development
+# Linear4Color — v0.5 development
 
 A C++17 research scaffold for reproducing the 2026 linear-time planar four-coloring algorithm. **This release is a correct-by-construction baseline, not an implementation of the paper's O(n) or O(n log n) algorithm.** It uses ordinary Kempe traversals and exact DSATUR search on a residual core. It does not guarantee practical runtime on arbitrary large planar graphs.
 
@@ -1000,3 +1000,103 @@ See [conditional stack correctness](docs/reduction_soundness.md) for the reverse
 induction argument, its local soundness assumptions and remaining proof gaps.
 Plain `recover` discards completed layer records; only `recover_with_trace`
 retains all traces. Host snapshots and certificates are still stored per layer.
+
+## v0.5: automatic certified occurrence discovery
+
+`automatic_reduction.hpp` adds
+`color_with_reduction(n, edges, configuration, certificate, max_layers=64)`.
+It validates and embeds the graph, requires a complete verified certificate,
+then repeatedly finds the first disk-certified occurrence of that configuration
+and pushes it onto the reduction stack. No caller map or plan is needed.
+After no match or the layer cap, it colors the remaining graph with the existing
+baseline, recovers all layers, and verifies the original graph's colors/edges.
+
+The result includes `colors`, `layers`, `smallest`, `baseline_stats` and `stop`
+(`no_match` or `layer_limit`). At the cap, `layer_limit` is reported without
+performing an additional search to prove exhaustion. A zero cap uses the baseline
+on the original graph. Invalid/partial certificates fail even if no occurrence
+exists; they are never silently ignored. Exceptions propagate without a result.
+
+The first implementation accepts one configuration/certificate, not a corpus.
+No-match means only this search found no disk-certified occurrence of this
+configuration; it does not prove absence of all reducible configurations.
+Matching repeats and certificate verification can be expensive. `max_layers`
+is not a wall-time, memory or core-search budget. The explicit baseline fallback
+can take exponential time; no unavoidability, O(n) or production claim is made.
+
+The `automatic_reduction` test discovers three layers on `three_disks.txt` and
+two on `connected_disks.txt`, checks original edges and remaining sizes, exercises
+zero/one-layer caps and K4 no-match fallback, and rejects a partial certificate.
+
+### Run automatic reduction without a plan
+
+```sh
+./build/l4c_auto examples/D0000.conf examples/D0000.closure < examples/three_disks.txt
+./build/l4c_auto examples/D0000.conf examples/D0000.closure --max-layers 1 < examples/connected_disks.txt
+```
+
+The first reports `verified=true layers=3 original=30 smallest=18 stop=no_match`;
+the second reports `verified=true layers=1 original=20 smallest=16 stop=layer_limit`.
+Both also report `fallback=baseline`, `baseline_core` and
+`baseline_search_nodes` on stderr. Colors on stdout use original vertex IDs.
+`fallback=baseline` explicitly identifies the algorithm used on the residual
+(even if that graph peels completely). It does not indicate failure.
+
+`--max-layers` defaults to 64 and accepts a nonnegative integer. A cap of zero
+runs baseline coloring on the original graph after certificate validation.
+Malformed/partial proofs and invalid graphs/arguments fail without color output.
+The CLI's layer cap is not a timeout or a memory bound; baseline search is still
+potentially exponential. `automatic_cli` tests independently verify every input
+edge for both fixtures, K4 fallback, zero/one-layer caps, malformed graphs,
+invalid cap arguments and partial-certificate rejection.
+
+### Ordered certified configuration catalogs
+
+`color_with_reductions(n, edges, candidates, max_layers=64)` accepts an ordered
+vector of `CertifiedConfiguration { configuration, certificate }` entries.
+Every certificate is validated before matching, even with a zero layer cap.
+At each round the scheduler scans from candidate zero, selects its first
+ disk-certified occurrence, reduces once and restarts scanning. The result's
+`selected_candidates` records a zero-based candidate index per layer in deletion
+order. Duplicate candidates are permitted; earlier entries have priority.
+The singular `color_with_reduction` API delegates to this path and remains
+compatible. The current `l4c_auto` CLI still accepts one candidate only.
+
+An empty catalog explicitly uses baseline coloring; `no_match` means no accepted
+occurrence was found among the supplied candidates, not among an unavoidability
+set. `layer_limit` still takes precedence at the cap. A catalog is neither an
+unavoidability proof nor an implicit certification of configurations not supplied.
+Copies, repeated matching and certificate checks retain the earlier resource
+limitations. The `certified_catalog` regression uses two distinct configurations
+(D0000 and a degree-three triangular disk), checks both are selected on a mixed
+graph, determinism, ordering/caps, duplicates, empty fallback and invalid unused
+candidate rejection. The small triangular certificate is generated in the test.
+
+### Load a catalog from the command line
+
+```sh
+./build/l4c_auto --catalog examples/demo.catalog < examples/mixed_disks.txt
+```
+
+The demo mixes D0000 with a triangular disk. Expected summary includes
+`layers=2 original=14 smallest=9 stop=no_match fallback=baseline` and
+`candidates=2 selected=0,1,`. Indices refer to manifest entry order, not filenames.
+The trailing comma terminates the simple selection list. Single-candidate CLI
+usage remains supported and now reports candidate selection too.
+
+A manifest starts with `L4C_CATALOG_V1 N`, then N pairs of configuration/proof
+paths. Double-quoted paths support spaces. Relative paths resolve against the
+manifest's parent directory, regardless of the working directory. Absolute paths
+are allowed. This is a local file loader, not a sandbox for untrusted manifests.
+Order and duplicate entries are preserved. N must be in 0..10000; zero requests
+explicit baseline fallback. Missing files, truncated/trailing input and invalid
+or partial proofs reject the whole catalog without output colors. Loading never
+searches for or silently generates certificates. Header limits do not cap total
+proof memory or execution time.
+
+The demo's triangular certificate is a single checked base witness; D0000 keeps
+its existing attributed fixture/proof. The `catalog_cli` integration test verifies
+original edges, deterministic two-candidate selection, different working
+directories, paths containing spaces, empty catalogs, bad headers, missing files,
+truncated/trailing data and partial-proof rejection. Catalogs do not establish
+coverage of the full upstream set or an unavoidability theorem.

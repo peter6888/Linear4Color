@@ -31,8 +31,9 @@ class AuditTests(unittest.TestCase):
         args = [str(self.configs), "--output", str(self.output), "--executable", str(EXECUTABLE), *extra]
         with contextlib.redirect_stdout(io.StringIO()):
             result = audit.main(args)
-        self.assertEqual(result, expected)
-        return json.loads((self.output / "manifest.json").read_text())
+        report = json.loads((self.output / "manifest.json").read_text())
+        self.assertEqual(result, expected, json.dumps(report, indent=2, sort_keys=True))
+        return report
 
     def test_resume_revalidates_and_repairs_tampering(self):
         first = self.run_audit()
@@ -75,7 +76,9 @@ class AuditTests(unittest.TestCase):
         malformed.chmod(0o755)
         self.assertEqual(audit.detect_limits(malformed, 5)["source"], "legacy_fallback")
         shutil.copyfile(EXAMPLES / "D0017.conf", self.configs / "large.conf")
-        report = self.run_audit()
+        # Debug + ASan/UBSan can exceed the operational 30-second default.
+        # This is a capability/correctness check, not a latency benchmark.
+        report = self.run_audit("--timeout", "120")
         self.assertEqual(report["counts"], {"complete": 2})
         self.assertEqual(report["engine_limits"]["ring_max"], 11)
         self.assertEqual(report["engine_limits"]["source"], "reported")

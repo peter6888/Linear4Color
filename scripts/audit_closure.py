@@ -172,6 +172,7 @@ def main(argv=None):
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--executable", type=Path, default=Path("build/l4c_closure"))
     parser.add_argument("--timeout", type=float, default=30, help="wall seconds per search or verification subprocess")
+    parser.add_argument("--offset", type=int, default=0, help="skip N sorted matching filenames before applying --limit")
     parser.add_argument("--limit", type=int, help="select only the first N sorted configuration filenames")
     parser.add_argument("--ring-size", type=int, help="select only matching well-formed ring headers before applying --limit")
     parser.add_argument("--experimental-ring12", action="store_true", help="explicitly enable the engine's ring-12 trial mode")
@@ -180,8 +181,8 @@ def main(argv=None):
     mode.add_argument("--resume", action="store_true", help="reverify complete saved proofs; retry other supported cases")
     mode.add_argument("--verify-only", action="store_true", help="verify saved proofs without any search")
     args = parser.parse_args(argv)
-    if args.timeout <= 0 or args.limit is not None and args.limit < 0:
-        parser.error("timeout must be positive and limit nonnegative")
+    if args.timeout <= 0 or args.offset < 0 or args.limit is not None and args.limit < 0:
+        parser.error("timeout must be positive; offset and limit must be nonnegative")
     if args.ring_size is not None and not 3 <= args.ring_size <= 10000:
         parser.error("ring size must be in 3..10000")
     if args.move_budget is not None and not 0 <= args.move_budget < 2**64:
@@ -210,8 +211,11 @@ def main(argv=None):
                 continue
             if ring == args.ring_size:
                 matched.append(path)
-    selected = matched if args.limit is None else matched[:args.limit]
+    remaining = matched[args.offset:]
+    selected = remaining if args.limit is None else remaining[:args.limit]
     scope = ("all_discovered" if len(selected) == len(files) else "filename_prefix") if args.ring_size is None else ("ring_filter" if len(selected) == len(matched) else "ring_filter_prefix")
+    if args.offset:
+        scope = "ring_filter_window" if args.ring_size is not None else "filename_window"
     output.mkdir(parents=True, exist_ok=True)
     # POSIX advisory lock: released even when the process is interrupted/killed.
     with (output / ".audit.lock").open("a+") as lock:
@@ -236,7 +240,7 @@ def main(argv=None):
                   "mode": "verify-only" if args.verify_only else "resume" if args.resume else "search",
                   "timeout_seconds": args.timeout, "discovered": len(files), "matched": len(matched), "selected": len(selected),
                   "engine_flags": extra_flags, "filter_ring_size": args.ring_size, "filter_invalid_headers": filter_invalid,
-                  "scope": scope,
+                  "scope": scope, "selection_offset": args.offset, "selection_limit": args.limit,
                   "rows": []}
 
         def checkpoint():

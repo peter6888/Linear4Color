@@ -169,3 +169,12 @@ manifest fields are `matched`, `filter_ring_size`, `filter_invalid_headers`,
 Invalid headers excluded by this filter are named in the manifest, not silently
 counted as validated. The default unfiltered audit remains ring≤11. See the
 [limited ring-12 pilot](ring12_trial.md); only four of 779 ring-12 files were tested.
+
+## Bounded windows
+
+`--offset N` skips N sorted matching filenames after `--ring-size` filtering
+and before `--limit`. Offset defaults to zero. Nonzero offsets are reported as
+`filename_window` or `ring_filter_window`; the manifest records
+`selection_offset` and `selection_limit`. A window does not claim coverage of
+previous windows. Use the same selection flags for `--resume` and `--verify-only`.
+Separate output directories retain each batch's manifest.

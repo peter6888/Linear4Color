@@ -866,3 +866,8 @@ See [trial workflow, limitations and test argument](docs/ring12_trial.md),
 [sample scope/identity report](docs/results/ring12_summary.json), and
 [four selected case records](docs/results/ring12_sample.csv).
 Regenerate the figure with `python docs/render_ring12_demo.py`.
+
+The ring-12 pilot now has two bounded four-case batches: **8/779** configurations
+passed standalone certificate verification; **771 remain untested**. The audit
+driver supports `--offset` after ring filtering for disjoint windows. See the
+[batch command and evidence](docs/ring12_trial.md#second-bounded-batch).

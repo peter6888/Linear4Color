@@ -115,6 +115,26 @@ class AuditTests(unittest.TestCase):
             audit.main([str(self.configs), "--output", str(self.output), "--executable", str(legacy), "--experimental-ring12"])
         self.assertFalse((self.output / "manifest.json").exists())
 
+    def test_offset_windows_and_resume(self):
+        for name in ("b.conf", "c.conf"):
+            shutil.copyfile(EXAMPLES / "D0000.conf", self.configs / name)
+        shutil.copyfile(EXAMPLES / "D0026.conf", self.configs / "aa.conf")
+        flags = ("--ring-size", "6", "--offset", "1", "--limit", "1")
+        report = self.run_audit(*flags)
+        self.assertEqual((report["matched"], report["selected"]), (3, 1))
+        self.assertEqual(report["scope"], "ring_filter_window")
+        self.assertEqual(report["selection_offset"], 1)
+        self.assertEqual(report["rows"][0]["file"], "b.conf")
+        checked = self.run_audit(*flags, "--verify-only")
+        self.assertEqual(checked["phase_totals"]["generation_seconds"], 0)
+        resumed = self.run_audit(*flags, "--resume")
+        self.assertEqual(resumed["counts"], {"complete": 1})
+        plain = self.run_audit("--offset", "2", "--limit", "1")
+        self.assertEqual(plain["scope"], "filename_window")
+        self.assertEqual(plain["rows"][0]["file"], "b.conf")
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            self.run_audit("--offset", "-1")
+
     def test_scope_and_distinct_noncoverage(self):
         shutil.copyfile(EXAMPLES / "D0000.conf", self.configs / "b.conf")
         (self.configs / "bad.conf").write_text("invalid header\n")

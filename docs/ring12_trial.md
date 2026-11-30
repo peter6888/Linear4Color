@@ -122,3 +122,33 @@ regressions remain. A fresh full 292-case rerun was not required for this sample
 This remains a finite sufficient-condition experiment under the documented disk
 model. It is not a full corpus audit, discharging, simultaneous reduction, formal
 proof-assistant verification or an O(n) coloring implementation.
+
+## Second bounded batch
+
+After the initial four-case pilot, a separate window selected matching filenames
+5–8: D0030, D0031, D0033 and D0131. All four generated complete certificates
+and passed a separate verification-only invocation. The generation/checking run
+took about 40.7 seconds on this Linux host. This brings the measured total to
+**8 of 779** ring-12 configurations (177,152 boundary classes); the remaining
+**771 have not been run**. The earlier four-case reports above are historical
+records of the first batch, not updated measurements.
+
+```sh
+python3 scripts/audit_closure.py /tmp/l4c-configs/D \
+  --output /tmp/l4c-ring12-batch2 \
+  --experimental-ring12 --ring-size 12 --offset 4 --limit 4 \
+  --move-budget 100000000 --timeout 30
+```
+
+Append `--verify-only` to recheck these saved certificates, or `--resume` to
+reverify completed cases and retry incomplete ones. For this pinned corpus the
+manifest reports `matched=779 selected=4`, `selection_offset=4`, and scope
+`ring_filter_window`. Each subprocess retains its own timeout; the full batch
+can take longer than 30 seconds. These adjacent filename windows are samples,
+not a random or representative performance estimate for all ring-12 cases.
+
+See [second-batch evidence](results/ring12_batch2.json) for per-case source/proof
+hashes, timings, budget and independent verification records. The Mac result
+reported for D0026 was 13/13 CTest tests passed and 8.659 seconds for the
+one-case audit (generation 6.853, verification 1.352); it does not validate
+these four additional cases on that machine.

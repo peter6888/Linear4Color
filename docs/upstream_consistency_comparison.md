@@ -280,8 +280,27 @@ replay. The 16 configurations cover 1,062,880 states. Their largest observed
 searches used 405,380 extension nodes, 10,184,718 matching evaluations and 15
 closure rounds. The D0026 and D0027 ring 12 regressions retained their previous
 state-map and proof hashes. The [pilot report](results/ring13_comparison_pilot.json)
-records all inputs, outcomes, tool hashes and per-file proof hashes. There are
-2,009 ring 13 configurations and 5,104 larger configurations still unchecked.
+records all inputs, outcomes, tool hashes and per-file proof hashes.
+
+## Complete ring 13 corpus window
+
+The remaining 2,009 ring 13 configurations matched the upstream planar initial
+and final state sets and passed complete certificate replay across 133,457,870
+states. With the pilot, the ring 13 total is 2,025 configurations and 134,520,750
+states. Across ring 13, the highest extension-node count was 614,575 on D5526,
+the highest pairing count was 13,988,300 on D1690, and the highest round count
+was 20 on D1858. The [follow-up report](results/ring13_comparison_remainder.json)
+records every input and result hash.
+
+The follow-up used the sources and default node budget from `50d7fb0` with the
+following selection and limits.
+
+```sh
+python3 scripts/audit_consistency_corpus.py /tmp/l4c-configs/D \
+  --ring 13 --offset 16 --limit 2009 --workers 8 --pairing-budget 25000000 \
+  --timeout 120 --local-probe /tmp/l4c_local_probe --upstream-probe /tmp/l4c_upstream_probe \
+  --certificate-cli ./build/l4c_consistency --output /tmp/l4c-ring13-remainder
+```
 
 ## Ring 14 extension-node limit
 
@@ -315,3 +334,15 @@ nodes. Both reached zero unknown states and matched the upstream initial and
 final state sets across all 199,291 states each. Both certificates replayed
 completely. The [ring 14 budget report](results/ring14_extension_budget_pilot.json)
 preserves the partial attempts and successful retries.
+
+The continuation uses the verified retry budgets on the remaining 2,797
+configurations and allows 240 seconds per subprocess. Each comparison and
+replay is saved as soon as the configuration finishes.
+
+```sh
+python3 scripts/audit_consistency_corpus.py /tmp/l4c-configs/D \
+  --ring 14 --offset 2 --limit 2797 --workers 7 --node-budget 2500000 \
+  --pairing-budget 100000000 --timeout 240 \
+  --local-probe /tmp/l4c_local_probe --upstream-probe /tmp/l4c_upstream_probe \
+  --certificate-cli ./build/l4c_consistency --output /tmp/l4c-ring14-remainder
+```

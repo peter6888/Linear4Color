@@ -192,3 +192,10 @@ with unresolved extension states and partial replays. Both matched upstream
 and passed complete replay after increasing the node budget. The evidence
 covers 398,582 states. See the
 [budget experiment and reproduction](upstream_consistency_comparison.md#ring-14-extension-node-limit).
+
+### Complete comparison through ring 13
+
+The ring 13 follow-up verified the remaining 2,009 configurations, completing
+all 2,025 in that ring. Together with smaller rings, 3,096 configurations and
+153,482,388 states matched upstream and passed separate-process replay. See the
+[full ring 13 evidence](upstream_consistency_comparison.md#complete-ring-13-corpus-window).

@@ -1129,3 +1129,29 @@ automatic reduction API and CLIs are not yet connected to these controls.
 success on a peelable graph with zero core budget, immediate/mid-run cancellation,
 empty interrupted colors, callback exception propagation, invalid-input rejection
 and compatibility with unlimited coloring.
+
+### Controls across automatic reduction
+
+`color_with_reductions_controlled(n, edges, candidates, limits, max_layers=64)`
+returns `ControlledAutomaticColoring { status, result }`. The result retains
+completed reduction metadata and baseline statistics. On node exhaustion or
+cancellation it returns no colors; baseline interruption skips recovery entirely.
+Existing unlimited APIs remain wrappers over this same path.
+
+Cancellation is polled before/after embedding, between candidate validations,
+before candidate matching, after successful pushes, through the controlled
+baseline, between recovery layers and around final verification. Already-requested
+cancellation precedes input validation; callback exceptions propagate. An
+individual match, certificate verification or single-disk recovery is not
+internally interruptible. The node budget applies only to residual baseline
+DSATUR assignments, not matching, certificate verification or Kempe recovery.
+This remains cooperative control, not a total runtime/memory bound. CLI controls
+are not yet wired in.
+
+`ReductionStack::recover_with_control(colors, callback)` returns a `StackRecovery`
+whose `cancelled` flag is true on interruption, with empty colors and traces.
+It does not consume or mutate the stack; normal return has `cancelled=false`.
+The automatic-control test sweeps cancellation across all checkpoints of its
+successful fixture path and checks no interrupted colors, residual-node budget
+propagation, peelable zero-budget success and compatibility. Existing catalog
+regressions remain.

@@ -126,3 +126,7 @@ endif()
 add_executable(l4c_control_test tests/control_test.cpp)
 target_link_libraries(l4c_control_test PRIVATE l4c)
 add_test(NAME resource_control COMMAND l4c_control_test)
+
+add_executable(l4c_automatic_control_test tests/automatic_control_test.cpp)
+target_link_libraries(l4c_automatic_control_test PRIVATE l4c)
+add_test(NAME automatic_control COMMAND l4c_automatic_control_test ${CMAKE_CURRENT_SOURCE_DIR}/examples)

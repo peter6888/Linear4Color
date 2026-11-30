@@ -113,7 +113,7 @@ The library also provides `kempe_batch`: swap the union of selected two-color co
 | Automatic discovery and ordered certified catalogs (v0.5) | Implemented; deterministic candidate scheduling, catalog CLI and explicit baseline fallback; no unavoidability guarantee |
 | Search budgets and cooperative cancellation (v0.6) | Implemented in baseline, automatic reduction and recovery; CLI node budget/SIGINT statuses; no hard time/memory limit |
 | Planar endpoint pairings and vertex/edge boundary conversion (v0.7) | Implemented primitives; Catalan counts through 18 endpoints and boundary round trips through ring 12 tested |
-| Full D-reducibility consistency engine and pinned 8,200-file coverage | Experimental fixed point, checked extension seeds and standalone strategy replay through ring 12. All 82 ring 4–10 configurations and four ring 11–12 pilot configurations compared and replayed. See the [implementation and coverage gates](docs/reducibility_plan.md). |
+| Full D-reducibility consistency engine and pinned 8,200-file coverage | Experimental fixed point, checked extension seeds and standalone strategy replay through ring 12. All 1,071 ring 4–12 configurations compared and replayed. See the [implementation and coverage gates](docs/reducibility_plan.md). |
 | Independent local-rule soundness and global proof composition | Conditional stack argument documented; full mathematical obligations remain open |
 | Unavoidability/discharging and special cases outside the D corpus | Not implemented |
 | Obstructing-cycle recursion and simultaneous reductions | Not implemented |
@@ -1347,15 +1347,10 @@ statuses. Each batch requires a fresh output manifest. The timeout applies to
 each probe invocation. Use `--pairing-budget N` to override the matching limit
 in the local probe.
 
-All **82** ring 4–10 configurations in the pinned corpus matched the upstream
+All **1,071** ring 4–12 configurations in the pinned corpus matched the upstream
 planar initial and final state sets and passed separate certificate replay,
-covering **161,452 states**. This includes all 15 ring 9 and 60 ring 10
-configurations. The ring 11–12 pilot added four configurations and 59,050 states,
-bringing the total to **86 of 8,200 configurations** and **220,502 states**.
-See the [ring 4–8 batch](docs/results/ring8_comparison_batch.json),
-[ring 9–10 pilot](docs/results/ring9_10_comparison_pilot.json) and
-[ring 9–10 follow-up](docs/results/ring9_10_comparison_remainder.json), and the
-[ring 11–12 pilot](docs/results/ring11_12_comparison_pilot.json).
+covering **18,961,638 states**. The remaining **7,129** configurations have
+rings above 12. See the [comparison evidence and reproduction instructions](docs/upstream_consistency_comparison.md).
 
 After building the external probes as documented in the
 [comparison instructions](docs/upstream_consistency_comparison.md):

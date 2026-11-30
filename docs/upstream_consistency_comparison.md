@@ -202,8 +202,7 @@ done
 
 The [pilot report](results/ring11_12_comparison_pilot.json) preserves the default
 budget outcomes and the four complete results with per-file hashes. Coverage
-across ring 4–12 is 86 configurations and 220,502 states. The remaining 8,114
-configurations comprise 208 at ring 11, 777 at ring 12 and 7,129 above ring 12.
+after the pilot was 86 configurations and 220,502 states.
 
 ## Resumable comparison and replay
 
@@ -227,3 +226,22 @@ python3 scripts/audit_consistency_corpus.py /tmp/l4c-configs/D \
   --local-probe /tmp/l4c_local_probe --upstream-probe /tmp/l4c_upstream_probe \
   --certificate-cli ./build/l4c_consistency --output /tmp/l4c-ring12-audit
 ```
+
+## Complete ring 11–12 corpus window
+
+The follow-up covered the 208 ring 11 and 777 ring 12 configurations outside
+the pilot. The ring 11 batch used the default million-evaluation budget. The
+ring 12 batches used five million evaluations. All four subprocesses for a
+configuration had individual 120-second timeouts.
+
+| Ring window | Configurations with both checks | Boundary states |
+| --- | ---: | ---: |
+| 4–10 | 82 | 161,452 |
+| 11 | 210 | 1,550,010 |
+| 12 | 779 | 17,250,176 |
+| Total | 1,071 | 18,961,638 |
+
+The [follow-up report](results/ring11_12_comparison_remainder.json) records the
+probe and certificate binary hashes, comparison and replay outcomes, counts and
+per-file state-map and proof hashes. The remaining 7,129 corpus configurations
+have rings above the current probe and consistency limits.

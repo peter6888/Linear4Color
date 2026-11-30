@@ -165,6 +165,13 @@ to concrete host recovery remains a separate acceptance stage. See the
 The first two configurations at each ring matched the pinned upstream planar
 initial and final state sets and passed complete separate-process replay. The
 two ring 12 cases initially reached the default matching budget and completed
-with an explicit higher budget. The new comparison path now covers 86 corpus
-configurations and 220,502 states. See the
+with an explicit higher budget. Coverage after this pilot was 86 configurations
+and 220,502 states. See the
 [reproduction and evidence](upstream_consistency_comparison.md#ring-1112-pilot).
+
+### Complete comparison through ring 12
+
+Every one of the 1,071 ring 4–12 corpus configurations matched upstream and
+passed separate-process replay, covering 18,961,638 states. The remaining
+7,129 configurations have rings above 12. See the
+[follow-up evidence](upstream_consistency_comparison.md#complete-ring-1112-corpus-window).

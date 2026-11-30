@@ -59,3 +59,19 @@ they do not run the repository-wide preload script or launch a corpus audit.
 The external check is deliberately not part of default CTest or network-dependent
 CI. A successful comparison is corroborating evidence; concrete recovery for
 new pair strategies and mathematical proof obligations remain outstanding.
+
+## v0.8 complete eligible small-ring batch
+
+The pinned corpus contains exactly seven configurations meeting the present
+probe limits: D0000, D0001, D0002, D0003, D0004, D0007 and D0040. All seven
+initial/final state maps agree individually with the pinned planar reference.
+Their 1,492 local boundary states also have generated strategy files which
+passed separate-process replay. The [batch report](results/ring8_comparison_batch.json)
+records scope, input/probe/driver hashes, per-file counts and proof hashes;
+per-state comparison files are alongside it. These are actual runs, not mocked
+test results. The 8,193 unsupported larger configurations were not run.
+
+The runner defaults to four files, so reproducing this measured scope requires
+`--limit 7`. A new output directory is required. There is no semantic resume yet.
+The report is a cross-check, not a proof of arbitrary input correctness or of
+recovery in actual host graphs. Upstream and local model limitations still apply.

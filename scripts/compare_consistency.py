@@ -23,18 +23,11 @@ def rows(text):
         raise ValueError('empty probe output')
     return result
 
-def main():
-    p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('configuration',type=Path)
-    p.add_argument('--local-probe',required=True,type=Path)
-    p.add_argument('--upstream-probe',required=True,type=Path)
-    p.add_argument('--output',required=True,type=Path)
-    a=p.parse_args()
-    conf,local,upstream=(x.resolve() for x in (a.configuration,a.local_probe,a.upstream_probe))
+def compare(conf, local, upstream, timeout=30):
     with tempfile.TemporaryDirectory() as tmp:
         dual=Path(tmp)/'input.dconf'
-        first=subprocess.run([str(local),str(conf),str(dual)],capture_output=True,text=True,check=True,timeout=30)
-        second=subprocess.run([str(upstream),str(dual)],cwd=tmp,capture_output=True,text=True,check=True,timeout=30)
+        first=subprocess.run([str(local),str(conf),str(dual)],capture_output=True,text=True,check=True,timeout=timeout)
+        second=subprocess.run([str(upstream),str(dual)],cwd=tmp,capture_output=True,text=True,check=True,timeout=timeout)
         left,right=rows(first.stdout),rows(second.stdout)
         report={'configuration':conf.name,'configuration_sha256':digest(conf),
                 'local_probe_sha256':digest(local),'upstream_probe_sha256':digest(upstream),
@@ -45,9 +38,20 @@ def main():
                 'base_count':sum(v[0] for v in left.values()),'final_count':sum(v[1] for v in left.values()),
                 'rows':{k:list(left[k]) for k in sorted(left)}}
         report['equal']=left==right
-        a.output.parent.mkdir(parents=True,exist_ok=True)
-        a.output.write_text(json.dumps(report,indent=2,sort_keys=True)+'\n')
-        print(f"states={len(left)} base={report['base_count']} final={report['final_count']} equal={report['equal']}")
-        return 0 if report['equal'] else 2
+    return report
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('configuration',type=Path)
+    p.add_argument('--local-probe',required=True,type=Path)
+    p.add_argument('--upstream-probe',required=True,type=Path)
+    p.add_argument('--output',required=True,type=Path)
+    a=p.parse_args()
+    conf,local,upstream=(x.resolve() for x in (a.configuration,a.local_probe,a.upstream_probe))
+    report=compare(conf,local,upstream)
+    a.output.parent.mkdir(parents=True,exist_ok=True)
+    a.output.write_text(json.dumps(report,indent=2,sort_keys=True)+'\n')
+    print(f"states={report['local_states']} base={report['base_count']} final={report['final_count']} equal={report['equal']}")
+    return 0 if report['equal'] else 2
 if __name__=='__main__':
     raise SystemExit(main())

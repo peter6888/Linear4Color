@@ -1,4 +1,4 @@
-# Linear4Color — v0.7 development
+# Linear4Color — v0.8 development
 
 A C++17 research scaffold for reproducing the 2026 linear-time planar four-coloring algorithm. **This release is a correct-by-construction baseline, not an implementation of the paper's O(n) or O(n log n) algorithm.** It uses ordinary Kempe traversals and exact DSATUR search on a residual core. It does not guarantee practical runtime on arbitrary large planar graphs.
 
@@ -112,8 +112,8 @@ The library also provides `kempe_batch`: swap the union of selected two-color co
 | Single/multi-layer disk deletion and verified reverse recovery (v0.4) | Implemented; caller-directed mappings, compact IDs, replay traces and runnable plan CLI; interacting/nested coverage remains incomplete |
 | Automatic discovery and ordered certified catalogs (v0.5) | Implemented; deterministic candidate scheduling, catalog CLI and explicit baseline fallback; no unavoidability guarantee |
 | Search budgets and cooperative cancellation (v0.6) | Implemented in baseline, automatic reduction and recovery; CLI node budget/SIGINT statuses; no hard time/memory limit |
-| Planar endpoint pairings and vertex/edge boundary conversion (v0.7, in development) | Implemented primitives; Catalan counts through 18 endpoints and boundary round trips through ring 10 tested; no new corpus certification |
-| Full D-reducibility consistency engine and pinned 8,200-file coverage | In development: [implementation/coverage gates](docs/reducibility_plan.md); generic fixed-point pilot implemented for ring≤8; checked extension seeds and in-memory strategy replay implemented for ring≤8; versioned standalone replay implemented; D0000 upstream state sets agree; broader equivalence and concrete pair-rule recovery pending |
+| Planar endpoint pairings and vertex/edge boundary conversion (v0.7) | Implemented primitives; Catalan counts through 18 endpoints and boundary round trips through ring 10 tested; no new corpus certification |
+| Full D-reducibility consistency engine and pinned 8,200-file coverage | In development: [implementation/coverage gates](docs/reducibility_plan.md); generic fixed-point pilot implemented for ring≤8; checked extension seeds and in-memory strategy replay implemented for ring≤8; versioned standalone replay implemented; all 7 ring4–8 corpus configurations compared/replayed in v0.8; larger rings and concrete pair-rule recovery pending |
 | Independent local-rule soundness and global proof composition | Conditional stack argument documented; full mathematical obligations remain open |
 | Unavoidability/discharging and special cases outside the D corpus | Not implemented |
 | Obstructing-cycle recursion and simultaneous reductions | Not implemented |
@@ -1333,3 +1333,35 @@ The checked-in report includes every state and reproducibility hashes. This is
 one corroborating experiment, not full upstream equivalence or corpus coverage.
 Comparison tools are opt-in external harnesses, outside production builds and
 default CTest; instructions pin dependencies and generate only small planar tables.
+
+## v0.8: bounded external comparison batches
+
+`scripts/batch_compare_consistency.py` selects sorted configurations with ring
+4..8 and at most 64 vertices, then applies `--offset` and `--limit` (default 4).
+It checkpoints `batch.json`, retains individual state-set reports, and separates
+equal, different, timeout, probe-error and invalid-output statuses. Existing
+output manifests are rejected rather than overwritten; there is no resume mode
+yet. Each probe has its own timeout, not a whole-batch deadline.
+
+The pinned 8,200-file corpus has **7** currently eligible configurations. All
+seven were compared against the pinned upstream planar checker and their new
+certificates separately generated/replayed: **1,492 boundary states**, with
+identical initial and final state sets. **8,193 configurations remain unchecked**
+by this new comparison path. These finite-model results do not replace missing
+concrete pair-rule recovery, larger-ring coverage or a global proof. See
+[batch evidence](docs/results/ring8_comparison_batch.json).
+
+After building the external probes as documented in the
+[comparison instructions](docs/upstream_consistency_comparison.md):
+
+```sh
+python3 scripts/batch_compare_consistency.py /tmp/l4c-configs/D \
+  --local-probe /tmp/l4c_local_probe --upstream-probe /tmp/l4c_upstream_probe \
+  --output /tmp/l4c-ring8-comparison --limit 7
+```
+
+`comparison_batch` uses simulated probes to check selection denominators,
+timeout/mismatch/error preservation and overwrite rejection without network
+dependencies. Actual external comparison remains opt-in. Batch equality alone
+is not a certificate replay: the published measurement additionally records
+separate proof verification and proof hashes.

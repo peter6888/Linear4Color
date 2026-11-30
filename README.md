@@ -1,4 +1,4 @@
-# Linear4Color — v0.5 development
+# Linear4Color — v0.6 development
 
 A C++17 research scaffold for reproducing the 2026 linear-time planar four-coloring algorithm. **This release is a correct-by-construction baseline, not an implementation of the paper's O(n) or O(n log n) algorithm.** It uses ordinary Kempe traversals and exact DSATUR search on a residual core. It does not guarantee practical runtime on arbitrary large planar graphs.
 
@@ -1100,3 +1100,32 @@ original edges, deterministic two-candidate selection, different working
 directories, paths containing spaces, empty catalogs, bad headers, missing files,
 truncated/trailing data and partial-proof rejection. Catalogs do not establish
 coverage of the full upstream set or an unavoidability theorem.
+
+## v0.6: cooperative baseline resource control
+
+`color_controlled(n, edges, SolveLimits)` returns `ControlledResult` containing
+`status` and `result` (colors/stats). Status is `success`, `node_limit`, or
+`cancelled`. Non-success always clears colors; statistics reflect completed work.
+Invalid graph input and exceptions thrown by the cancellation callback propagate.
+The original `color` API retains unlimited behavior through the same engine.
+
+`SolveLimits::search_nodes` caps DSATUR color assignments, including backtracking
+assignments, not total operations. Zero prevents core assignments but permits a
+graph which peels completely. Cancellation is checked first, before the next
+assignment budget check. The default budget is the maximum uint64 value.
+`SolveLimits::cancelled` is an optional callback returning true to stop; callbacks
+can read a caller-owned atomic flag. The solver invokes them synchronously and
+does not create threads. Captured objects must outlive the call and callers must
+provide synchronization if another thread changes cancellation state.
+
+Checkpoints occur before/after embedding, during peeling, each core search
+iteration and between restored vertices. An already requested cancellation takes
+precedence over graph validation. Embedding, individual neighbor scans, Kempe
+traversals and final verification are not interruptible internally. This is
+cooperative cancellation, not a hard wall-clock deadline or memory limit. The
+automatic reduction API and CLIs are not yet connected to these controls.
+
+`resource_control` checks zero/one/exact assignment budgets on the icosahedron,
+success on a peelable graph with zero core budget, immediate/mid-run cancellation,
+empty interrupted colors, callback exception propagation, invalid-input rejection
+and compatibility with unlimited coloring.

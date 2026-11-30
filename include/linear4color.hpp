@@ -2,6 +2,8 @@
 #include <cstdint>
 #include <utility>
 #include <vector>
+#include <functional>
+#include <limits>
 namespace l4c {
 using Edge=std::pair<int,int>;
 using Edges=std::vector<Edge>;
@@ -12,6 +14,15 @@ struct Stats {
 struct Result { std::vector<int> colors; Stats stats; };
 // Requires a simple planar graph, vertices 0..n-1. Throws for invalid/nonplanar input.
 Result color(int n, const Edges& edges);
+enum class SolveStatus { success, node_limit, cancelled };
+struct SolveLimits {
+    std::uint64_t search_nodes=std::numeric_limits<std::uint64_t>::max();
+    std::function<bool()> cancelled;
+};
+struct ControlledResult { SolveStatus status=SolveStatus::success; Result result; };
+// Cooperative checkpoints; node budget counts DSATUR assignments only.
+// On interruption colors is empty. Invalid input/callback exceptions propagate.
+ControlledResult color_controlled(int n,const Edges& edges,const SolveLimits& limits={});
 Adj planar_embedding(int n, const Edges& edges);
 bool valid(int n, const Edges& edges, const std::vector<int>& colors);
 // Restore an uncolored vertex with <=4 colored neighbors, in embedding order.

@@ -35,7 +35,9 @@ Adj embed(int n, const Edges& edges) {
 int bits(unsigned m) { int k=0; for(;m;m&=m-1) ++k; return k; }
 // Complete exact search on the unpeeled core; deliberately NOT a linear-time algorithm.
 // Explicit stack avoids recursive call stack overflow. Neighbor masks use counts for undo.
-bool core_dsatur(const Adj& adj,const std::vector<int>& core,std::vector<int>& c,Stats& st) {
+struct Stop { SolveStatus status; };
+void checkpoint(const SolveLimits& limits){if(limits.cancelled&&limits.cancelled())throw Stop{SolveStatus::cancelled};}
+bool core_dsatur(const Adj& adj,const std::vector<int>& core,std::vector<int>& c,Stats& st,const SolveLimits& limits) {
     if(core.empty()) return true;
     std::vector<std::array<int,4>> counts(adj.size(),{0,0,0,0});
     std::vector<unsigned> masks(adj.size(),0);
@@ -49,10 +51,12 @@ bool core_dsatur(const Adj& adj,const std::vector<int>& core,std::vector<int>& c
     struct Frame {int v; int next;};
     std::vector<Frame> stack; stack.reserve(core.size()); stack.push_back({choose(),0});
     while(!stack.empty()) {
+        checkpoint(limits);
         auto& f=stack.back(); int v=f.v;
         if(c[v]>=0) undo(v);
         int k=f.next; while(k<4&&(masks[v]&(1u<<k))) ++k;
         if(k==4) {stack.pop_back();continue;}
+        if(st.search_nodes>=limits.search_nodes)throw Stop{SolveStatus::node_limit};
         f.next=k+1; assign(v,k); ++st.search_nodes;
         int next=choose(); if(next<0) return true;
         stack.push_back({next,0});
@@ -101,21 +105,30 @@ void kempe_batch(const Adj& adj,std::vector<int>& c,int a,int b,const std::vecto
     for(std::size_t i=0;i<q.size();++i)for(int u:adj[q[i]])if(!seen[u]&&(c[u]==a||c[u]==b)){seen[u]=1;q.push_back(u);}
     for(int v:q)c[v]=(c[v]==a?b:a);
 }
-Result color(int n,const Edges& e) {
-    auto adj=embed(n,e); Result out; auto& c=out.colors; auto& st=out.stats; c.assign(n,-1);
+ControlledResult color_controlled(int n,const Edges& e,const SolveLimits& limits) {
+    ControlledResult controlled;auto& out=controlled.result;
+    try{
+    checkpoint(limits);
+    auto adj=embed(n,e); checkpoint(limits); auto& c=out.colors; auto& st=out.stats; c.assign(n,-1);
     std::vector<int> degree(n); std::vector<char> active(n,1); std::deque<int> queue; std::vector<int> order,core;
     for(int v=0;v<n;++v){degree[v]=static_cast<int>(adj[v].size());if(degree[v]<=4)queue.push_back(v);}
     while(!queue.empty()){
+        checkpoint(limits);
         int v=queue.front();queue.pop_front();if(!active[v])continue;
         active[v]=0;order.push_back(v);
         for(int u:adj[v])if(active[u]&&--degree[u]==4)queue.push_back(u);
     }
     for(int v=0;v<n;++v)if(active[v])core.push_back(v);
     st.peeled=order.size(); st.core=core.size();
-    if(!core_dsatur(adj,core,c,st))throw std::runtime_error("no 4-coloring found");
-    for(auto it=order.rbegin();it!=order.rend();++it)restore_vertex(adj,*it,c,st);
+    if(!core_dsatur(adj,core,c,st,limits))throw std::runtime_error("no 4-coloring found");
+    for(auto it=order.rbegin();it!=order.rend();++it){checkpoint(limits);restore_vertex(adj,*it,c,st);}
+    checkpoint(limits);
     if(!valid(n,e,c))throw std::logic_error("internal coloring validation failed");
-    return out;
+    }catch(const Stop& stop){controlled.status=stop.status;out.colors.clear();}
+    return controlled;
+}
+Result color(int n,const Edges& e) {
+    return color_controlled(n,e).result;
 }
 Edges stacked_triangulation(int n,std::uint64_t seed){
     if(n<0)throw std::invalid_argument("negative n"); Edges e;

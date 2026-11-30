@@ -1,4 +1,4 @@
-# Linear4Color — v0.3 development
+# Linear4Color — v0.4 development
 
 A C++17 research scaffold for reproducing the 2026 linear-time planar four-coloring algorithm. **This release is a correct-by-construction baseline, not an implementation of the paper's O(n) or O(n log n) algorithm.** It uses ordinary Kempe traversals and exact DSATUR search on a residual core. It does not guarantee practical runtime on arbitrary large planar graphs.
 
@@ -877,3 +877,126 @@ The ring-12 pilot now has two bounded four-case batches: **8/779** configuration
 passed standalone certificate verification; **771 remain untested**. The audit
 driver supports `--offset` after ring filtering for disjoint windows. See the
 [batch command and evidence](docs/ring12_trial.md#second-bounded-batch).
+
+## v0.4: single-disk deletion and recovery
+
+`disk_reduction.hpp` adds a low-level bridge from a validated `KempeCase` to a
+smaller graph with compact vertex IDs (`reduce_colored_disk`). Color that graph
+with the baseline `color` API, then call `recover_colored_disk` with its coloring
+and a closure certificate. Recovery recomputes the mapping, checks the reduced
+coloring and replays the certificate to obtain and verify a full host coloring.
+
+The input still requires a valid spherical planar rotation and an already colored
+exterior, as documented for `KempeCase`. This first bridge is therefore not an
+automatic recursive solver: finding occurrences before coloring, validating
+untrusted rotations, stacking reductions, and global proof composition remain
+open work. The reduced graph is colored by the existing exponential baseline.
+A partial certificate can only recover a boundary it actually certifies.
+
+`disk_recovery` tests deletion and inverse IDs, baseline coloring of the smaller
+graph, full-host recovery and edge checks, wrong-length color rejection and
+rejection of an uncertified boundary. No O(n) or production-readiness claim is
+introduced.
+
+The next v0.4 increment removes precoloring from the new entry points:
+`reduce_disk(configuration, host_rotation, mapping)` needs no colors, and
+`recover_disk(configuration, host_rotation, mapping, reduced_colors, certificate)`
+lifts the smaller graph's coloring and checks certificate recovery. Caller-supplied
+rotations must still describe a simple spherical planar embedding; adjacency
+indices, symmetry, loops and duplicates are checked before disk traversal.
+The older colored-case APIs remain available. This permits deleting first and
+coloring afterward, but automatic occurrence selection and recursive stacks are
+not yet implemented. Tests compare both paths and reject malformed adjacency and
+noninjective mappings.
+
+### Multiple reduction layers
+
+`reduction_stack.hpp` provides `ReductionStack`: construct with a valid spherical
+host rotation, then `push(configuration, mapping, certificate)` using IDs in the
+**current** graph. The returned `DiskReduction` translates surviving IDs for the
+next layer. The stack owns snapshots and preserves cyclic order on deletion.
+Each push requires a complete verified closure certificate; partial certificates
+are rejected before mutation. `current_rotation()` exposes the smallest graph
+for coloring, and `recover(colors)` restores all layers in reverse order using
+checked single-disk recovery. Recovery is repeatable and does not consume the
+stack. The empty stack validates and returns its input coloring.
+
+The `reduction_stack` test deletes all three D0000 interiors in
+`examples/three_disks.txt` (30 to 18 vertices), tests two deletion orders and
+cross-layer renumbering, colors the smallest graph, and verifies the recovered
+original graph. It also checks invalid smallest-graph colors, rejected partial
+proofs without stack mutation, and empty-stack behavior. This disjoint example
+is not evidence for interacting/nested occurrences or automatic unavoidability.
+Snapshots and copied certificates can use substantial memory; no O(n) storage,
+runtime, cancellation or production guarantee is made for this experimental API.
+
+### Run the reduction stack
+
+```sh
+./build/l4c_reduce examples/D0000.conf examples/D0000.closure examples/three_disks.plan < examples/three_disks.txt
+```
+
+The plan starts with a layer count, followed by one configuration-to-host map per
+layer, using **original graph IDs**. The CLI translates those IDs at each layer,
+rejects deleted IDs, and checks each occurrence and complete certificate before
+pushing. This prototype uses one configuration/certificate for every layer.
+The graph format is the baseline `n m` and zero-based edge pairs. Output colors
+use original IDs; progress goes to stderr:
+
+```text
+layer=1 vertices=26
+layer=2 vertices=22
+layer=3 vertices=18
+verified=true layers=3 original=30 smallest=18
+```
+
+![Three disk deletions and verified reverse recovery](docs/images/reduction_stack.svg)
+
+No output coloring is emitted if a plan or recovery fails. The CLI computes the
+initial embedding, uses caller-directed occurrences, then colors the smallest
+graph with the baseline. It is not automatic configuration discovery. The
+`reduction_cli` integration test independently checks original edges and rejects
+truncated plans, negative counts, trailing data and repeated/deleted occurrences.
+
+### Connected two-disk regression
+
+```sh
+./build/l4c_reduce examples/D0000.conf examples/D0000.closure examples/connected_disks.plan < examples/connected_disks.txt
+```
+
+This 20-vertex graph consists of two D0000 disks joined by the boundary edge
+`0 10`. It reduces to 16, then 12 vertices and reports
+`verified=true layers=2 original=20 smallest=12`. Unlike the disconnected demo,
+the surviving bridge constrains both disks' colors. The stack test checks both
+deletion orders and all 24 global color permutations of each smallest-graph
+coloring, then verifies every original edge. The CLI integration test checks the
+same connected fixture. A stale mapping expressed in original IDs is rejected by
+the current-ID stack API without modifying its saved state; the CLI translates
+original IDs automatically.
+
+This is a bridge-connected regression, not a nested/overlapping configuration
+example. Global color permutations do not exhaust all smallest-graph colorings,
+and the test does not assert that a Kempe swap crosses the bridge. More complex
+exterior connectivity remains a separate coverage obligation.
+
+### Recovery traces with nontrivial Kempe steps
+
+`ReductionStack::recover_with_trace(colors)` returns final original-ID colors
+and one `KempeSequence` per layer in **recovery order** (last pushed first).
+Each sequence's vertex IDs belong to that layer's saved host, not necessarily the
+original graph. These in-memory records expose the checked replay path; no new
+serialized proof format is introduced. Retaining traces costs extra memory.
+
+`stack_kempe` builds two copies of `kempe_case.txt` joined at their exterior hub
+vertices, deletes both interiors (22 to 14 vertices), and supplies a deliberately
+blocked proper smallest-graph coloring. Both recovery layers must execute
+nonempty Kempe sequences (measured 2 and 1 steps). The test reconstructs each
+lifted input, verifies each sequence, rejects a corrupted component and checks
+the final original graph. This supplies explicit nontrivial recovery coverage;
+it does not establish that a swap crosses the bridge or touches the other disk's
+restored interior. Such interacting and nested cases remain open test coverage.
+
+See [conditional stack correctness](docs/reduction_soundness.md) for the reverse
+induction argument, its local soundness assumptions and remaining proof gaps.
+Plain `recover` discards completed layer records; only `recover_with_trace`
+retains all traces. Host snapshots and certificates are still stored per layer.

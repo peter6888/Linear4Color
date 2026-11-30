@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="310" viewBox="0 0 760 310">
+<rect width="760" height="310" rx="12" fill="#f5f7fc"/>
+<g font-family="sans-serif" fill="#172b4d">
+<text x="25" y="35" font-size="21">Three disks: deletion and verified reverse recovery</text>
+<text x="25" y="65" font-size="14">Measured fixture: three_disks.txt; four interior vertices removed per layer.</text>
+<g fill="#dce8ff" stroke="#2458a5">
+<rect x="25" y="95" width="145" height="65" rx="8"/>
+<rect x="210" y="95" width="145" height="65" rx="8"/>
+<rect x="395" y="95" width="145" height="65" rx="8"/>
+<rect x="580" y="95" width="145" height="65" rx="8"/>
+</g>
+<g font-size="20" text-anchor="middle">
+<text x="97" y="133">30 vertices</text><text x="282" y="133">26 vertices</text>
+<text x="467" y="133">22 vertices</text><text x="652" y="133">18 vertices</text>
+</g>
+<path d="M175 120h28l-7 -5m7 5l-7 5 M360 120h28l-7 -5m7 5l-7 5 M545 120h28l-7 -5m7 5l-7 5" stroke="#2458a5" fill="none" stroke-width="2"/>
+<path d="M650 170v35H100v-30m0 0l-5 7m5 -7l5 7" stroke="#087f46" fill="none" stroke-width="3"/>
+<text x="215" y="230" font-size="16">Color smallest graph; replay layers 3, 2, 1.</text>
+<text x="25" y="270" font-size="14">Final check: every original edge has distinct endpoint colors.</text>
+<text x="25" y="294" font-size="12">Disjoint example; caller-supplied plan. No automatic configuration search or linear-time claim.</text>
+</g></svg>

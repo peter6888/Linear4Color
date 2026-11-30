@@ -1,4 +1,4 @@
-# Linear4Color — v0.6 development
+# Linear4Color — v0.7 development
 
 A C++17 research scaffold for reproducing the 2026 linear-time planar four-coloring algorithm. **This release is a correct-by-construction baseline, not an implementation of the paper's O(n) or O(n log n) algorithm.** It uses ordinary Kempe traversals and exact DSATUR search on a residual core. It does not guarantee practical runtime on arbitrary large planar graphs.
 
@@ -108,14 +108,27 @@ The library also provides `kempe_batch`: swap the union of selected two-color co
 | Conservative non-touching candidate batches | Implemented; stronger separation than the paper may require |
 | Fixed-boundary extension and small-ring census | Implemented, budgeted exact search |
 | Concrete exterior components, single/multi-step swaps and replay | Implemented, bounded search for a supplied disk-certified host |
-| Complementary partitions and ranked closure certificates | Complete certificates for all 292 supported configurations (ring≤11); larger rings unsupported |
-| Full D-reducibility, discharging and special cases outside the D corpus | Not implemented |
+| Complementary partitions and ranked closure certificates (v0.3) | Published complete certificates for 292 ring≤11 configurations; opt-in ring-12 pilot verified 8/779, remaining 771 untested; other larger rings unsupported |
+| Single/multi-layer disk deletion and verified reverse recovery (v0.4) | Implemented; caller-directed mappings, compact IDs, replay traces and runnable plan CLI; interacting/nested coverage remains incomplete |
+| Automatic discovery and ordered certified catalogs (v0.5) | Implemented; deterministic candidate scheduling, catalog CLI and explicit baseline fallback; no unavoidability guarantee |
+| Search budgets and cooperative cancellation (v0.6) | Implemented in baseline, automatic reduction and recovery; CLI node budget/SIGINT statuses; no hard time/memory limit |
+| Planar endpoint pairings and vertex/edge boundary conversion (v0.7, in development) | Implemented primitives; Catalan counts through 18 endpoints and boundary round trips through ring 10 tested; no new corpus certification |
+| Full D-reducibility consistency engine and pinned 8,200-file coverage | In development: [implementation/coverage gates](docs/reducibility_plan.md); generic fixed-point pilot implemented for ring≤8; checked extension seeds and in-memory strategy replay implemented for ring≤8; versioned standalone replay implemented; D0000 upstream state sets agree; broader equivalence and concrete pair-rule recovery pending |
+| Independent local-rule soundness and global proof composition | Conditional stack argument documented; full mathematical obligations remain open |
+| Unavoidability/discharging and special cases outside the D corpus | Not implemented |
 | Obstructing-cycle recursion and simultaneous reductions | Not implemented |
 | Randomized / deterministic batched extension from near-linear paper | Not implemented |
 | Recursive r-divisions, compact encodings, tabulated Kempe changes | Not implemented |
 | End-to-end O(n log n) or O(n) bound | Not achieved |
 
-The v0.2 milestone covers configuration inspection and candidate selection. The next research milestone is to implement and verify the paper's reducibility/extension machinery, topology prerequisites and simultaneous reductions. After implementing its extension algorithm, reproduce the linear-time paper's recursive divisions, boundary connectivity and tabulation. Avoid substituting this DSATUR baseline for any of those proof-dependent steps.
+Versions v0.2–v0.6 are merged milestones: inspection, local certificates,
+checked reduction/recovery, automatic catalog scheduling and cooperative resource
+control. The current v0.7 work targets full D-reducibility mechanisms and evidence
+for the pinned configuration set. The baseline residual solver remains DSATUR;
+its fallback is not a substitute for missing proof-dependent reductions.
+Discharging/unavoidability, remaining topology prerequisites and the global
+complexity argument are still separate milestones. See the
+[release contract](docs/release_contract.md) for proof and product requirements.
 
 ## References and upstream data
 
@@ -1184,3 +1197,139 @@ claimed. The library does not install process signal handlers.
 valid success with sufficient budget, peelable zero-budget success and malformed
 limit options. A local SIGINT smoke run while awaiting graph input returned 130
 with empty stdout; it is not a timing-dependent CTest requirement.
+
+## v0.7: toward complete D-reducibility checking
+
+The [reducibility implementation plan](docs/reducibility_plan.md) pins the actual
+upstream checker, distinguishes it from cartwheel/discharging code, defines the
+8,200-file target and lists required evidence gates. The first increment adds
+planar noncrossing endpoint matchings and the XOR bridge between four vertex
+colors and three edge colors. Catalan counts through 18 endpoints and complete
+ring-class round trips through ring 10 are tested. This is a representation
+foundation, not a completed D-reducibility engine or expanded certified coverage.
+
+The next v0.7 primitive, `pairing_targets(edge_colors, fixed, matching)`, enumerates
+all canonical boundary targets obtained by swapping unions of matched endpoint
+pairs. Inputs must have zero boundary XOR and a noncrossing perfect matching of
+exactly the endpoints whose colors differ from `fixed`. Invalid partner indices,
+asymmetry, self-pairs and crossings are rejected before traversal. Targets are
+sorted and deduplicated under global permutations of the three edge colors.
+
+The implementation fixes the first pair unswapped: complementing every pair is
+a global exchange of the two non-fixed colors and gives the same normalized
+state. Empty endpoints yield the identity target. `pairing_targets` CTest checks
+4,891 cases across all existing canonical boundary classes for ring sizes 3..8
+and all three fixed colors, comparing against a separate full-subset/all-six-
+permutations oracle. This checks target enumeration, not the fixed-point theorem,
+upstream equivalence or additional corpus reducibility.
+
+### Consistency fixed-point pilot
+
+`consistency.hpp` provides canonical `edge_boundary_states(ring)` and
+`consistency_closure(ring, seeds, limits)` for ring sizes 3..8. A state is promoted
+when there exists a fixed color such that every planar endpoint matching has at
+least one target already feasible in the **previous** round. Updates are
+synchronous. Ranks are zero for caller seeds, positive for promoted states and
+-1 for unresolved states. Seed order is the lexicographic edge-state order.
+
+Statuses distinguish `complete`, `fixed_point`, `round_limit` and `budget_limit`.
+The budget counts matching evaluations, not total work/time/memory. An interrupted
+round is discarded; returned ranks include only completed rounds. An all-seeded
+input is complete even with zero budgets. Seeds are caller assumptions: this
+utility does not verify configuration extensions, emit a reducibility certificate
+or establish upstream equivalence. `complete` means only closure of these seeds
+under this finite rule. It is not yet connected to automatic solver catalogs.
+
+The new `consistency_fixed_point` test checks every seed subset for rings 3..5
+against a separate finite-lattice oracle: enumerate all rule-closed supersets and
+intersect them. The oracle shares transition primitives (separately compared to
+a full-subset/color-permutation oracle), but does not use iterative closure.
+Zero-round/zero-pairing limits, all-seeded completion and bad seed sizes are tested.
+
+### Configuration-seeded consistency diagnostic
+
+```sh
+./build/l4c_consistency examples/D0000.conf
+```
+
+The experimental ring≤8 diagnostic validates the configuration's abstract disk,
+searches every edge-boundary class for an interior extension and checks every
+successful witness against the boundary and configuration edges before seeding
+closure. The extension node budget is shared across all states (default one
+million); unknown is never converted to blocked. D0000 yields 31 states,
+`base=16 blocked=15 unknown=0` and `closure=complete`. The summary is explicitly
+marked `experimental=true`; this is not a serialized proof or an upstream
+D-reducibility equivalence claim. The solver catalogs do not consume this result.
+
+The library `check_configuration_consistency` returns individual extension
+results, counts, total nodes and the finite closure ranks. A fixed point with
+unknown initial states is inconclusive. Even complete closure still needs
+independent strategy replay and mathematical/upstream comparisons before a
+formal configuration-level certification claim. Exit 0 means diagnostic closure
+complete, 1 input/error, 2 incomplete closure with unknown seeds, 3 other
+incomplete closure (fixed/round/budget limits); no exit code proves non-reducibility.
+
+`configuration_consistency` tests D0000's 16 checked witnesses and 15 blocked
+states, malformed witness rejection, zero/one-node shared budgets, unknown
+preservation and a zero-round closure limit. This is the first configuration
+integration of the new engine; existing published coverage counts are unchanged.
+
+### Ranked pair-strategy certificates (in memory)
+
+`consistency_certificate.hpp` introduces `make_consistency_certificate` and
+`verify_consistency_certificate`. Rows follow the canonical edge-boundary order.
+Rank 0 carries a checked interior coloring; a positive rank carries a fixed color
+and one reachable target per enumerated planar matching. Each target must have a
+strictly lower nonnegative rank. Rank -1 makes no claim and must carry no data.
+The verifier reconstructs full matching coverage and reachable targets, checks
+all base witnesses, and never calls extension or fixed-point search.
+
+The D0000 regression replays all 31 rows and rejects self-links, missing matching
+coverage, invalid fixed colors, corrupted seed colors, rank/data mismatch and
+wrong state count. An all-unresolved partial certificate is valid but proves no
+coverage. This is in-memory proof replay, not yet a serialized standalone checker
+or upstream equivalence. Generator and verifier share transition enumeration;
+previous slow-oracle tests reduce but do not eliminate that common trust base.
+No mathematical full D-reducibility or additional corpus coverage claim is added.
+
+### Serialize and independently run certificate replay
+
+```sh
+./build/l4c_consistency --certify examples/D0000.conf > /tmp/D0000.consistency
+./build/l4c_consistency --verify examples/D0000.conf /tmp/D0000.consistency
+```
+
+Expected verification: `experimental=true verified=true coverage=complete states=31 covered=31`.
+Generation writes only the versioned proof to stdout and diagnostic counts to
+stderr. Verification runs in a separate process and does not call either search
+engine. Valid partial coverage returns code 2 and explicitly reports
+`coverage=partial`; complete coverage returns 0; malformed or invalid proof returns
+1 without a verification-success line. These are finite-model replay results,
+not yet an upstream-equivalence or full D-reducibility theorem claim.
+
+`L4C_CONSISTENCY_V1` records ring size, configuration vertex count and exact state
+count, followed by rows in canonical edge-state order. Rank -1 has no payload;
+rank 0 has one color per configuration vertex; positive rank has fixed color,
+exact matching count and one target index per matching. Parsing bounds counts
+before allocation, rejects missing/extra tokens and checks indices/ranges. Semantic
+replay then checks every witness, transition and decreasing-rank dependency.
+The header is not a cryptographic configuration binding: verification against the
+supplied configuration and all its edges determines validity. Proof files and
+the old `L4C_CLOSURE_V1` format are not interchangeable.
+
+`consistency_cli` generates and verifies in distinct processes, tests partial
+coverage without promoting it to complete, and rejects truncation, trailing data,
+wrong/huge counts and a syntactically valid self-link. Replay remains dependent
+on shared transition primitives; standalone process does not imply an
+independently implemented mathematical checker. These certificates are not yet
+consumed by the automatic coloring catalog.
+
+### Pinned upstream comparison
+
+The [D0000 planar comparison](docs/upstream_consistency_comparison.md) now runs
+original pinned upstream functions in a separate executable. All 31 canonical
+states, the 16 initial feasible states and the final 31-state set match exactly.
+The checked-in report includes every state and reproducibility hashes. This is
+one corroborating experiment, not full upstream equivalence or corpus coverage.
+Comparison tools are opt-in external harnesses, outside production builds and
+default CTest; instructions pin dependencies and generate only small planar tables.

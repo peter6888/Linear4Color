@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(Linear4Color VERSION 0.6.0 LANGUAGES CXX)
+project(Linear4Color VERSION 0.7.0 LANGUAGES CXX)
 if(POLICY CMP0167)
   cmake_policy(SET CMP0167 NEW)
 endif()
@@ -135,4 +135,32 @@ if(Python3_Interpreter_FOUND)
   add_test(NAME controlled_cli COMMAND ${Python3_EXECUTABLE}
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/controlled_cli_test.py
     $<TARGET_FILE:l4c_auto> ${CMAKE_CURRENT_SOURCE_DIR}/examples)
+endif()
+
+add_executable(l4c_pairings_test tests/pairings_test.cpp)
+target_link_libraries(l4c_pairings_test PRIVATE l4c)
+add_test(NAME planar_pairings COMMAND l4c_pairings_test)
+
+add_executable(l4c_pairing_targets_test tests/pairing_targets_test.cpp)
+target_link_libraries(l4c_pairing_targets_test PRIVATE l4c)
+add_test(NAME pairing_targets COMMAND l4c_pairing_targets_test)
+
+add_executable(l4c_consistency_test tests/consistency_test.cpp)
+target_link_libraries(l4c_consistency_test PRIVATE l4c)
+add_test(NAME consistency_fixed_point COMMAND l4c_consistency_test)
+
+add_executable(l4c_configuration_consistency_test tests/configuration_consistency_test.cpp)
+target_link_libraries(l4c_configuration_consistency_test PRIVATE l4c)
+add_test(NAME configuration_consistency COMMAND l4c_configuration_consistency_test ${CMAKE_CURRENT_SOURCE_DIR}/examples)
+add_executable(l4c_consistency src/consistency.cpp)
+target_link_libraries(l4c_consistency PRIVATE l4c)
+
+add_executable(l4c_consistency_certificate_test tests/consistency_certificate_test.cpp)
+target_link_libraries(l4c_consistency_certificate_test PRIVATE l4c)
+add_test(NAME consistency_certificate COMMAND l4c_consistency_certificate_test ${CMAKE_CURRENT_SOURCE_DIR}/examples)
+
+if(Python3_Interpreter_FOUND)
+  add_test(NAME consistency_cli COMMAND ${Python3_EXECUTABLE}
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/consistency_cli_test.py
+    $<TARGET_FILE:l4c_consistency> ${CMAKE_CURRENT_SOURCE_DIR}/examples)
 endif()

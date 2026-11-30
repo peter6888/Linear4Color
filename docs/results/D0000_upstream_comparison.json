@@ -1,0 +1,152 @@
+{
+  "base_count": 16,
+  "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+  "configuration": "D0000.conf",
+  "configuration_sha256": "3e83d77065ccdb191ed28d6899abf0532cd18a9dd2258d5f76361d5cfc3f98c2",
+  "different_rows": {},
+  "dual_header": "12 6",
+  "dual_sha256": "e8f7620a500a74803798032474bf08ba22edb6fb32c9907933d31973901b0258",
+  "equal": true,
+  "final_count": 31,
+  "local_probe_sha256": "a703b12e28689aa7620abde11166509d175965ab0b7ba69977150de543a8ef4c",
+  "local_states": 31,
+  "missing_local": [],
+  "missing_upstream": [],
+  "mode": "upstream CheckDReducibility(conf, Planar, false), original upstream functions; synchronous local vs upstream mixed updates",
+  "parent_commit": "7fc1c3531f7cfce5160b219fa2762022a04371cb",
+  "rows": {
+    "111111": [
+      0,
+      1
+    ],
+    "111122": [
+      1,
+      1
+    ],
+    "111212": [
+      0,
+      1
+    ],
+    "111221": [
+      1,
+      1
+    ],
+    "112112": [
+      1,
+      1
+    ],
+    "112121": [
+      1,
+      1
+    ],
+    "112211": [
+      0,
+      1
+    ],
+    "112222": [
+      1,
+      1
+    ],
+    "112233": [
+      0,
+      1
+    ],
+    "112323": [
+      0,
+      1
+    ],
+    "112332": [
+      1,
+      1
+    ],
+    "121112": [
+      1,
+      1
+    ],
+    "121121": [
+      1,
+      1
+    ],
+    "121211": [
+      1,
+      1
+    ],
+    "121222": [
+      0,
+      1
+    ],
+    "121233": [
+      0,
+      1
+    ],
+    "121323": [
+      0,
+      1
+    ],
+    "121332": [
+      0,
+      1
+    ],
+    "122111": [
+      1,
+      1
+    ],
+    "122122": [
+      1,
+      1
+    ],
+    "122133": [
+      1,
+      1
+    ],
+    "122212": [
+      1,
+      1
+    ],
+    "122221": [
+      0,
+      1
+    ],
+    "122313": [
+      0,
+      1
+    ],
+    "122331": [
+      0,
+      1
+    ],
+    "123123": [
+      0,
+      1
+    ],
+    "123132": [
+      0,
+      1
+    ],
+    "123213": [
+      0,
+      1
+    ],
+    "123231": [
+      1,
+      1
+    ],
+    "123312": [
+      1,
+      1
+    ],
+    "123321": [
+      1,
+      1
+    ]
+  },
+  "source_hashes": {
+    "scripts/compare_consistency.py": "eda36c24597a4a7233e3a1906a660a88b2754842b613b0eca9301a69544517a1",
+    "tools/local_consistency_probe.cpp": "b3b3c9ffffb3ae3a8f05f04c9d8efb769c3bbb2c69c19ab9848f144d20ed29b3",
+    "tools/upstream_consistency_probe.cpp": "8796dbc54e15b8ab1253036d44188076b4c5f7ee5542630953919007ed1d74cc"
+  },
+  "spdlog_commit": "6fa36017cfd5731d617e1a934f0e5ea9c4445b13",
+  "upstream_commit": "54726f6fc9611a4cd4a794a1d27dd51e3dcd778d",
+  "upstream_probe_sha256": "a444f62984e47a4fb0d86af7cbd96282a8c535dab4abec1af44ce8ed0a57f8b2",
+  "upstream_states": 31
+}

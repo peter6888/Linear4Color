@@ -106,3 +106,15 @@ least closure since the rules are monotone. It agrees with the iterative engine.
 Both share previously tested transition primitives; this is not an independently
 implemented full D checker. Stage 2 now has a generic pilot; extension-witness
 seeding, proof output/replay and pinned upstream comparisons remain pending.
+
+### Verified extension seed integration
+
+The configuration diagnostic now validates the abstract disk and builds seeds
+with exact fixed-boundary search, sharing a total node budget. Each successful
+witness is independently checked for boundary equality and all configuration
+edges. Unknown search outcomes remain distinct from blocked states. D0000 has
+16 witnessed seeds, 15 blocked states and complete finite closure of 31 states.
+This does not yet carry an independently replayable pair-strategy certificate,
+nor compare converted data/results with the pinned upstream planar checker.
+It is diagnostic evidence, not an added official coverage entry. No results for
+D0017/D0026 or the remaining target files are claimed by this increment.

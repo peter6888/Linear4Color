@@ -113,7 +113,7 @@ The library also provides `kempe_batch`: swap the union of selected two-color co
 | Automatic discovery and ordered certified catalogs (v0.5) | Implemented; deterministic candidate scheduling, catalog CLI and explicit baseline fallback; no unavoidability guarantee |
 | Search budgets and cooperative cancellation (v0.6) | Implemented in baseline, automatic reduction and recovery; CLI node budget/SIGINT statuses; no hard time/memory limit |
 | Planar endpoint pairings and vertex/edge boundary conversion (v0.7, in development) | Implemented primitives; Catalan counts through 18 endpoints and boundary round trips through ring 10 tested; no new corpus certification |
-| Full D-reducibility consistency engine and pinned 8,200-file coverage | In development: [implementation/coverage gates](docs/reducibility_plan.md); generic fixed-point pilot implemented for ring≤8; verified seed integration, certificates and upstream equivalence pending |
+| Full D-reducibility consistency engine and pinned 8,200-file coverage | In development: [implementation/coverage gates](docs/reducibility_plan.md); generic fixed-point pilot implemented for ring≤8; checked extension seeds integrated for ring≤8; strategy certificates and upstream equivalence pending |
 | Independent local-rule soundness and global proof composition | Conditional stack argument documented; full mathematical obligations remain open |
 | Unavoidability/discharging and special cases outside the D corpus | Not implemented |
 | Obstructing-cycle recursion and simultaneous reductions | Not implemented |
@@ -1245,3 +1245,31 @@ against a separate finite-lattice oracle: enumerate all rule-closed supersets an
 intersect them. The oracle shares transition primitives (separately compared to
 a full-subset/color-permutation oracle), but does not use iterative closure.
 Zero-round/zero-pairing limits, all-seeded completion and bad seed sizes are tested.
+
+### Configuration-seeded consistency diagnostic
+
+```sh
+./build/l4c_consistency examples/D0000.conf
+```
+
+The experimental ring≤8 diagnostic validates the configuration's abstract disk,
+searches every edge-boundary class for an interior extension and checks every
+successful witness against the boundary and configuration edges before seeding
+closure. The extension node budget is shared across all states (default one
+million); unknown is never converted to blocked. D0000 yields 31 states,
+`base=16 blocked=15 unknown=0` and `closure=complete`. The summary is explicitly
+marked `experimental=true`; this is not a serialized proof or an upstream
+D-reducibility equivalence claim. The solver catalogs do not consume this result.
+
+The library `check_configuration_consistency` returns individual extension
+results, counts, total nodes and the finite closure ranks. A fixed point with
+unknown initial states is inconclusive. Even complete closure still needs
+independent strategy replay and mathematical/upstream comparisons before a
+formal configuration-level certification claim. Exit 0 means diagnostic closure
+complete, 1 input/error, 2 incomplete closure with unknown seeds, 3 other
+incomplete closure (fixed/round/budget limits); no exit code proves non-reducibility.
+
+`configuration_consistency` tests D0000's 16 checked witnesses and 15 blocked
+states, malformed witness rejection, zero/one-node shared budgets, unknown
+preservation and a zero-round closure limit. This is the first configuration
+integration of the new engine; existing published coverage counts are unchanged.

@@ -33,6 +33,10 @@ int main(){
             check(actual==expected);check(result.status==(actual==full?ConsistencyStatus::complete:ConsistencyStatus::fixed_point));
         }
     }
+    check(edge_boundary_states(9).size()==820);
+    check(edge_boundary_states(10).size()==2461);
+    check(edge_boundary_states(11).size()==7381);
+    check(edge_boundary_states(12).size()==22144);
     auto states=edge_boundary_states(6);std::vector<bool> seeds(states.size(),false);
     auto limited=consistency_closure(6,seeds,{64,0});check(limited.status==ConsistencyStatus::budget_limit&&limited.rounds==0&&limited.pairings==0);
     check(consistency_closure(6,seeds,{0,100}).status==ConsistencyStatus::round_limit);

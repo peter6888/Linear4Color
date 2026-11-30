@@ -45,8 +45,11 @@ python3 scripts/compare_consistency.py examples/D0000.conf \
   --output /tmp/D0000-upstream-comparison.json
 ```
 
-Build the normal library first. Expected output:
-`states=31 base=16 final=31 equal=True`. Probes currently restrict rings to 4..8;
+Build the normal library first. On macOS, use `g++-15` for the upstream probe if
+Apple Clang rejects the pinned logger's formatting of a `vector<bool>` proxy.
+The ring 9–10 pilot used GCC 15.2 for upstream and Apple Clang for the local
+probe. Expected output:
+`states=31 base=16 final=31 equal=True`. Probes currently restrict rings to 4..12;
 this is an experiment harness, not a hardened general dual converter.
 The runner uses a fresh temporary directory for upstream tables, subprocess
 30-second timeouts and explicit failure on unequal maps. Reproduction reports
@@ -69,9 +72,135 @@ Their 1,492 local boundary states also have generated strategy files which
 passed separate-process replay. The [batch report](results/ring8_comparison_batch.json)
 records scope, input/probe/driver hashes, per-file counts and proof hashes;
 per-state comparison files are alongside it. These are actual runs, not mocked
-test results. The 8,193 unsupported larger configurations were not run.
+test results. This batch covered the ring 4–8 window.
 
 The runner defaults to four files, so reproducing this measured scope requires
 `--limit 7`. A new output directory is required. There is no semantic resume yet.
 The report is a cross-check, not a proof of arbitrary input correctness or of
 recovery in actual host graphs. Upstream and local model limitations still apply.
+
+## Ring 9–10 pilot
+
+| Ring | Eligible configurations | States per configuration | Maximum matchings for one state and fixed color | Matchings in one exhaustive pass |
+| --- | ---: | ---: | ---: | ---: |
+| 9 | 15 | 820 | 14 | 15,828 |
+| 10 | 60 | 2,461 | 42 | 69,640 |
+
+The pass totals sum the Catalan matching counts over all canonical states and
+three fixed colors. The closure can stop a state or matching search early and
+may run multiple passes. It retains the existing 64-round and million-matching
+limits and shares a million extension nodes across the state census.
+
+Run the first two filenames at each ring after rebuilding both probes:
+
+```sh
+for ring in 9 10; do
+  python3 scripts/batch_compare_consistency.py /tmp/l4c-configs/D \
+    --local-probe /tmp/l4c_local_probe --upstream-probe /tmp/l4c_upstream_probe \
+    --min-ring "$ring" --max-ring "$ring" --limit 2 \
+    --output "/tmp/l4c-ring${ring}-pilot"
+done
+
+for name in D0005 D0006 D0010 D0011; do
+  conf="/tmp/l4c-configs/D/${name}.conf"
+  proof="/tmp/${name}.consistency"
+  ./build/l4c_consistency --certify "$conf" > "$proof" &&
+    ./build/l4c_consistency --verify "$conf" "$proof"
+done
+```
+
+The [pilot report](results/ring9_10_comparison_pilot.json) records the four
+exact state-map matches and complete replays, for 6,562 states. It records each
+certificate hash and the SHA-256 of the state map serialized as lexicographically
+sorted `state base final` lines with single spaces and LF line endings. The
+batch runner writes the full maps to the specified output directories. The new
+probe build also reproduced the seven previously published ring 4–8 maps.
+
+## Complete ring 9–10 corpus window
+
+The follow-up ran the remaining 13 ring 9 and 58 ring 10 configurations.
+All 71 matched the upstream initial and final sets and passed separate-process
+certificate replay, covering 153,398 additional states. The largest observed
+searches used 17,584 extension nodes, 109,046 matching evaluations and 11 closure
+rounds across these configurations. Each probe, certificate generator and replay
+process had a 30-second timeout.
+
+| Ring window | Configurations with both checks | Boundary states |
+| --- | ---: | ---: |
+| 4–8 | 7 | 1,492 |
+| 9 | 15 | 12,300 |
+| 10 | 60 | 147,660 |
+| Total | 82 | 161,452 |
+
+Reproduce the follow-up using the same probes and the pinned corpus. The
+comparison manifest supplies the exact filenames for the two proof commands.
+
+```sh
+for ring in 9 10; do
+  if [ "$ring" = 9 ]; then limit=13; else limit=58; fi
+  output="/tmp/l4c-ring${ring}-remainder"
+  python3 scripts/batch_compare_consistency.py /tmp/l4c-configs/D \
+    --local-probe /tmp/l4c_local_probe --upstream-probe /tmp/l4c_upstream_probe \
+    --min-ring "$ring" --max-ring "$ring" --offset 2 --limit "$limit" \
+    --output "$output" || exit 1
+  python3 -c 'import json, sys; print(*json.load(open(sys.argv[1]))["selected_files"], sep="\n")' \
+    "$output/batch.json" > "$output/selected.txt" || exit 1
+  while IFS= read -r file; do
+    conf="/tmp/l4c-configs/D/$file"
+    proof="$output/${file%.conf}.consistency"
+    ./build/l4c_consistency --certify "$conf" > "$proof" &&
+      ./build/l4c_consistency --verify "$conf" "$proof" || exit 1
+  done < "$output/selected.txt"
+done
+```
+
+The [follow-up manifest](results/ring9_10_comparison_remainder.json) records the
+per-file state counts, state-map and proof hashes, resource use and replay
+summaries. Outside this completed window, 8,118 corpus configurations have rings
+above 10.
+
+## Ring 11–12 pilot
+
+| Ring | Corpus configurations | States per configuration | Maximum matchings for one state and fixed color | Matchings in one exhaustive pass |
+| --- | ---: | ---: | ---: | ---: |
+| 11 | 210 | 7,381 | 42 | 305,767 |
+| 12 | 779 | 22,144 | 132 | 1,366,399 |
+
+The sample is the first two filenames in each ring. The default budget of
+one million evaluations was sufficient for ring 11. At ring 12 it produced
+verified partial certificates for 9,091 states on D0026 and 9,079 on D0027,
+with the comparison runner reporting `resource_limit` for both.
+
+Run the ring 11 comparison with the defaults and repeat the ring 12 comparison
+with an explicit budget of five million evaluations and a 120-second timeout
+per probe. The extension-node and round budgets stay at their defaults.
+
+| Configuration | State-map comparison | Complete replay | Matching evaluations |
+| --- | --- | ---: | ---: |
+| D0017 | Equal | 7,381 states | 392,960 |
+| D0018 | Equal | 7,381 states | 375,759 |
+| D0026 | Equal | 22,144 states | 2,248,663 |
+| D0027 | Equal | 22,144 states | 2,255,491 |
+
+```sh
+python3 scripts/batch_compare_consistency.py /tmp/l4c-configs/D \
+  --local-probe /tmp/l4c_local_probe --upstream-probe /tmp/l4c_upstream_probe \
+  --min-ring 11 --max-ring 11 --limit 2 --output /tmp/l4c-ring11-pilot
+python3 scripts/batch_compare_consistency.py /tmp/l4c-configs/D \
+  --local-probe /tmp/l4c_local_probe --upstream-probe /tmp/l4c_upstream_probe \
+  --min-ring 12 --max-ring 12 --limit 2 --output /tmp/l4c-ring12-pilot \
+  --pairing-budget 5000000 --timeout 120
+
+for name in D0017 D0018 D0026 D0027; do
+  case "$name" in D001*) budget=1000000 ;; *) budget=5000000 ;; esac
+  conf="/tmp/l4c-configs/D/$name.conf"
+  proof="/tmp/$name.consistency"
+  ./build/l4c_consistency --certify "$conf" --pairing-budget "$budget" > "$proof" &&
+    ./build/l4c_consistency --verify "$conf" "$proof" || exit 1
+done
+```
+
+The [pilot report](results/ring11_12_comparison_pilot.json) preserves the default
+budget outcomes and the four complete results with per-file hashes. Coverage
+across ring 4–12 is 86 configurations and 220,502 states. The remaining 8,114
+configurations comprise 208 at ring 11, 777 at ring 12 and 7,129 above ring 12.

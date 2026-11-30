@@ -14,10 +14,11 @@ struct ConfigurationConsistency {
     std::size_t base=0,blocked=0,unknown=0;
     std::uint64_t nodes=0;
 };
+inline constexpr std::uint64_t default_consistency_node_budget = 1000000;
 // Experimental configuration diagnostic. No serialized strategy certificate or
 // claim of equivalence with the upstream checker is implied by complete closure.
 inline ConfigurationConsistency check_configuration_consistency(const Configuration& c,
-        std::uint64_t node_budget=1000000,ConsistencyLimits limits={}){
+        std::uint64_t node_budget=default_consistency_node_budget,ConsistencyLimits limits={}){
     auto states=edge_boundary_states(c.ring);
     validate_abstract_case(c,boundary_vertex_colors(states.front()));
     ConfigurationConsistency out;std::vector<bool> seeds(states.size(),false);

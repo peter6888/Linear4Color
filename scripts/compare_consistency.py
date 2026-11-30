@@ -23,10 +23,13 @@ def rows(text):
         raise ValueError('empty probe output')
     return result
 
-def compare(conf, local, upstream, timeout=30):
+def compare(conf, local, upstream, timeout=30, pairing_budget=None):
     with tempfile.TemporaryDirectory() as tmp:
         dual=Path(tmp)/'input.dconf'
-        first=subprocess.run([str(local),str(conf),str(dual)],capture_output=True,text=True,check=True,timeout=timeout)
+        local_command=[str(local),str(conf),str(dual)]
+        if pairing_budget is not None:
+            local_command.extend(['--pairing-budget',str(pairing_budget)])
+        first=subprocess.run(local_command,capture_output=True,text=True,check=True,timeout=timeout)
         second=subprocess.run([str(upstream),str(dual)],cwd=tmp,capture_output=True,text=True,check=True,timeout=timeout)
         left,right=rows(first.stdout),rows(second.stdout)
         report={'configuration':conf.name,'configuration_sha256':digest(conf),

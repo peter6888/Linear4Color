@@ -1,8 +1,9 @@
 #pragma once
 #include "planar_pairings.hpp"
 namespace l4c {
+inline constexpr int max_consistency_ring = 12;
 inline std::vector<std::vector<int>> edge_boundary_states(int ring){
-    if(ring<3||ring>8)throw std::invalid_argument("consistency pilot supports ring 3..8");
+    if(ring<3||ring>max_consistency_ring)throw std::invalid_argument("consistency pilot supports ring 3..12");
     std::set<std::vector<int>> states;
     for(const auto& colors:boundary_orbits(ring))states.insert(canonical_edge_colors(boundary_edge_colors(colors)));
     return {states.begin(),states.end()};

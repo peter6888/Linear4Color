@@ -2,9 +2,12 @@
 #include <fstream>
 #include <iostream>
 int main(int argc,char** argv){try{
+    l4c::ConsistencyLimits limits;
+    bool has_budget=argc>=4&&std::string_view(argv[argc-2])=="--pairing-budget";
+    if(has_budget){limits.pairings=l4c::parse_consistency_pairing_budget(argv[argc-1]);argc-=2;}
     bool certify=argc==3&&std::string(argv[1])=="--certify";
-    bool verify=argc==4&&std::string(argv[1])=="--verify";
-    if(argc!=2&&!certify&&!verify)throw std::invalid_argument("usage: l4c_consistency <conf> OR --certify <conf> OR --verify <conf> <proof>");
+    bool verify=argc==4&&!has_budget&&std::string(argv[1])=="--verify";
+    if(argc!=2&&!certify&&!verify)throw std::invalid_argument("usage: l4c_consistency [--certify] <conf> [--pairing-budget N] OR --verify <conf> <proof>");
     std::ifstream input(argv[certify||verify?2:1]);if(!input)throw std::invalid_argument("cannot open configuration");
     auto c=l4c::read_configuration(input);
     if(verify){
@@ -16,7 +19,7 @@ int main(int argc,char** argv){try{
         std::cout<<"experimental=true verified=true coverage="<<(complete?"complete":"partial")<<" states="<<proof.rows.size()<<" covered="<<covered<<'\n';
         return complete?0:2;
     }
-    auto result=l4c::check_configuration_consistency(c);
+    auto result=l4c::check_configuration_consistency(c,l4c::default_consistency_node_budget,limits);
     if(certify)l4c::write_consistency_certificate(std::cout,c,l4c::make_consistency_certificate(c,result));
     const auto& closure=result.closure;
     const char* status=closure.status==l4c::ConsistencyStatus::complete?"complete":

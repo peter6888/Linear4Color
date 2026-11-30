@@ -1,0 +1,129 @@
+{
+  "batches": [
+    {
+      "comparison_sha256": "8973f59c16bd8afa8f98589aac8ccd86ae5aadcc94905f13325404e5b4df3f47",
+      "corpus_revision": "c2ce7a96e35256201526e2abb51a39d04a588b53",
+      "counts": {
+        "equal": 2
+      },
+      "discovered": 8200,
+      "elapsed_seconds": 0.755211,
+      "eligible": 15,
+      "invalid_headers": [],
+      "local_probe_sha256": "df3b9948d4e505e2752812721be18bfaa8b6767d243bedc8194dbe8ef17d05d2",
+      "matchings_per_exhaustive_pass": 15828,
+      "max_matchings_per_state_and_fixed_color": 14,
+      "offset": 0,
+      "outside_ring_window": 67,
+      "ring": 9,
+      "rows": [
+        {
+          "base": 266,
+          "canonical_state_map_sha256": "b4e39de9350f6c3c465798271d82457244c35ad3f0ac4391275a989c45ee2cc3",
+          "certification": "experimental=true closure=complete states=820 base=266 blocked=554 unknown=0 rounds=9 nodes=4751 pairings=19143",
+          "configuration_sha256": "e1225d4d5790e48dbcc1bb71c502b6a2fd55530367bf595e142775c8080e60bc",
+          "dual_sha256": "34115ec2bc23dbe191464d57c08eb7ce907b06f873531cd4fab6551d262fe183",
+          "file": "D0005.conf",
+          "final": 820,
+          "proof_sha256": "2e170fde4d0f14a1c7b136202ca2e78bd1f5f2de9af33f42559d99d52da3db8a",
+          "states": 820,
+          "status": "equal",
+          "verification": "experimental=true verified=true coverage=complete states=820 covered=820"
+        },
+        {
+          "base": 211,
+          "canonical_state_map_sha256": "e2aa1c7148400689b8b07b2368509561675de4789d109928b101391865f143c0",
+          "certification": "experimental=true closure=complete states=820 base=211 blocked=609 unknown=0 rounds=8 nodes=3183 pairings=23750",
+          "configuration_sha256": "c3e49d7afeb2e67d00712cdea06bdf7ae15e29453f097340ad136a388a8daa7b",
+          "dual_sha256": "fed2b4d7b32994af68c93691026df68b828aef2d1489e31848da711bedf67037",
+          "file": "D0006.conf",
+          "final": 820,
+          "proof_sha256": "7d3f10b2c6db178de104778b554910cfa11a69256897ce0cf819798245ce2f6a",
+          "states": 820,
+          "status": "equal",
+          "verification": "experimental=true verified=true coverage=complete states=820 covered=820"
+        }
+      ],
+      "runner_sha256": "9560ec6fede2c670fec1bd9ace5db760141c46a094bccdd6e92bf34719c87aa1",
+      "scope": "ring9_9_filename_window",
+      "selected": 2,
+      "selected_files": [
+        "D0005.conf",
+        "D0006.conf"
+      ],
+      "timeout_per_subprocess": 30,
+      "unsupported": 8118,
+      "upstream_probe_sha256": "38e77fd029fa9e87c332888d4740267864296e6f0bd052e5f92715dfebaf62d7"
+    },
+    {
+      "comparison_sha256": "8973f59c16bd8afa8f98589aac8ccd86ae5aadcc94905f13325404e5b4df3f47",
+      "corpus_revision": "c2ce7a96e35256201526e2abb51a39d04a588b53",
+      "counts": {
+        "equal": 2
+      },
+      "discovered": 8200,
+      "elapsed_seconds": 1.259926,
+      "eligible": 60,
+      "invalid_headers": [],
+      "local_probe_sha256": "df3b9948d4e505e2752812721be18bfaa8b6767d243bedc8194dbe8ef17d05d2",
+      "matchings_per_exhaustive_pass": 69640,
+      "max_matchings_per_state_and_fixed_color": 42,
+      "offset": 0,
+      "outside_ring_window": 22,
+      "ring": 10,
+      "rows": [
+        {
+          "base": 630,
+          "canonical_state_map_sha256": "bcecce74f34b2e5d70a780e4dffb329ac4d9f83e4259b32f7f85d280a5894ac5",
+          "certification": "experimental=true closure=complete states=2461 base=630 blocked=1831 unknown=0 rounds=10 nodes=12837 pairings=106456",
+          "configuration_sha256": "2f698be0276b5a6c930429cf0bd0a03b1c08bd253be0af6e295fb096b75efe73",
+          "dual_sha256": "ddbd87c73519983b9e912b3437232710c09ad22c9690183f35758773a7a04e7c",
+          "file": "D0010.conf",
+          "final": 2461,
+          "proof_sha256": "dd1aaedaa39309dd288e9df3cbbe7270a5642c0e36869f68ddb174813e13dcaf",
+          "states": 2461,
+          "status": "equal",
+          "verification": "experimental=true verified=true coverage=complete states=2461 covered=2461"
+        },
+        {
+          "base": 630,
+          "canonical_state_map_sha256": "a83afaa22812e6b5b8ad62833f866e68f9c93e5af3057e777af6149f8f687acb",
+          "certification": "experimental=true closure=complete states=2461 base=630 blocked=1831 unknown=0 rounds=10 nodes=12632 pairings=107793",
+          "configuration_sha256": "aac899df95a98a170ff90efa5680762ac229156574a82d1e6a7fd3465f6eae67",
+          "dual_sha256": "4fb46c4512f07af8af3b9f9b032863c1a2d0c142487ace3880a8eb426652f4d0",
+          "file": "D0011.conf",
+          "final": 2461,
+          "proof_sha256": "41b1bc7fe711fb831301fd00f6777ab46e642f34cb3908302a2144ac1d49d7a6",
+          "states": 2461,
+          "status": "equal",
+          "verification": "experimental=true verified=true coverage=complete states=2461 covered=2461"
+        }
+      ],
+      "runner_sha256": "9560ec6fede2c670fec1bd9ace5db760141c46a094bccdd6e92bf34719c87aa1",
+      "scope": "ring10_10_filename_window",
+      "selected": 2,
+      "selected_files": [
+        "D0010.conf",
+        "D0011.conf"
+      ],
+      "timeout_per_subprocess": 30,
+      "unsupported": 8118,
+      "upstream_probe_sha256": "38e77fd029fa9e87c332888d4740267864296e6f0bd052e5f92715dfebaf62d7"
+    }
+  ],
+  "certificate_cli_sha256": "0db8d8b117b7e5fa132bbaad8ed3c5c3ba4b2b181b4cd6a63be9a54d0751c9e8",
+  "local_compiler": "Apple clang version 21.0.0 (clang-2100.0.123.102)",
+  "new_configurations_compared_and_replayed": 4,
+  "new_states_compared_and_replayed": 6562,
+  "parent_commit": "56405b19fad5c5d1d10c43b4f9800052068d8845",
+  "probe_source_sha256": {
+    "tools/local_consistency_probe.cpp": "898f6be1f14955ac01e86001a28b0081bd2de725923bf0349bdb6616e288798e",
+    "tools/upstream_consistency_probe.cpp": "bbcc01f8cbea716dc0833d94fdc8ded9e1a8f4a210a95349861b6192e3b5949b"
+  },
+  "ring4_to_8_regression_equal": 7,
+  "spdlog_commit": "6fa36017cfd5731d617e1a934f0e5ea9c4445b13",
+  "total_configurations_compared_and_replayed": 11,
+  "unchecked_configurations": 8189,
+  "upstream_commit": "54726f6fc9611a4cd4a794a1d27dd51e3dcd778d",
+  "upstream_compiler": "g++-15 (Homebrew GCC 15.2.0_1) 15.2.0"
+}

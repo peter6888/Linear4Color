@@ -1,7 +1,17 @@
 #pragma once
 #include "consistency_certificate.hpp"
+#include <charconv>
 #include <ostream>
+#include <string_view>
 namespace l4c {
+inline std::uint64_t parse_consistency_pairing_budget(std::string_view value){
+    if(value.empty())throw std::invalid_argument("invalid pairing budget");
+    std::uint64_t budget=0;
+    const auto end=value.data()+value.size();
+    const auto parsed=std::from_chars(value.data(),end,budget);
+    if(parsed.ec!=std::errc{}||parsed.ptr!=end)throw std::invalid_argument("invalid pairing budget");
+    return budget;
+}
 inline void write_consistency_certificate(std::ostream& out,const Configuration& c,const ConsistencyCertificate& proof){
     if(!verify_consistency_certificate(c,proof))throw std::invalid_argument("cannot serialize invalid consistency proof");
     out<<"L4C_CONSISTENCY_V1\n"<<c.ring<<' '<<c.rotation.size()<<' '<<proof.rows.size()<<'\n';

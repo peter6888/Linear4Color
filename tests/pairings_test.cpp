@@ -13,9 +13,9 @@ int main(){
             for(int j=i+1;j<2*k;++j)check(!(i<j&&j<p[i]&&p[i]<p[j]));
         }
     }
-    for(int r=3;r<=10;++r)for(const auto& ring:boundary_orbits(r))
+    for(int r=3;r<=12;++r)for(const auto& ring:boundary_orbits(r))
         check(boundary_vertex_colors(boundary_edge_colors(ring))==ring);
     bool rejected=false;try{planar_endpoint_matchings(3);}catch(const std::invalid_argument&){rejected=true;}check(rejected);
     rejected=false;try{boundary_vertex_colors({1,1,1});}catch(const std::invalid_argument&){rejected=true;}check(rejected);
-    std::cout<<"Catalan matchings through 18 endpoints and boundary bijection through ring 10 verified\n";
+    std::cout<<"Catalan matchings through 18 endpoints and boundary bijection through ring 12 verified\n";
 }

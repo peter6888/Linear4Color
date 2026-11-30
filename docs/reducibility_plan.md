@@ -150,3 +150,21 @@ feasible membership agree (31 total, 16 initial, 31 final). See
 stage 3 on one configuration only. Mixed-vs-synchronous iteration counts are
 not compared. Larger rings, broader coverage and pair-rule concrete recovery
 remain pending; no official coverage count is increased.
+
+### Bounded coverage comparison through ring 10
+
+The experimental consistency pipeline and separate-process replay now support
+rings through 10. All 82 corpus configurations in this range matched the
+upstream planar initial and final state sets and passed replay. This covers
+161,452 states via the new comparison path. Connecting pair-strategy witnesses
+to concrete host recovery remains a separate acceptance stage. See the
+[comparison instructions and evidence](upstream_consistency_comparison.md#complete-ring-910-corpus-window).
+
+### Ring 11–12 pilot
+
+The first two configurations at each ring matched the pinned upstream planar
+initial and final state sets and passed complete separate-process replay. The
+two ring 12 cases initially reached the default matching budget and completed
+with an explicit higher budget. The new comparison path now covers 86 corpus
+configurations and 220,502 states. See the
+[reproduction and evidence](upstream_consistency_comparison.md#ring-1112-pilot).

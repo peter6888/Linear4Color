@@ -1,4 +1,4 @@
-# Linear4Color — v0.4 development
+# Linear4Color — v0.5 development
 
 A C++17 research scaffold for reproducing the 2026 linear-time planar four-coloring algorithm. **This release is a correct-by-construction baseline, not an implementation of the paper's O(n) or O(n log n) algorithm.** It uses ordinary Kempe traversals and exact DSATUR search on a residual core. It does not guarantee practical runtime on arbitrary large planar graphs.
 
@@ -1000,3 +1000,30 @@ See [conditional stack correctness](docs/reduction_soundness.md) for the reverse
 induction argument, its local soundness assumptions and remaining proof gaps.
 Plain `recover` discards completed layer records; only `recover_with_trace`
 retains all traces. Host snapshots and certificates are still stored per layer.
+
+## v0.5: automatic certified occurrence discovery
+
+`automatic_reduction.hpp` adds
+`color_with_reduction(n, edges, configuration, certificate, max_layers=64)`.
+It validates and embeds the graph, requires a complete verified certificate,
+then repeatedly finds the first disk-certified occurrence of that configuration
+and pushes it onto the reduction stack. No caller map or plan is needed.
+After no match or the layer cap, it colors the remaining graph with the existing
+baseline, recovers all layers, and verifies the original graph's colors/edges.
+
+The result includes `colors`, `layers`, `smallest`, `baseline_stats` and `stop`
+(`no_match` or `layer_limit`). At the cap, `layer_limit` is reported without
+performing an additional search to prove exhaustion. A zero cap uses the baseline
+on the original graph. Invalid/partial certificates fail even if no occurrence
+exists; they are never silently ignored. Exceptions propagate without a result.
+
+The first implementation accepts one configuration/certificate, not a corpus.
+No-match means only this search found no disk-certified occurrence of this
+configuration; it does not prove absence of all reducible configurations.
+Matching repeats and certificate verification can be expensive. `max_layers`
+is not a wall-time, memory or core-search budget. The explicit baseline fallback
+can take exponential time; no unavoidability, O(n) or production claim is made.
+
+The `automatic_reduction` test discovers three layers on `three_disks.txt` and
+two on `connected_disks.txt`, checks original edges and remaining sizes, exercises
+zero/one-layer caps and K4 no-match fallback, and rejects a partial certificate.

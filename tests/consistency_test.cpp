@@ -1,4 +1,4 @@
-#include "consistency.hpp"
+#include "consistency_certificate.hpp"
 #include <iostream>
 using namespace l4c;
 void check(bool b){if(!b)throw std::runtime_error("consistency test failed");}
@@ -36,8 +36,36 @@ int main(){
     check(edge_boundary_states(9).size()==820);
     check(edge_boundary_states(10).size()==2461);
     check(edge_boundary_states(11).size()==7381);
-    check(edge_boundary_states(12).size()==22144);
+    const auto ring12=edge_boundary_states(12);
+    check(ring12.size()==22144);
+    const detail::ConsistencyTargetIndex targets(ring12);
+    const std::vector<int> alternating{1,2,1,2,1,2,1,2,1,2,1,2};
+    const auto source=std::lower_bound(ring12.begin(),ring12.end(),alternating);
+    check(source!=ring12.end()&&*source==alternating);
+    const auto endpoints=targets.endpoints(alternating,3);
+    const std::vector<int> all_endpoints{0,1,2,3,4,5,6,7,8,9,10,11};
+    for(const auto& matching:planar_endpoint_matchings(endpoints.count)){
+        std::set<std::vector<int>> actual;
+        targets.any_target(source-ring12.begin(),3,endpoints,matching,[&](std::size_t target){
+            actual.insert(ring12[target]);return false;
+        });
+        const auto expected=pairing_targets(alternating,3,matching);
+        check(actual==std::set<std::vector<int>>(expected.begin(),expected.end()));
+        for(const auto& target:ring12)
+            check(detail::verifies_pairing_target(alternating,target,3,all_endpoints,matching)==
+                  std::binary_search(expected.begin(),expected.end(),target));
+    }
     auto states=edge_boundary_states(6);std::vector<bool> seeds(states.size(),false);
+    for(const auto& state:states)for(int fixed=1;fixed<=3;++fixed){
+        std::vector<int> positions;
+        for(std::size_t i=0;i<state.size();++i)if(state[i]!=fixed)positions.push_back(static_cast<int>(i));
+        for(const auto& matching:planar_endpoint_matchings(positions.size())){
+            const auto expected=pairing_targets(state,fixed,matching);
+            for(const auto& target:states)
+                check(detail::verifies_pairing_target(state,target,fixed,positions,matching)==
+                      std::binary_search(expected.begin(),expected.end(),target));
+        }
+    }
     auto limited=consistency_closure(6,seeds,{64,0});check(limited.status==ConsistencyStatus::budget_limit&&limited.rounds==0&&limited.pairings==0);
     check(consistency_closure(6,seeds,{0,100}).status==ConsistencyStatus::round_limit);
     std::fill(seeds.begin(),seeds.end(),true);check(consistency_closure(6,seeds,{0,0}).status==ConsistencyStatus::complete);

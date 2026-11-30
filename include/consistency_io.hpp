@@ -41,7 +41,7 @@ inline ConsistencyCertificate read_consistency_certificate(std::istream& in,cons
             long long links;
             if(!(in>>row.fixed>>links)||row.fixed<1||row.fixed>3||links<0)throw std::invalid_argument("invalid consistency links");
             int endpoints=0;for(int a:states[i])endpoints+=a!=row.fixed;
-            if(static_cast<unsigned long long>(links)!=planar_endpoint_matchings(endpoints).size())throw std::invalid_argument("incomplete pairing coverage");
+            if(static_cast<unsigned long long>(links)!=detail::consistency_matchings(endpoints).size())throw std::invalid_argument("incomplete pairing coverage");
             for(long long k=0;k<links;++k){
                 long long target;if(!(in>>target)||target<0||target>=count)throw std::invalid_argument("invalid consistency target");
                 row.targets.push_back(static_cast<std::size_t>(target));

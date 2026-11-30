@@ -204,3 +204,26 @@ The [pilot report](results/ring11_12_comparison_pilot.json) preserves the defaul
 budget outcomes and the four complete results with per-file hashes. Coverage
 across ring 4–12 is 86 configurations and 220,502 states. The remaining 8,114
 configurations comprise 208 at ring 11, 777 at ring 12 and 7,129 above ring 12.
+
+## Resumable comparison and replay
+
+`scripts/audit_consistency_corpus.py` runs both checks for each configuration and
+saves a result after each file. Its run manifest binds the selected inputs,
+budgets and executable hashes. Rerunning the same invocation skips saved
+results. Use a fresh output directory for a retry with different budgets or
+to keep both attempts. Worker count can change between invocations.
+
+The local search packs swaps into two bits per edge color. The index maps all
+six global relabelings to their canonical state. Certificate generation still
+selects the first eligible target in lexicographic order. Replay checks the
+claimed target directly by testing the six inverse relabelings and requiring
+both endpoints of every matching pair to make the same swap. Replay validates
+full matching coverage and decreasing ranks. The two ring 12 pilot certificates
+and state maps kept their SHA-256 hashes after this change.
+
+```sh
+python3 scripts/audit_consistency_corpus.py /tmp/l4c-configs/D \
+  --ring 12 --offset 18 --limit 761 --workers 7 --pairing-budget 5000000 \
+  --local-probe /tmp/l4c_local_probe --upstream-probe /tmp/l4c_upstream_probe \
+  --certificate-cli ./build/l4c_consistency --output /tmp/l4c-ring12-audit
+```

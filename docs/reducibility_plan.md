@@ -184,3 +184,11 @@ first 16 ring 13 configurations matched the upstream planar initial and final
 sets and passed separate-process replay across 1,062,880 states. The new
 comparison path now covers 1,087 configurations. See the
 [pilot reproduction and evidence](upstream_consistency_comparison.md#ring-13-pilot).
+
+### Ring 14 extension-node limit
+
+The first two ring 14 configurations reached the default million-node ceiling
+with unresolved extension states and partial replays. Both matched upstream
+and passed complete replay after increasing the node budget. The evidence
+covers 398,582 states. See the
+[budget experiment and reproduction](upstream_consistency_comparison.md#ring-14-extension-node-limit).

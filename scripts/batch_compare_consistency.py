@@ -7,7 +7,7 @@ import subprocess
 import time
 from compare_consistency import compare, digest
 
-MAX_PROBE_RING = 13
+MAX_PROBE_RING = 14
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
@@ -21,12 +21,13 @@ def main(argv=None):
     p.add_argument('--min-ring',type=int,default=4)
     p.add_argument('--max-ring',type=int,default=8)
     p.add_argument('--pairing-budget',type=int,help='override the local probe matching evaluation limit')
+    p.add_argument('--node-budget',type=int,help='override the local probe extension-node limit')
     a=p.parse_args(argv)
     if a.limit<1 or a.offset<0 or not 0<a.timeout<3600:p.error('invalid limits')
     if not 4<=a.min_ring<=a.max_ring<=MAX_PROBE_RING:
         p.error(f'ring window must be within 4..{MAX_PROBE_RING}')
-    if a.pairing_budget is not None and not 0<=a.pairing_budget<2**64:
-        p.error('pairing budget must fit an unsigned 64-bit integer')
+    if any(budget is not None and not 0<=budget<2**64 for budget in (a.pairing_budget,a.node_budget)):
+        p.error('budgets must fit an unsigned 64-bit integer')
     directory,local,upstream=(x.resolve() for x in (a.directory,a.local_probe,a.upstream_probe))
     files=sorted(directory.glob('*.conf'));matched=[];invalid=[];unsupported=outside_ring_window=0
     for f in files:
@@ -53,6 +54,8 @@ def main(argv=None):
             'upstream_probe_sha256':digest(upstream),'rows':[]}
     if a.pairing_budget is not None:
         report['pairing_budget']=a.pairing_budget
+    if a.node_budget is not None:
+        report['node_budget']=a.node_budget
     started=time.monotonic()
     def checkpoint():
         report['counts']=dict(Counter(r['status'] for r in report['rows']))
@@ -62,7 +65,7 @@ def main(argv=None):
     for f in selected:
         row={'file':f.name,'configuration_sha256':digest(f)}
         try:
-            detail=compare(f,local,upstream,a.timeout,a.pairing_budget)
+            detail=compare(f,local,upstream,a.timeout,a.pairing_budget,a.node_budget)
             row.update(status='equal' if detail['equal'] else 'different',states=detail['local_states'],base=detail['base_count'],final=detail['final_count'])
             (a.output/(f.name+'.json')).write_text(json.dumps(detail,indent=2,sort_keys=True)+'\n')
         except subprocess.TimeoutExpired:row['status']='timeout'

@@ -27,7 +27,7 @@ def read_json(path):
 def comparison_result(configuration, args):
     try:
         result = compare(configuration, args.local_probe, args.upstream_probe,
-                         args.timeout, args.pairing_budget)
+                         args.timeout, args.pairing_budget, args.node_budget)
     except subprocess.TimeoutExpired:
         return {'status': 'timeout'}
     except subprocess.CalledProcessError as error:
@@ -55,6 +55,8 @@ def replay_result(configuration, args):
         command = [args.certificate_cli, '--certify', configuration]
         if args.pairing_budget is not None:
             command.extend(['--pairing-budget', str(args.pairing_budget)])
+        if args.node_budget is not None:
+            command.extend(['--node-budget', str(args.node_budget)])
         try:
             with proof.open('wb') as output:
                 cert = subprocess.run(command, stdout=output, stderr=subprocess.PIPE,
@@ -98,12 +100,14 @@ def main():
     parser.add_argument('--workers', type=int, default=1)
     parser.add_argument('--timeout', type=float, default=120)
     parser.add_argument('--pairing-budget', type=int)
+    parser.add_argument('--node-budget', type=int)
     for option in ('local-probe', 'upstream-probe', 'certificate-cli', 'output'):
         parser.add_argument('--' + option, type=Path, required=True)
     args = parser.parse_args()
     if not 4 <= args.ring <= MAX_PROBE_RING or args.offset < 0 or min(args.limit, args.workers) < 1:
         parser.error('invalid ring or window')
-    if not 0 < args.timeout < 3600 or (args.pairing_budget is not None and not 0 <= args.pairing_budget < 2**64):
+    budgets = (args.pairing_budget, args.node_budget)
+    if not 0 < args.timeout < 3600 or any(b is not None and not 0 <= b < 2**64 for b in budgets):
         parser.error('invalid resource limits')
     for name in ('local_probe', 'upstream_probe', 'certificate_cli'):
         setattr(args, name, getattr(args, name).resolve(strict=True))
@@ -133,6 +137,8 @@ def main():
                 'comparison_sha256': digest(Path(__file__).with_name('compare_consistency.py')),
                 'local_probe_sha256': digest(args.local_probe), 'upstream_probe_sha256': digest(args.upstream_probe),
                 'certificate_cli_sha256': digest(args.certificate_cli)}
+    if args.node_budget is not None:
+        manifest['node_budget'] = args.node_budget
     args.output.mkdir(parents=True, exist_ok=True)
     path = args.output / 'run.json'
     if path.exists():

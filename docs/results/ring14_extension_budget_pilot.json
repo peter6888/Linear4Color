@@ -1,0 +1,135 @@
+{
+  "base_commit": "50d7fb0",
+  "configurations_compared_and_replayed": 2,
+  "corpus_revision": "c2ce7a96e35256201526e2abb51a39d04a588b53",
+  "default_extension_node_budget": 1000000,
+  "default_run": {
+    "certificate_cli_sha256": "525302dff925441186a87c684029106368b44ac3600181cb0acf264be6b63c21",
+    "comparison_sha256": "3066767a0500bea1dc0b9ce14cbed2dbcd449294b95b6b5b8bb7cadc2bbf73e6",
+    "corpus_revision": "c2ce7a96e35256201526e2abb51a39d04a588b53",
+    "eligible": 2799,
+    "invalid_headers": [],
+    "local_probe_sha256": "e6566d31cbf51ca1e0a4e6cf7ea2dcf496be7547ba274e4644e81b67593148f4",
+    "offset": 0,
+    "pairing_budget": 100000000,
+    "ring": 14,
+    "runner_sha256": "76b88dcdc2892a55f1cf5517e7a77d432afec9982707c4031efcb9350b9cfea0",
+    "selected": {
+      "D0039.conf": "09dbe0ac73ef0ab67a045c5566cb4b414d7c49d53ce5dd54ef13caefea408cc5",
+      "D0247.conf": "ce68b54e66a9a4420836359cdc8a4b2338c807ce9123be99fd9a4763d5929797"
+    },
+    "timeout_per_subprocess": 180.0,
+    "upstream_probe_sha256": "772dfd50f0c160208d1247b494b7d19d2593df7b099ab69847a1ea4e777af466"
+  },
+  "matchings_per_exhaustive_pass": 27759681,
+  "max_matchings_per_state_and_fixed_color": 429,
+  "retry_run": {
+    "certificate_cli_sha256": "93db8c2bd2ef07d9a645167974969a9282828049933d64086d06cba6ff61cb96",
+    "comparison_sha256": "6596075a9a762da2ec4cc8b9619563ebc15cafd3cf9c5b6e12fcad48d3fe804d",
+    "corpus_revision": "c2ce7a96e35256201526e2abb51a39d04a588b53",
+    "eligible": 2799,
+    "invalid_headers": [],
+    "local_probe_sha256": "571f52b6f8c6a3668a6f876e6f033aeac5ba752fa926eadede35540bac146582",
+    "node_budget": 2500000,
+    "offset": 0,
+    "pairing_budget": 100000000,
+    "ring": 14,
+    "runner_sha256": "f7fe77c62f48aac28ba4a013ea19a369d96eecbec1427950494bc22add86d443",
+    "selected": {
+      "D0039.conf": "09dbe0ac73ef0ab67a045c5566cb4b414d7c49d53ce5dd54ef13caefea408cc5",
+      "D0247.conf": "ce68b54e66a9a4420836359cdc8a4b2338c807ce9123be99fd9a4763d5929797"
+    },
+    "timeout_per_subprocess": 180.0,
+    "upstream_probe_sha256": "772dfd50f0c160208d1247b494b7d19d2593df7b099ab69847a1ea4e777af466"
+  },
+  "rows": [
+    {
+      "default": {
+        "comparison": {
+          "diagnostic": "incomplete extension census: 26630 unknown\n",
+          "exit": 2,
+          "status": "unknown"
+        },
+        "configuration_sha256": "09dbe0ac73ef0ab67a045c5566cb4b414d7c49d53ce5dd54ef13caefea408cc5",
+        "file": "D0039.conf",
+        "replay": {
+          "certification": "experimental=true closure=fixed_point states=199291 base=19909 blocked=152752 unknown=26630 rounds=16 nodes=1000000 pairings=46321622",
+          "certification_exit": 2,
+          "diagnostic": "",
+          "proof_sha256": "8229ba2cdf3faa471c227581fa075a328817e3684dd7f75c7130b114965b48fd",
+          "replay_exit": 2,
+          "status": "partial",
+          "verification": "experimental=true verified=true coverage=partial states=199291 covered=163953"
+        }
+      },
+      "file": "D0039.conf",
+      "retry": {
+        "comparison": {
+          "base": 21392,
+          "canonical_state_map_sha256": "8dfa249ffa8f6dadd464569c1a4811fa8ef53e5212ecbd0d4f9e1365551a07d6",
+          "dual_sha256": "cb15463ee4aa48ba725ec423915e18abf353cad95e77c807495160c9399938bf",
+          "final": 199291,
+          "states": 199291,
+          "status": "equal"
+        },
+        "configuration_sha256": "09dbe0ac73ef0ab67a045c5566cb4b414d7c49d53ce5dd54ef13caefea408cc5",
+        "file": "D0039.conf",
+        "replay": {
+          "certification": "experimental=true closure=complete states=199291 base=21392 blocked=177899 unknown=0 rounds=12 nodes=1142925 pairings=34406804",
+          "certification_exit": 0,
+          "diagnostic": "",
+          "proof_sha256": "76b4f1504920a1c941e64e8fd3690184e07440285cdea711ce1dd12d49f5f412",
+          "replay_exit": 0,
+          "status": "complete",
+          "verification": "experimental=true verified=true coverage=complete states=199291 covered=199291"
+        }
+      }
+    },
+    {
+      "default": {
+        "comparison": {
+          "diagnostic": "incomplete extension census: 20051 unknown\n",
+          "exit": 2,
+          "status": "unknown"
+        },
+        "configuration_sha256": "ce68b54e66a9a4420836359cdc8a4b2338c807ce9123be99fd9a4763d5929797",
+        "file": "D0247.conf",
+        "replay": {
+          "certification": "experimental=true closure=fixed_point states=199291 base=18924 blocked=160316 unknown=20051 rounds=14 nodes=1000000 pairings=37858424",
+          "certification_exit": 2,
+          "diagnostic": "",
+          "proof_sha256": "b7562a1c92e49536b5545202b5354bc12d8f80385bbbf5f43c4c0418bac19465",
+          "replay_exit": 2,
+          "status": "partial",
+          "verification": "experimental=true verified=true coverage=partial states=199291 covered=186163"
+        }
+      },
+      "file": "D0247.conf",
+      "retry": {
+        "comparison": {
+          "base": 21890,
+          "canonical_state_map_sha256": "914df29f730b2f773399779a962fecc31ee3d84d9f5ed426e892769e027701fa",
+          "dual_sha256": "5f3e3fc5ccfdf199885c0e6f9d7c6f66385648bddc5edb302ceae16eb732dcb9",
+          "final": 199291,
+          "states": 199291,
+          "status": "equal"
+        },
+        "configuration_sha256": "ce68b54e66a9a4420836359cdc8a4b2338c807ce9123be99fd9a4763d5929797",
+        "file": "D0247.conf",
+        "replay": {
+          "certification": "experimental=true closure=complete states=199291 base=21890 blocked=177401 unknown=0 rounds=12 nodes=1114430 pairings=29058817",
+          "certification_exit": 0,
+          "diagnostic": "",
+          "proof_sha256": "4d75dfc56be96ae077aaf1ae9bcd029d98315f0ad99752bcd7e133ee406fca21",
+          "replay_exit": 0,
+          "status": "complete",
+          "verification": "experimental=true verified=true coverage=complete states=199291 covered=199291"
+        }
+      }
+    }
+  ],
+  "spdlog_commit": "6fa36017cfd5731d617e1a934f0e5ea9c4445b13",
+  "states_compared_and_replayed": 398582,
+  "states_per_configuration": 199291,
+  "upstream_commit": "54726f6fc9611a4cd4a794a1d27dd51e3dcd778d"
+}

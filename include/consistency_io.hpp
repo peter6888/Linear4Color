@@ -4,13 +4,33 @@
 #include <ostream>
 #include <string_view>
 namespace l4c {
-inline std::uint64_t parse_consistency_pairing_budget(std::string_view value){
-    if(value.empty())throw std::invalid_argument("invalid pairing budget");
+inline std::uint64_t parse_consistency_budget(std::string_view value,const char* error){
+    if(value.empty())throw std::invalid_argument(error);
     std::uint64_t budget=0;
     const auto end=value.data()+value.size();
     const auto parsed=std::from_chars(value.data(),end,budget);
-    if(parsed.ec!=std::errc{}||parsed.ptr!=end)throw std::invalid_argument("invalid pairing budget");
+    if(parsed.ec!=std::errc{}||parsed.ptr!=end)throw std::invalid_argument(error);
     return budget;
+}
+struct ConsistencySearchBudgets {
+    std::uint64_t nodes=default_consistency_node_budget;
+    ConsistencyLimits closure;
+};
+inline ConsistencySearchBudgets parse_consistency_search_budgets(int count,char* const options[]){
+    if(count%2!=0)throw std::invalid_argument("missing consistency budget value");
+    ConsistencySearchBudgets budgets;
+    bool seen_nodes=false,seen_pairings=false;
+    for(int i=0;i<count;i+=2){
+        const std::string_view option=options[i];
+        if(option=="--node-budget"&&!seen_nodes){
+            budgets.nodes=parse_consistency_budget(options[i+1],"invalid node budget");
+            seen_nodes=true;
+        }else if(option=="--pairing-budget"&&!seen_pairings){
+            budgets.closure.pairings=parse_consistency_budget(options[i+1],"invalid pairing budget");
+            seen_pairings=true;
+        }else throw std::invalid_argument("unknown or duplicate consistency budget option");
+    }
+    return budgets;
 }
 inline void write_consistency_certificate(std::ostream& out,const Configuration& c,const ConsistencyCertificate& proof){
     if(!verify_consistency_certificate(c,proof))throw std::invalid_argument("cannot serialize invalid consistency proof");

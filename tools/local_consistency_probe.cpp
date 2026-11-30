@@ -3,12 +3,10 @@
 #include <set>
 #include <iostream>
 int main(int argc,char** argv){try{
-    l4c::ConsistencyLimits limits;
-    if(argc==5&&std::string_view(argv[3])=="--pairing-budget")
-        limits.pairings=l4c::parse_consistency_pairing_budget(argv[4]);
-    else if(argc!=3)return 1;
+    if(argc<3)return 1;
+    const auto budgets=l4c::parse_consistency_search_budgets(argc-3,argv+3);
     std::ifstream input(argv[1]);auto c=l4c::read_configuration(input);
-    if(c.ring<4||c.ring>l4c::max_consistency_ring)throw std::invalid_argument("probe supports ring 4..13");
+    if(c.ring<4||c.ring>l4c::max_consistency_ring)throw std::invalid_argument("probe supports ring 4..14");
     auto edges=l4c::configuration_edges(c);auto host=l4c::planar_embedding(c.rotation.size(),edges);
     std::set<std::pair<int,int>> visited;std::vector<std::vector<int>> faces;int outer=0;
     for(int v=0;v<static_cast<int>(host.size());++v)for(int u:host[v])if(!visited.count({v,u})){
@@ -27,7 +25,7 @@ int main(int argc,char** argv){try{
     for(int i=0;i<c.ring;++i)edge_id(i,(i+1)%c.ring);
     std::ofstream dual(argv[2]);dual<<faces.size()<<' '<<c.ring<<'\n';
     for(auto& face:faces)dual<<edge_id(face[0],face[1])<<' '<<edge_id(face[1],face[2])<<' '<<edge_id(face[2],face[0])<<'\n';
-    auto result=l4c::check_configuration_consistency(c,l4c::default_consistency_node_budget,limits);
+    auto result=l4c::check_configuration_consistency(c,budgets.nodes,budgets.closure);
     if(result.unknown){std::cerr<<"incomplete extension census: "<<result.unknown<<" unknown\n";return 2;}
     if(result.closure.status!=l4c::ConsistencyStatus::complete&&result.closure.status!=l4c::ConsistencyStatus::fixed_point){
         std::cerr<<"consistency closure reached a resource limit\n";return 3;

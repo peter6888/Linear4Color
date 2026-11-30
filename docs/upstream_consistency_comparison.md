@@ -49,7 +49,7 @@ Build the normal library first. On macOS, use `g++-15` for the upstream probe if
 Apple Clang rejects the pinned logger's formatting of a `vector<bool>` proxy.
 The ring 9–10 pilot used GCC 15.2 for upstream and Apple Clang for the local
 probe. Expected output:
-`states=31 base=16 final=31 equal=True`. Probes currently restrict rings to 4..13;
+`states=31 base=16 final=31 equal=True`. Probes currently restrict rings to 4..14;
 this is an experiment harness, not a hardened general dual converter.
 The runner uses a fresh temporary directory for upstream tables, subprocess
 30-second timeouts and explicit failure on unequal maps. Reproduction reports
@@ -282,3 +282,36 @@ closure rounds. The D0026 and D0027 ring 12 regressions retained their previous
 state-map and proof hashes. The [pilot report](results/ring13_comparison_pilot.json)
 records all inputs, outcomes, tool hashes and per-file proof hashes. There are
 2,009 ring 13 configurations and 5,104 larger configurations still unchecked.
+
+## Ring 14 extension-node limit
+
+The pinned corpus contains 2,799 ring 14 configurations and each has 199,291
+canonical states. A state and fixed color can have 429 planar matchings, and
+one exhaustive pass visits 27,759,681 matchings. D0039 and D0247 exhausted the
+default million-node extension budget with 26,630 and 20,051 states still
+unknown. The resulting certificates replayed with partial coverage of 163,953
+and 186,163 states respectively. The local probe reported `unknown` and the
+runner skipped upstream comparison for those attempts.
+
+The diagnostic, certification CLI and audit drivers accept `--node-budget N`
+to set the shared extension-search budget. Synchronous closure retains prefixes
+of matchings already satisfied in an earlier round. Cached matches still count
+against the configured pairing budget, preserving interruption and rank behavior.
+
+```sh
+python3 scripts/audit_consistency_corpus.py /tmp/l4c-configs/D \
+  --ring 14 --limit 2 --workers 2 --pairing-budget 100000000 --timeout 180 \
+  --local-probe /tmp/l4c_local_probe --upstream-probe /tmp/l4c_upstream_probe \
+  --certificate-cli ./build/l4c_consistency --output /tmp/l4c-ring14-default
+python3 scripts/audit_consistency_corpus.py /tmp/l4c-configs/D \
+  --ring 14 --limit 2 --workers 2 --node-budget 2500000 \
+  --pairing-budget 100000000 --timeout 180 \
+  --local-probe /tmp/l4c_local_probe --upstream-probe /tmp/l4c_upstream_probe \
+  --certificate-cli ./build/l4c_consistency --output /tmp/l4c-ring14-retry
+```
+
+With the higher ceiling, D0039 used 1,142,925 nodes and D0247 used 1,114,430
+nodes. Both reached zero unknown states and matched the upstream initial and
+final state sets across all 199,291 states each. Both certificates replayed
+completely. The [ring 14 budget report](results/ring14_extension_budget_pilot.json)
+preserves the partial attempts and successful retries.

@@ -39,6 +39,7 @@ int main(){
         check(edge_boundary_states(ring)==std::vector<std::vector<int>>(legacy.begin(),legacy.end()));
     }
     check(edge_boundary_states(13).size()==66430);
+    check(edge_boundary_states(14).size()==199291);
     check(edge_boundary_states(9).size()==820);
     check(edge_boundary_states(10).size()==2461);
     check(edge_boundary_states(11).size()==7381);

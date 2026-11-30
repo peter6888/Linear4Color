@@ -5,7 +5,7 @@
 int main(int argc,char** argv){
     if(argc!=2)return 1;spdlog::set_level(spdlog::level::off);
     std::ifstream in(argv[1]);if(!in)return 1;auto conf=CubicConf::fromFile(in);
-    if(conf.ring_size<4||conf.ring_size>13)return 1;
+    if(conf.ring_size<4||conf.ring_size>14)return 1;
     GenerateColors(conf.ring_size);
     std::filesystem::create_directories("kempes/plan");
     for(int k=1;k<=conf.ring_size/2;++k){auto pairs=GetPlanarKempes(k);std::ofstream out("kempes/plan/kempes_"+std::to_string(k)+".txt");out<<pairs.size()<<'\n';for(auto& p:pairs)out<<p<<'\n';}

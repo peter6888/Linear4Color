@@ -113,7 +113,7 @@ The library also provides `kempe_batch`: swap the union of selected two-color co
 | Automatic discovery and ordered certified catalogs (v0.5) | Implemented; deterministic candidate scheduling, catalog CLI and explicit baseline fallback; no unavoidability guarantee |
 | Search budgets and cooperative cancellation (v0.6) | Implemented in baseline, automatic reduction and recovery; CLI node budget/SIGINT statuses; no hard time/memory limit |
 | Planar endpoint pairings and vertex/edge boundary conversion (v0.7) | Implemented primitives; Catalan counts through 18 endpoints and boundary round trips through ring 12 tested |
-| Full D-reducibility consistency engine and pinned 8,200-file coverage | Experimental fixed point, checked extension seeds and standalone strategy replay through ring 13. All 1,071 ring 4–12 configurations and 16 ring 13 samples compared and replayed. See the [implementation and coverage gates](docs/reducibility_plan.md). |
+| Full D-reducibility consistency engine and pinned 8,200-file coverage | Experimental fixed point, checked extension seeds and standalone strategy replay through ring 14. Published comparisons and replays cover all 1,071 ring 4–12 configurations, 16 ring 13 samples and 2 ring 14 samples. See the [implementation and coverage gates](docs/reducibility_plan.md). |
 | Independent local-rule soundness and global proof composition | Conditional stack argument documented; full mathematical obligations remain open |
 | Unavoidability/discharging and special cases outside the D corpus | Not implemented |
 | Obstructing-cycle recursion and simultaneous reductions | Not implemented |
@@ -1226,7 +1226,7 @@ upstream equivalence or additional corpus reducibility.
 ### Consistency fixed-point pilot
 
 `consistency.hpp` provides canonical `edge_boundary_states(ring)` and
-`consistency_closure(ring, seeds, limits)` for ring sizes 3..13. A state is promoted
+`consistency_closure(ring, seeds, limits)` for ring sizes 3..14. A state is promoted
 when there exists a fixed color such that every planar endpoint matching has at
 least one target already feasible in the **previous** round. Updates are
 synchronous. Ranks are zero for caller seeds, positive for promoted states and
@@ -1252,7 +1252,7 @@ Zero-round/zero-pairing limits, all-seeded completion and bad seed sizes are tes
 ./build/l4c_consistency examples/D0000.conf
 ```
 
-The experimental ring≤13 diagnostic validates the configuration's abstract disk,
+The experimental ring≤14 diagnostic validates the configuration's abstract disk,
 searches every edge-boundary class for an interior extension and checks every
 successful witness against the boundary and configuration edges before seeding
 closure. The extension node budget is shared across all states (default one
@@ -1268,8 +1268,8 @@ independent strategy replay and mathematical/upstream comparisons before a
 formal configuration-level certification claim. Exit 0 means diagnostic closure
 complete, 1 input/error, 2 incomplete closure with unknown seeds, 3 other
 incomplete closure (fixed/round/budget limits); no exit code proves non-reducibility.
-Append `--pairing-budget N` to diagnostic or `--certify` commands to override
-the default of one million matching evaluations. Verification is search-free.
+Append `--node-budget N` or `--pairing-budget N` to diagnostic or `--certify`
+commands to override the corresponding one-million limit. Verification is search-free.
 
 `configuration_consistency` tests D0000's 16 checked witnesses and 15 blocked
 states, malformed witness rejection, zero/one-node shared budgets, unknown
@@ -1339,19 +1339,19 @@ default CTest; instructions pin dependencies and generate only small planar tabl
 ## v0.8: bounded external comparison batches
 
 `scripts/batch_compare_consistency.py` selects sorted configurations with at most
-64 vertices. `--min-ring` and `--max-ring` select a window within ring 4..13 and
+64 vertices. `--min-ring` and `--max-ring` select a window within ring 4..14 and
 default to 4..8. `--offset` and `--limit` (default 4) apply within that window.
 It checkpoints `batch.json`, retains individual state-set reports, and separates
 equal, different, timeout, unknown, resource-limit, probe-error and invalid-output
 statuses. Each batch requires a fresh output manifest. The timeout applies to
-each probe invocation. Use `--pairing-budget N` to override the matching limit
-in the local probe.
+each probe invocation. `--pairing-budget N` and `--node-budget N` override the
+local probe's matching and extension-search limits.
 
 All **1,071** ring 4–12 configurations in the pinned corpus matched the upstream
 planar initial and final state sets and passed separate certificate replay,
-covering **18,961,638 states**. The ring 13 pilot verified **16 of 2,025** configurations in
-that ring, bringing the corpus total to **1,087 configurations** and
-**20,024,518 states**. The unchecked set contains **7,113** configurations. See the
+covering **18,961,638 states**. The ring 13 and 14 pilots verified 16 and 2
+configurations respectively, bringing the published total to **1,089 configurations**
+and **20,423,100 states**. See the
 [comparison evidence and reproduction instructions](docs/upstream_consistency_comparison.md).
 
 After building the external probes as documented in the

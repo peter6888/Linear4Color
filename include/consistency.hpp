@@ -1,10 +1,10 @@
 #pragma once
 #include "planar_pairings.hpp"
 namespace l4c {
-inline constexpr int max_consistency_ring = 13;
+inline constexpr int max_consistency_ring = 14;
 static_assert(2*max_consistency_ring<=32,"packed consistency states require two bits per edge");
 inline std::vector<std::vector<int>> edge_boundary_states(int ring){
-    if(ring<3||ring>max_consistency_ring)throw std::invalid_argument("consistency pilot supports ring 3..13");
+    if(ring<3||ring>max_consistency_ring)throw std::invalid_argument("consistency pilot supports ring 3..14");
     std::vector<std::vector<int>> states;
     std::vector<int> state(ring,1);
     // Enumerate restricted-growth color labels in ascending order. The last
@@ -112,20 +112,31 @@ inline ConsistencyResult consistency_closure(int ring,const std::vector<bool>& s
     auto complete=[&](){return std::find(out.ranks.begin(),out.ranks.end(),-1)==out.ranks.end();};
     if(complete()){out.status=ConsistencyStatus::complete;return out;}
     const detail::ConsistencyTargetIndex targets(states);
+    // A matching with a feasible target remains satisfied in later rounds.
+    // The largest table has at most C_9 entries, which fit in a 16-bit count.
+    std::vector<std::array<std::uint16_t,3>> satisfied(states.size());
     for(std::size_t round=1;round<=limits.rounds;++round){
         auto next=out.ranks;bool added=false;
         for(std::size_t i=0;i<states.size();++i)if(out.ranks[i]<0){
             for(int fixed=1;fixed<=3;++fixed){
                 const auto endpoints=targets.endpoints(states[i],fixed);
-                bool all=true;
-                for(const auto& matching:detail::consistency_matchings(endpoints.count)){
+                const auto& matchings=detail::consistency_matchings(endpoints.count);
+                auto& prefix=satisfied[i][fixed-1];
+                // Charge cached matches so existing budget cutoffs still
+                // discard the same interrupted round.
+                if(prefix>limits.pairings-out.pairings){
+                    out.pairings=limits.pairings;out.status=ConsistencyStatus::budget_limit;return out;
+                }
+                out.pairings+=prefix;
+                while(prefix<matchings.size()){
                     if(out.pairings==limits.pairings){out.status=ConsistencyStatus::budget_limit;return out;}
                     ++out.pairings;
-                    const bool any=targets.any_target(i,fixed,endpoints,matching,
+                    const bool any=targets.any_target(i,fixed,endpoints,matchings[prefix],
                         [&](std::size_t target){return out.ranks[target]>=0;});
-                    if(!any){all=false;break;}
+                    if(!any)break;
+                    ++prefix;
                 }
-                if(all){next[i]=static_cast<int>(round);added=true;break;}
+                if(prefix==matchings.size()){next[i]=static_cast<int>(round);added=true;break;}
             }
         }
         out.ranks=std::move(next);out.rounds=round;

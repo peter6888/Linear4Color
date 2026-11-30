@@ -25,3 +25,15 @@ with tempfile.TemporaryDirectory() as tmp:
         r = run(plan)
         assert r.returncode == 1 and not r.stdout, (text, r)
 print('CLI recovery and plan rejection verified')
+connected_graph = (root / 'connected_disks.txt').read_text()
+r = subprocess.run([*args, str(root / 'connected_disks.plan')], input=connected_graph,
+                   text=True, capture_output=True, timeout=30)
+assert r.returncode == 0, r.stderr
+pairs = [list(map(int, line.split())) for line in r.stdout.splitlines()]
+assert [p[0] for p in pairs] == list(range(20))
+colors = [p[1] for p in pairs]
+assert all(0 <= c < 4 for c in colors)
+data = list(map(int, connected_graph.split()))
+assert all(colors[u] != colors[v] for u, v in zip(data[2::2], data[3::2]))
+assert 'verified=true layers=2 original=20 smallest=12' in r.stderr
+print('Connected two-layer CLI recovery verified')

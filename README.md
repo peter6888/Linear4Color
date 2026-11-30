@@ -957,3 +957,24 @@ initial embedding, uses caller-directed occurrences, then colors the smallest
 graph with the baseline. It is not automatic configuration discovery. The
 `reduction_cli` integration test independently checks original edges and rejects
 truncated plans, negative counts, trailing data and repeated/deleted occurrences.
+
+### Connected two-disk regression
+
+```sh
+./build/l4c_reduce examples/D0000.conf examples/D0000.closure examples/connected_disks.plan < examples/connected_disks.txt
+```
+
+This 20-vertex graph consists of two D0000 disks joined by the boundary edge
+`0 10`. It reduces to 16, then 12 vertices and reports
+`verified=true layers=2 original=20 smallest=12`. Unlike the disconnected demo,
+the surviving bridge constrains both disks' colors. The stack test checks both
+deletion orders and all 24 global color permutations of each smallest-graph
+coloring, then verifies every original edge. The CLI integration test checks the
+same connected fixture. A stale mapping expressed in original IDs is rejected by
+the current-ID stack API without modifying its saved state; the CLI translates
+original IDs automatically.
+
+This is a bridge-connected regression, not a nested/overlapping configuration
+example. Global color permutations do not exhaust all smallest-graph colorings,
+and the test does not assert that a Kempe swap crosses the bridge. More complex
+exterior connectivity remains a separate coverage obligation.

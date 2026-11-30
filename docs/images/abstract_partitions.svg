@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 420" role="img" aria-labelledby="title desc">
+<title id="title">Complementary exterior components cannot interleave</title>
+<desc id="desc">Alternating boundary vertices zero to five. One merged even triple with three separate odd vertices is noncrossing. Merging both triples creates alternating disjoint components and is excluded. The exterior disk is drawn inside the circle.</desc>
+<rect width="1000" height="420" rx="16" fill="#f6f8fc"/>
+<text x="500" y="35" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" fill="#16243b">Two complementary color pairs share one planar exterior</text>
+<circle cx="250" cy="200" r="100" fill="white" stroke="#cbd5e1" stroke-width="2"/>
+<polygon points="250.00,100.00 336.60,250.00 163.40,250.00" fill="#2563eb" fill-opacity="0.06" stroke="#2563eb" stroke-width="3"/>
+<circle cx="250.00" cy="100.00" r="15" fill="#2563eb"/>
+<text x="250.00" y="105.00" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="white">0</text>
+<circle cx="336.60" cy="150.00" r="15" fill="#15803d"/>
+<text x="336.60" y="155.00" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="white">1</text>
+<circle cx="336.60" cy="250.00" r="15" fill="#2563eb"/>
+<text x="336.60" y="255.00" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="white">2</text>
+<circle cx="250.00" cy="300.00" r="15" fill="#15803d"/>
+<text x="250.00" y="305.00" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="white">3</text>
+<circle cx="163.40" cy="250.00" r="15" fill="#2563eb"/>
+<text x="163.40" y="255.00" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="white">4</text>
+<circle cx="163.40" cy="150.00" r="15" fill="#15803d"/>
+<text x="163.40" y="155.00" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="white">5</text>
+<text x="250" y="345" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" fill="#15803d">One merged triple: allowed</text>
+<circle cx="750" cy="200" r="100" fill="white" stroke="#cbd5e1" stroke-width="2"/>
+<polygon points="750.00,100.00 836.60,250.00 663.40,250.00" fill="#2563eb" fill-opacity="0.06" stroke="#2563eb" stroke-width="3"/>
+<polygon points="836.60,150.00 750.00,300.00 663.40,150.00" fill="#15803d" fill-opacity="0.06" stroke="#15803d" stroke-width="3"/>
+<circle cx="750.00" cy="100.00" r="15" fill="#2563eb"/>
+<text x="750.00" y="105.00" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="white">0</text>
+<circle cx="836.60" cy="150.00" r="15" fill="#15803d"/>
+<text x="836.60" y="155.00" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="white">1</text>
+<circle cx="836.60" cy="250.00" r="15" fill="#2563eb"/>
+<text x="836.60" y="255.00" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="white">2</text>
+<circle cx="750.00" cy="300.00" r="15" fill="#15803d"/>
+<text x="750.00" y="305.00" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="white">3</text>
+<circle cx="663.40" cy="250.00" r="15" fill="#2563eb"/>
+<text x="663.40" y="255.00" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="white">4</text>
+<circle cx="663.40" cy="150.00" r="15" fill="#15803d"/>
+<text x="663.40" y="155.00" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="white">5</text>
+<text x="750" y="345" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" fill="#b91c1c">Both triples merged: excluded</text>
+<text x="500" y="382" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" fill="#334155">Boundary labels are vertex IDs. For illustration, the exterior disk is drawn inside the circle.</text>
+<text x="500" y="407" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#334155">These are abstract connectivity states; a noncrossing state need not have a realizable colored exterior.</text>
+</svg>

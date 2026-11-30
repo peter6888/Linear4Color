@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(Linear4Color VERSION 0.2.2 LANGUAGES CXX)
+project(Linear4Color VERSION 0.3.0 LANGUAGES CXX)
 if(POLICY CMP0167)
   cmake_policy(SET CMP0167 NEW)
 endif()
@@ -29,3 +29,54 @@ add_test(NAME disk_certificate COMMAND l4c_disk_test)
 add_executable(l4c_packing_test tests/packing_test.cpp)
 target_link_libraries(l4c_packing_test PRIVATE l4c)
 add_test(NAME configuration_packing COMMAND l4c_packing_test)
+
+add_executable(l4c_extend src/extend.cpp)
+target_link_libraries(l4c_extend PRIVATE l4c)
+add_executable(l4c_extension_test tests/extension_test.cpp)
+target_link_libraries(l4c_extension_test PRIVATE l4c)
+add_test(NAME boundary_extension COMMAND l4c_extension_test)
+
+add_executable(l4c_kempe src/kempe.cpp)
+target_link_libraries(l4c_kempe PRIVATE l4c)
+add_executable(l4c_kempe_test tests/kempe_test.cpp)
+target_link_libraries(l4c_kempe_test PRIVATE l4c)
+add_test(NAME exterior_kempe COMMAND l4c_kempe_test)
+
+add_executable(l4c_sequence_test tests/sequence_test.cpp)
+target_link_libraries(l4c_sequence_test PRIVATE l4c)
+add_test(NAME kempe_sequence COMMAND l4c_sequence_test ${CMAKE_CURRENT_SOURCE_DIR}/examples)
+
+add_executable(l4c_abstract src/abstract.cpp)
+target_link_libraries(l4c_abstract PRIVATE l4c)
+add_executable(l4c_abstract_test tests/abstract_test.cpp)
+target_link_libraries(l4c_abstract_test PRIVATE l4c)
+add_test(NAME abstract_kempe COMMAND l4c_abstract_test ${CMAKE_CURRENT_SOURCE_DIR}/examples)
+
+add_executable(l4c_closure src/closure.cpp)
+target_link_libraries(l4c_closure PRIVATE l4c)
+add_executable(l4c_closure_test tests/closure_test.cpp)
+target_link_libraries(l4c_closure_test PRIVATE l4c)
+add_test(NAME kempe_closure COMMAND l4c_closure_test ${CMAKE_CURRENT_SOURCE_DIR}/examples)
+
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Python3_Interpreter_FOUND AND UNIX)
+  add_test(NAME closure_batch COMMAND ${Python3_EXECUTABLE}
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/audit_closure_test.py
+    $<TARGET_FILE:l4c_closure> ${CMAKE_CURRENT_SOURCE_DIR}/examples)
+endif()
+
+add_executable(l4c_packed_closure_test tests/packed_closure_test.cpp)
+target_link_libraries(l4c_packed_closure_test PRIVATE l4c)
+add_test(NAME packed_closure COMMAND l4c_packed_closure_test ${CMAKE_CURRENT_SOURCE_DIR}/examples)
+
+add_executable(l4c_closure_bench src/closure_benchmark.cpp)
+target_include_directories(l4c_closure_bench PRIVATE tests)
+target_link_libraries(l4c_closure_bench PRIVATE l4c)
+
+add_executable(l4c_direct_partitions_test tests/direct_partitions_test.cpp)
+target_link_libraries(l4c_direct_partitions_test PRIVATE l4c)
+add_test(NAME direct_partitions COMMAND l4c_direct_partitions_test ${CMAKE_CURRENT_SOURCE_DIR}/examples)
+
+add_executable(l4c_ring12_test tests/ring12_test.cpp)
+target_link_libraries(l4c_ring12_test PRIVATE l4c)
+add_test(NAME ring12 COMMAND l4c_ring12_test ${CMAKE_CURRENT_SOURCE_DIR}/examples)

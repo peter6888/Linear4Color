@@ -1,6 +1,12 @@
-# Linear4Color — v0.2.2
+# Linear4Color — v0.3 development
 
 A C++17 research scaffold for reproducing the 2026 linear-time planar four-coloring algorithm. **This release is a correct-by-construction baseline, not an implementation of the paper's O(n) or O(n log n) algorithm.** It uses ordinary Kempe traversals and exact DSATUR search on a residual core. It does not guarantee practical runtime on arbitrary large planar graphs.
+
+The destination is a complete, reviewable proof and a dependable reusable library.
+The [proof and library release contract](docs/release_contract.md) separates the
+v0.3 merge gates from the remaining mathematical and production requirements.
+CI checks Linux/macOS Release builds and a Linux sanitizer build; check results
+must pass before merging this milestone.
 
 ## Build and run
 
@@ -100,7 +106,10 @@ The library also provides `kempe_batch`: swap the union of selected two-color co
 | Parse and structurally match the pinned 8,200-file D corpus | Implemented; full structural/disk audit passed |
 | Disk-side certification | Implemented, subject to documented embedding assumptions |
 | Conservative non-touching candidate batches | Implemented; stronger separation than the paper may require |
-| D-reducibility, discharging and special cases outside the D corpus | Not implemented |
+| Fixed-boundary extension and small-ring census | Implemented, budgeted exact search |
+| Concrete exterior components, single/multi-step swaps and replay | Implemented, bounded search for a supplied disk-certified host |
+| Complementary partitions and ranked closure certificates | Complete certificates for all 292 supported configurations (ring≤11); larger rings unsupported |
+| Full D-reducibility, discharging and special cases outside the D corpus | Not implemented |
 | Obstructing-cycle recursion and simultaneous reductions | Not implemented |
 | Randomized / deterministic batched extension from near-linear paper | Not implemented |
 | Recursive r-divisions, compact encodings, tabulated Kempe changes | Not implemented |
@@ -147,7 +156,7 @@ ctest --test-dir build --output-on-failure
 ./build/l4c_match --disk /tmp/l4c-configs/D < examples/k4.txt
 ```
 
-`l4c_audit` reconstructs each abstract configuration, runs Boost planarity/embedding, checks the serialized rotation and disk certificate, and checks structural self-matching. It prints per-file failures and aggregate counts, exits 2 for failures and 1 for invalid input. Because the embedding is computed anew, an audit failure is not necessarily an invalid upstream pattern. The full pinned 8,200-file corpus passed locally on macOS and in the Linux v0.2.2 validation; the current CTest suite has four passing tests. The paper's remaining topology conditions, D-reducibility/extension checking and algorithmic complexity are not certified by this tool.
+`l4c_audit` reconstructs each abstract configuration, runs Boost planarity/embedding, checks the serialized rotation and disk certificate, and checks structural self-matching. It prints per-file failures and aggregate counts, exits 2 for failures and 1 for invalid input. Because the embedding is computed anew, an audit failure is not necessarily an invalid upstream pattern. The full pinned 8,200-file corpus passed locally on macOS and in the Linux v0.2.2 validation; the v0.2 CTest suite had four passing tests. The paper's remaining topology conditions, D-reducibility/extension checking and algorithmic complexity are not certified by this tool.
 
 ## v0.2.2 — conservative configuration packing
 
@@ -183,7 +192,7 @@ three disconnected D0000 copies selected three occurrences with zero skipped
 patterns, with vertex separation and absence of cross edges independently checked.
 
 
-## v0.2 merge scope and validation
+## v0.2 merge scope and validation (completed milestone)
 
 v0.2 is an experimental configuration-tooling milestone: parsing, structural
 matching, disk checks, corpus audit and conservative candidate packing. These
@@ -214,3 +223,657 @@ the CLI obtains these through Boost. Greedy packing is maximal for the supplied,
 successfully parsed patterns in that embedding, not maximum. Matching and packing
 have no linear-time guarantee. Short-cycle hypotheses, D-reducibility, extension
 and end-to-end complexity remain outside this release.
+
+
+## v0.3 development — fixed-boundary extension
+
+The first v0.3 module answers a finite question: for a fixed proper coloring of
+all ring vertices, can the abstract configuration's interior be colored without
+changing the ring? `l4c_extend` searches the interior with a minimum-remaining-
+colors ordering and checks every successful witness against all abstract edges.
+It does not modify a host graph or the baseline coloring executable.
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+ctest --test-dir build --output-on-failure
+
+# All boundary color classes, up to a global permutation of the four colors:
+./build/l4c_extend --census /tmp/l4c-configs/D/D0000.conf
+
+# Fixed ring colors, in configuration order, using zero-based colors:
+printf '0 1 0 1 0 2\n' | ./build/l4c_extend /tmp/l4c-configs/D/D0000.conf
+printf '0 1 0 1 0 1\n' | ./build/l4c_extend /tmp/l4c-configs/D/D0000.conf
+```
+
+Measured D0000 results:
+
+| Input | Result | Meaning |
+|---|---|---|
+| Canonical boundary census | 31 classes: 16 extended, 15 blocked, 0 unknown | Removes global color renaming only, not boundary rotations/reflections |
+| Ring `0 1 0 1 0 2` | `extended`, 5 search nodes | Full witness printed as `vertex color`; ring preserved |
+| Ring `0 1 0 1 0 1` | `blocked`, 5 search nodes | Exhaustive search found no extension with this fixed ring |
+
+Expected census line:
+
+```text
+orbits=31 extended=16 blocked=15 unknown=0 nodes=141
+```
+
+`blocked` applies only to that fixed boundary. It is **not** evidence that D0000
+is not D-reducible. This census alone does not model exterior Kempe connectivity.
+The concrete-exterior module below handles swaps in one supplied host; the
+consistency condition and quantification over possible exteriors remain later
+v0.3 milestones. No universal
+extension, reduction or linear-time claim follows from this census.
+
+Resource limits are explicit: at most 64 total vertices for fixed-boundary
+search, ring size 3–10 for a census, and a default budget of 1,000,000 search nodes.
+The census shares that budget across all boundary cases. Budget exhaustion is
+reported as `unknown`, never as `blocked`; cases after exhaustion remain unknown.
+The library accepts a custom node budget. CLI exit codes are 0 for a conclusive
+fixed search or complete census, 2 for unknown/incomplete search, and 1 for invalid
+input. A blocked fixed coloring is a conclusive result and exits 0.
+
+Validation: Release CTest **5/5** passed on Linux. The new test compares against
+an independent brute-force oracle for every proper labeled boundary of both a
+four-wheel (all 256 raw ring assignments) and D0000 (all 4,096 raw ring assignments,
+up to 256 interior assignments each). It also checks witness validity, fixed ring
+preservation, the K4 case, invalid ring input and node-budget exhaustion.
+macOS validation of this fixed-boundary module subsequently passed all five
+tests and reproduced the census line above (user-reported).
+
+Upstream format research: `computer-checks/FORMAT.md` and `README.md` at commit
+`6cb85666ce89cf8bd813132e4c5dd56053e367a5` describe configuration rotations and
+cartwheel/discharging checks. They do not supply a fixed-boundary extension
+certificate in the `.conf` format. The module here is an independently written
+finite-search diagnostic, not a port of an upstream reducibility verifier.
+
+
+## v0.3 development — concrete exterior Kempe swaps and replay
+
+`l4c_kempe` now connects the fixed-boundary solver to an actual partially colored
+host graph. It requires a disk-certified occurrence, leaves precisely that
+occurrence's interior uncolored, and computes two-color components in the
+remaining exterior graph **including ring edges and all exterior vertices**.
+It never traverses the deleted interior. Therefore two ring vertices joined
+through an exterior vertex must swap together, even when they are disconnected
+in the ring alone.
+
+Search first tries direct extension. It then tries each single initial exterior
+component meeting the ring, for all six unordered color pairs. A successful
+record contains the pair, seed, exact component and final coloring of the entire
+host. `--verify` recomputes the component, checks every exterior color is either
+preserved or swapped as specified, and checks all final host edges. Replay does
+not call the extension solver and does not trust the recorded component list.
+
+### Reproducible example
+
+`examples/kempe_case.txt` adds a colored exterior hub (vertex 10) to the D0000 disk.
+The hub connects to every ring vertex. It and the D0000 example are derived from
+the existing MIT-licensed fixture; see `third_party/near-linear-4ct-LICENSE.txt`.
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+ctest --test-dir build --output-on-failure
+./build/l4c_kempe examples/D0000.conf examples/kempe_case.txt > /tmp/l4c-kempe-record.txt
+./build/l4c_kempe --verify examples/D0000.conf examples/kempe_case.txt /tmp/l4c-kempe-record.txt
+```
+
+Measured Linux output: search prints `status=extended attempts=5 nodes=25` to
+stderr; replay prints `verified` to stdout. The successful record specifies color
+pair `(0,3)`, seed vertex `2`, and the one-vertex exterior component `{2}`.
+
+| Stage | Ring colors (vertices 0–5) | Result |
+|---|---|---|
+| Initial exterior | `0 1 0 1 0 1` | Fixed-boundary extension is blocked |
+| Swap component `{2}` for pair `(0,3)` | `0 1 3 1 0 1` | Fixed-boundary extension succeeds |
+| Fill interior vertices 6–9 | `2 0 2 3` | All 27 host edges pass the final coloring check |
+
+The exterior hub stays color `2`. In contrast, for pair `(0,2)` the component
+seeded at ring vertex 0 is `{0,2,4,10}`. Swapping vertex 0 alone for that pair would
+be invalid: connectivity through vertex 10 must be respected. The tests check
+this component against an independent transitive-closure oracle for every pair
+and every eligible seed in the example.
+
+### Case and record formats
+
+A case file contains `n m`, then `m` zero-based host edge pairs, then one host
+vertex ID for every configuration vertex in configuration order, then `n` host
+colors. Exactly the mapped interior vertices must have color `-1`; every other
+vertex must be colored 0–3, properly. The CLI computes a planar embedding and
+checks the mapped disk; if the chosen embedding does not certify this occurrence,
+the case is rejected. It does not search alternative embeddings or mappings.
+
+The plain-text record has four lines:
+
+```text
+L4C_KEMPE_V1
+0 3 2
+1 2
+11 0 1 3 1 0 1 2 0 2 3 2
+```
+
+Line 2 is `color_a color_b seed`. Line 3 is the component size followed by its
+sorted host IDs. Line 4 is the final color count followed by colors in host ID
+order. A direct-extension record uses `-1 -1 -1` and an empty component. A record
+is checked against the supplied case and configuration; it is not a standalone
+proof of reducibility or a cryptographically signed certificate.
+
+Search has a shared default budget of 1,000,000 interior-search nodes. CLI exit
+codes: 0 for a successful search or valid replay; 1 for invalid input/record;
+2 for an unknown result due to exhausted budget; 3 when direct extension and all
+examined single-component swaps conclusively fail. `no_single_swap` says nothing
+about longer swap sequences or a different exterior. The node budget does not
+bound the cost of component traversal or input validation. The library accepts
+a custom search-node budget and requires a valid simple spherical rotation system.
+
+Validation: Linux Release CTest **6/6** passed. New tests cover the full exterior
+component relation, successful replay, direct extension, exhausted budget,
+incorrectly colored interiors, and tampered components, pairs and final colors.
+The concrete CLI search/replay example passes. macOS validation of this single-step exterior module subsequently passed all six
+tests and reproduced the 5-attempt/25-node search and successful replay (user-reported). The fixed-boundary module was already verified on
+both Linux and macOS.
+
+Remaining v0.3 research: abstract exterior-state enumeration with the correct
+topological constraints and quantifiers, universally admissible boundary transformations,
+and the consistency condition needed for D-reducibility. This concrete-exterior
+search is a verified operation on one supplied graph, not a proof covering all
+possible exteriors. It does not implement simultaneous reduction or an O(n) bound.
+
+
+## v0.3 development — bounded multi-step Kempe search
+
+`l4c_kempe --sequence` now performs breadth-first search of **full exterior
+colorings**. Every step recomputes the component in the current state. Components
+not meeting the ring are also considered: although such a swap does not change
+ring colors immediately, it may change connectivity for a later step. Distinct
+exterior states are never merged just because their ring colors agree.
+
+![A shortest two-step Kempe extension on the synthetic seven-vertex fixture](docs/images/kempe_sequence.svg)
+
+The new synthetic wheel fixture has one interior vertex and six ring vertices,
+with three additional exterior chords. Direct extension and every single initial
+component swap fail. Two steps succeed:
+
+| State | Ring colors (vertices 0–5) | Operation / result |
+|---|---|---|
+| Initial | `3 1 2 3 0 2` | Four colors used; the center has no available color |
+| Step 1 | `0 1 2 3 0 2` | Swap component `{0}` for pair `(0,3)`; still blocked |
+| Step 2 | `0 3 2 3 0 2` | Swap component `{1}` for pair `(1,3)`; center gets color 1 |
+
+Before step 1, vertices 0 and 1 are connected for pair `(1,3)`. After step 1,
+vertex 1 is a singleton for that pair. Thus the record cannot be replayed in
+reverse order. The illustration shows the ring and spokes only; the fixture
+also contains exterior chords `(1,4)`, `(1,5)`, `(2,4)`. Regenerate the figure with
+`python docs/render_sequence_demo.py` (standard library only).
+
+```sh
+./build/l4c_kempe --sequence examples/two_step.conf examples/two_step_case.txt > /tmp/l4c-sequence.txt
+./build/l4c_kempe --verify examples/two_step.conf examples/two_step_case.txt /tmp/l4c-sequence.txt
+```
+
+Measured Linux summary:
+
+```text
+status=extended steps=2 states=111 attempts=27 nodes=28
+verified
+```
+
+The old single-step command on this case returns `no_single_swap` (exit 3).
+The new record format is `L4C_KEMPE_V2`, followed by a step count, then one line
+per step containing `a b seed component_size component_vertices...`, and finally
+`host_size final_colors...`. `--verify` accepts both V1 and V2. It recomputes and
+checks every component using the evolving exterior coloring, then checks the
+complete final host coloring without calling an extension solver.
+
+Default limits: depth 3, 1,000 stored exterior states and 1,000,000 shared interior
+search nodes. The library accepts custom `SequenceLimits`. Hosts are limited to
+256 vertices, configuration extension still to 64 vertices, and depths/serialized
+records to 1,024 steps. These are small-instance diagnostics; storage and runtime
+can grow exponentially. State limits may stop search before queued states are
+checked. Search-node counts do not include component traversal or input checking.
+
+| Sequence status | Meaning | CLI exit |
+|---|---|---|
+| `extended` | A verified sequence and full final coloring were found | 0 |
+| `depth_limit` | All states within the configured depth were checked without extension; deeper moves were cut | 3 |
+| `exhausted` | The reachable Kempe orbit of this supplied exterior was exhausted without extension | 3 |
+| `unknown` | State or interior-search budget prevented completion | 2 |
+
+Neither `depth_limit` nor `exhausted` is a proof about other possible exterior
+graphs. In particular, this does not implement universal D-reducibility checks.
+There is no quotient by color renaming in this concrete sequence search and no
+simultaneous reduction or linear-time bound. The next module separately enumerates
+a conservative abstraction of boundary connectivity.
+
+Validation: Linux Release CTest **7/7** passed. The sequence test independently
+computes a shortest path with a separate transitive-closure-based BFS oracle and
+confirms length 2. It checks depth-0/depth-1 failure, state/node-budget exhaustion,
+V2 round-trip serialization, rejection of reversed/missing/tampered steps and bad
+final colors, and compatibility with the prior V1 example. macOS validation of
+the new sequence module subsequently passed all seven tests on macOS and reproduced
+the two-step search and replay result (user-reported).
+
+
+## v0.3 development — abstract complementary connectivity
+
+`l4c_abstract` goes beyond a supplied exterior graph: it enumerates a conservative
+set of possible two-color connectivity partitions on the ring. A block contains
+all ring vertices belonging to one exterior component for that color pair.
+Non-pair vertices have label `-1`. Block labels use canonical restricted-growth
+order. Ring edges whose endpoints both belong to the pair force those endpoints
+into the same block.
+
+![Complementary exterior components cannot interleave on the ring](docs/images/abstract_partitions.svg)
+
+Checking one color pair independently is too weak. For complementary pairs such
+as `(0,2)` and `(1,3)`, their components are vertex-disjoint in the same exterior
+disk. Their boundary partitions therefore must be jointly noncrossing: disjoint
+blocks cannot have alternating endpoints around the ring. The tool checks all
+jointly noncrossing pairs of partitions. This is an **overapproximation** of
+realizable colored exteriors, not a claim that every enumerated state is realizable.
+Regenerate the illustration with `python docs/render_abstract_demo.py`.
+
+### The sufficient condition and its quantifiers
+
+For one fixed proper ring coloring and one split of the four colors into two
+pairs, the tool requires:
+
+> For every enumerated joint connectivity state, there exists a choice of one
+> of the two pairs and a union of its blocks whose swap gives a ring coloring
+> with a proper extension to the abstract disk.
+
+Each successful state has its own explicit swap mask and full extension witness.
+The chosen pair and mask may differ between states. One successful state is
+insufficient: the certificate must cover the entire enumerated set, in canonical
+order. The independent verifier re-enumerates that set and checks every witness
+without invoking the extension search.
+
+Why this is sufficient for the fixed ring coloring: an actual disk-certified
+host occurrence has no interior neighbors outside its disk and boundary. After
+deleting the interior, the two complementary pairs induce one of the enumerated
+joint partitions. Ring edges force merges; disjoint paths with alternating
+boundary endpoints cannot coexist in a disk, so crossing states are excluded.
+Swapping every actual exterior component associated with the selected blocks
+preserves the exterior coloring. The recorded extension agrees with the resulting
+ring and checks all abstract disk edges. Together they form a proper host coloring.
+This argument assumes the mapped occurrence passes the existing disk/degree checks.
+It is a sufficient test, not the full D-reducibility consistency algorithm.
+
+### Reproducible results
+
+```sh
+./build/l4c_abstract examples/D0000.conf
+printf '0 1 0 1 2 3 0 2\n' | ./build/l4c_abstract --certify examples/D0000.conf > /tmp/l4c-abstract.txt
+./build/l4c_abstract --verify examples/D0000.conf /tmp/l4c-abstract.txt
+```
+
+The certify input is six ring colors followed by the chosen pair `(0,2)`; its
+complement is `(1,3)`. Measured Linux results:
+
+```text
+orbits=31 fixed=16 complementary=4 unresolved=11 unknown=0 nodes=1934
+status=certified partitions=12 nodes=102
+verified partitions=12
+```
+
+| D0000 boundary classes | Count | What was checked |
+|---|---:|---|
+| Fixed ring extends directly | 16 | Explicit proper interior coloring |
+| Complementary certificate passes | 4 | Every joint state for a chosen split has a swap/extension witness |
+| Unresolved by this sufficient test | 11 | No passing split among `(0,1)/(2,3)`, `(0,2)/(1,3)`, `(0,3)/(1,2)` |
+| Unknown due to budget | 0 | Search completed within the configured node budget |
+
+For example, ring `0 1 0 1 2 3` cannot extend directly. Neither `(0,2)` alone
+nor `(1,3)` alone passes the one-pair universal test, but their joint planarity
+constraint yields a 12-state certificate. The 11 unresolved classes are **not**
+counterexamples to reducibility: abstract states may be unrealizable, and longer
+or consistency-based transformations are not checked by this sufficient test.
+This one-step test alone does not complete the D0000 check. The ranked closure
+module below covers the remaining classes by referencing lower-rank states.
+
+### Certificate format, limits and validation
+
+`L4C_COMPLEMENT_V1` is followed by a line containing `ring_size ring_colors...`,
+a line containing `a b joint_state_count`, and one witness line per joint state.
+Each witness line contains `r` labels for the first partition, `r` for its
+complement, a pair-choice bit (0 first / 1 complement), a block mask, then
+`vertex_count full_configuration_colors...`. The file is checked against the
+supplied configuration. Missing/duplicate states, wrong masks and invalid
+boundary/interior colors are rejected.
+
+Limits: ring size 3–10, at most 64 configuration vertices, and 1,000,000 shared
+extension-search nodes per CLI invocation. The census shares this budget across
+all boundary classes and three splits. Enumeration/embedding/validation work is
+not included in that node count. The library accepts a custom node budget.
+CLI exit codes: 0 for completed census, successful certification or valid replay;
+1 for invalid input/record; 2 for unknown due to budget; 3 for an unresolved
+`--certify` request. A completed census may include unresolved classes.
+
+Linux Release CTest **8/8** passed. Tests compare all pair partitions for all 31
+canonical proper six-vertex boundaries against a separately filtered exhaustive
+set-partition oracle; compare joint states against an independent crossing
+predicate; check noncrossing counts 14 and 42 for four/five separated terminals;
+check actual exterior projections from both prior fixtures are included; reject
+missing/duplicate/tampered certificate witnesses; and instantiate one abstract
+witness as actual Kempe operations for replay by the concrete sequence verifier.
+The earlier sequence and complementary modules are verified on Linux and macOS
+(user-reported 8/8 tests, census and 12-state certificate replay). No full-corpus reducibility audit or
+end-to-end complexity claim is made.
+
+
+## v0.3 development — ranked closure and strategy instantiation
+
+A state that cannot reach a direct extension in one abstract move can still
+reach an already certified state. `l4c_closure` iterates this sufficient condition
+in synchronous rounds and emits a certificate whose dependencies always point
+to strictly lower ranks. Global color renaming is normalized; ring positions
+are not rotated or reflected.
+
+![D0000 closure covers all 31 boundary classes in five rounds](docs/images/kempe_closure.svg)
+
+For D0000, the base has 16 directly extending classes. Five rounds add
+**4, 3, 4, 3, 1**, covering **31/31** with zero uncovered classes. This supersedes
+the 11 unresolved classes of the earlier one-step sufficient test; that older
+CLI retains its original meaning and output.
+
+```sh
+./build/l4c_closure examples/D0000.conf > /tmp/l4c-closure.txt
+./build/l4c_closure --verify examples/D0000.conf /tmp/l4c-closure.txt
+
+# Turn the abstract strategy into actual exterior component swaps:
+./build/l4c_closure --instantiate examples/D0000.conf examples/kempe_case.txt /tmp/l4c-closure.txt > /tmp/l4c-closure-sequence.txt
+./build/l4c_kempe --verify examples/D0000.conf examples/kempe_case.txt /tmp/l4c-closure-sequence.txt
+```
+
+Measured Linux output:
+
+```text
+status=complete orbits=31 base=16 certified=31 unresolved=0 rounds=5 nodes=141 moves=897
+verified orbits=31 certified=31
+status=extended steps=1
+verified
+```
+
+The five proof rounds are worst-case strategy ranks, not a claim that every
+concrete exterior needs five swaps. The supplied hub case follows a one-swap
+branch. Instantiation recomputes the actual joint connectivity at each stage,
+translates canonical color names to actual colors, swaps complete actual
+components, and finally fills the interior with a rank-zero witness. The output
+is an ordinary V2 record, checked by the existing concrete replay verifier.
+
+`examples/D0000.closure` bundles the complete generated certificate; verify it
+with `./build/l4c_closure --verify examples/D0000.conf examples/D0000.closure`.
+The diagram reads its counts from this file; regenerate it with
+`python docs/render_closure_demo.py`. The proof applies to the supplied abstract
+configuration; the fixture's MIT attribution remains in
+`third_party/near-linear-4ct-LICENSE.txt`.
+
+### Validation and scope
+
+Linux Release CTest **9/9** passed. The new test independently enumerates all
+ordinary six-terminal partitions and filters them globally, constructs the
+transition rules with separate color normalization/manual swaps, and uses an
+independent exhaustive interior-coloring oracle for base states. Its synchronous
+fixed-point computation reproduces every class's rank and the six rank counts
+`16,4,3,4,3,1`. Tests reject circular links, missing state coverage, invalid masks
+and bad base witnesses, verify partial/budget-limited certificates, and instantiate
+all 31 classes with both original and permuted host IDs/color names.
+
+Additional pinned-corpus smoke checks completed with verified certificates:
+
+| Configuration | Boundary classes | Base | Final covered | Rounds |
+|---|---:|---:|---:|---:|
+| D0000 | 31 | 16 | 31 | 5 |
+| D0001 | 91 | 39 | 91 | 6 |
+| D0002 | 274 | 111 | 274 | 8 |
+| D0003 | 274 | 100 | 274 | 7 |
+
+These are four individual checks, not a full 8,200-configuration reducibility
+audit. The older full-corpus structural/disk audit is a separate result.
+macOS validation of the closure stage subsequently passed all nine tests and
+reproduced the complete D0000 certificate (user-reported).
+
+Default limits are 64 rounds, 1,000,000 interior-search nodes and 5,000,000
+candidate-mask checks, with ring sizes 3–10 and at most 64 configuration vertices.
+The counters exclude enumeration/embedding/validation. Search always emits a
+verifiable certificate, including partial results; exit 0 means complete,
+2 budget-unknown, 3 fixed-point/round-limited partial, and 1 invalid input.
+`--verify` exits 0 for a valid partial certificate as well, so inspect its
+`certified` count. No claims are made for rank `-1` rows. Library instantiation
+caps output at 1,024 swaps to match V2 parsing.
+
+See [the certificate argument and format](docs/closure_certificate.md) for the
+quantifiers, normalization, strict-rank induction and assumptions. This is a
+finite sufficient-condition certificate in the documented disk model. It is not
+a formal proof assistant verification, the complete upstream D-reducibility
+implementation, discharging, simultaneous graph reduction or an O(n) coloring
+algorithm. Those remain subsequent milestones.
+
+
+## v0.3 development — resumable corpus certification (ring≤10 baseline)
+
+The figures in this section record the ring≤10 baseline. Current limits are
+reported by `l4c_closure --limits`; see the ring-11 milestone below for the latest
+scope and expected full-directory results.
+
+The batch driver classifies the full pinned corpus, generates certificates for
+supported inputs, and invokes standalone verification before counting a case as
+complete. It supports checkpoints, semantic resume and a verification-only mode.
+
+![Measured closure coverage: 82 certified and 8118 outside the current limits](docs/images/closure_batch.svg)
+
+| Scope | Result |
+|---|---|
+| All discovered configuration files | 8,200 classified |
+| Current supported subset (ring≤10, vertices≤64) | **82 / 82 complete certificates**, all reverified |
+| Boundary classes covered in those certificates | 161,452 |
+| Maximum closure rank in supported cases | 13 |
+| Larger-ring configurations | **8,118 unsupported**, not certified |
+
+Start with a short prefix, then resume across the full corpus:
+
+```sh
+python3 scripts/audit_closure.py /tmp/l4c-configs/D --output /tmp/l4c-closure-audit --limit 4
+python3 scripts/audit_closure.py /tmp/l4c-configs/D --output /tmp/l4c-closure-audit --resume --timeout 30
+python3 scripts/audit_closure.py /tmp/l4c-configs/D --output /tmp/l4c-closure-audit --verify-only --timeout 30
+```
+
+The prefix run reports `complete=4`. Full-scope runs report
+`complete=82 unsupported=8118` and intentionally exit **2** because all 8,200
+selected cases have not been certified. Unsupported is distinct from a failed
+proof or a reducibility counterexample. Prefix selection is always explicit in
+the manifest; it never silently becomes a full-corpus claim.
+
+Cached proofs are reverified with the current executable. Tampered/partial proofs
+are not counted complete, even if a manifest says otherwise. Per-file input,
+tool/script and proof hashes record provenance; atomic checkpoints and an output
+lock support safe resume. `--verify-only` performs no search. Default wall limit
+is 30 seconds per search or verification subprocess, in addition to C++ budgets.
+The driver requires Python 3 on macOS/Linux (standard library only).
+
+Linux CTest **10/10** passed, including eight batch integration tests. The measured
+full classification and standalone re-verification both completed with the counts
+above. The ring≤10 batch stage subsequently passed 10/10 tests and reproduced
+`complete=82 unsupported=8118` on macOS (user-reported). At that baseline milestone, nine C++ tests remained available without Python.
+The current suite adds the packed-closure C++ test.
+
+See [batch workflow, status meanings and ring histogram](docs/closure_batch.md),
+[measured summary](docs/results/closure_audit_summary.json) and
+[82 supported-case records](docs/results/closure_supported.csv).
+Regenerate the figure with `python docs/render_batch_demo.py`.
+The next scalability work concerns ring sizes 11–18; no full-corpus reducibility,
+discharging, simultaneous reduction or linear-time claim is established here.
+
+
+## v0.3 development — packed search and ring-11 coverage
+
+The current engine supports ring≤11. It reports its actual range with
+`l4c_closure --limits`; the batch driver queries it automatically and falls back
+to ring≤10 only for older binaries without that capability query.
+
+![Ring-11 coverage: 292 complete certificates and 7908 still outside the current limits](docs/images/closure_ring11.svg)
+
+All **292 supported configurations** now have complete certificates, including
+all **210 ring-11 configurations**. They cover **1,711,462 boundary classes**,
+with maximum closure rank **15**. A separate full-directory verify-only run
+accepted all 292. The other **7,908** files (ring sizes 12–18) remain unsupported.
+The original 82 proof files are byte-identical after the search optimization.
+
+Search now uses two-bit canonical color keys, a bounded packed partition cache,
+and rank-only snapshots. The default candidate-mask budget is **50,000,000**,
+up from 5,000,000; D0017 needs 7,267,445 checks and correctly returned unknown
+under the old budget. The partition cache defaults to **64 MiB of retained
+payload**, not total process memory. The one-million interior-search-node and
+64-round limits remain. Verification retains vector-based states and swaps;
+it does not trust the packed search representation or cache. V1 proof files
+and concrete V2 replay records retain their formats.
+
+```sh
+./build/l4c_closure --limits
+./build/l4c_closure examples/D0017.conf > /tmp/l4c-ring11.closure
+./build/l4c_closure --verify examples/D0017.conf /tmp/l4c-ring11.closure
+
+# Reuse your existing directory; old complete proofs are reverified:
+python3 scripts/audit_closure.py /tmp/l4c-configs/D --output /tmp/l4c-closure-audit --resume --timeout 30
+python3 scripts/audit_closure.py /tmp/l4c-configs/D --output /tmp/l4c-closure-audit --verify-only --timeout 30
+```
+
+D0017 reports `certified=7381 unresolved=0 rounds=13 nodes=36620 moves=7267445`
+(with additional cache counters); standalone verification prints
+`verified orbits=7381 certified=7381`. The directory summary is now
+`complete=292 unsupported=7908`, still intentionally exiting **2** for incomplete
+full-corpus coverage. Rebuild before running the wider audit; an old executable
+is deliberately kept within its conservative legacy limits by the driver.
+
+Linux Release CTest **11/11** passed. Differential tests compare packed versus
+vector swaps for all canonical boundaries through ring 8, old-search byte
+identity under disabled/tiny/default caches, a reference two-round ring-11 proof,
+and complete ring-11 verification plus concrete strategy instantiation. The
+optional `l4c_closure_bench` requires byte-identical verified proofs across three
+alternating-order trials per implementation. It is a single-fixture search
+benchmark, not an asymptotic result. This ring-11 stage subsequently passed
+11/11 tests and reproduced the 292-case audit on macOS (user-reported).
+
+See [implementation, limits and benchmark](docs/closure_ring11.md),
+[measured coverage](docs/results/closure_ring11_summary.json),
+[292 per-case records](docs/results/closure_ring11_supported.csv), and the
+[benchmark data](docs/results/closure_ring11_benchmark.json).
+Regenerate the coverage diagram with `python docs/render_ring11_demo.py`.
+The next scalability range is ring 12–18; no full-corpus reducibility,
+discharging, simultaneous reduction or O(n) coloring claim is made.
+
+
+## v0.3 development — faster certificate checks and phase timings
+
+This step keeps the same ring≤11 scope. All **292 supported certificates** were
+regenerated and reverified, and every proof file remained **byte-identical** to
+the previous milestone. The other 7,908 configurations are still unsupported.
+No proof obligation or cache-integrity check is skipped to improve runtime.
+
+![D0017 before and after CLI timings with unchanged proof bytes](docs/images/closure_latency.svg)
+
+The reader now checks state counts with independent interval dynamic programming,
+instead of enumerating every joint state and discarding it before verification.
+Joint states are constructed from contracted cyclic runs and immutable templates,
+expanded and sorted into the exact old V1 order. The full checker still checks
+every boundary class, joint state, target/rank and base coloring.
+
+Measured Linux CLI medians for D0017, three alternating-order trials:
+
+| Entire CLI command | c40f07e | Current | Observed ratio |
+|---|---:|---:|---:|
+| Generation, including internal self-check and output | 1.294 s | 0.805 s | 1.6× |
+| Standalone verification, including parsing and full checking | 0.716 s | 0.226 s | 3.2× |
+
+A concurrent corpus run was active. These are single-fixture, machine-specific
+measurements, not general performance or asymptotic guarantees. The current full
+verification-only audit took about **58 seconds** on this machine, with
+**zero generation time**; no comparable whole-corpus before-run time is claimed.
+
+Reuse your existing proof directory after rebuilding:
+
+```sh
+python3 scripts/audit_closure.py /tmp/l4c-configs/D --output /tmp/l4c-closure-audit --verify-only --timeout 30
+```
+
+Expected scope remains `complete=292 unsupported=7908` (exit 2). Progress now
+includes per-case total/generation/verification seconds; the final summary and
+manifest include elapsed time and phase totals. C++ diagnostics distinguish
+search, internal self-check, proof reading and full proof checking. Nested phase
+times must not be added twice. Resume still performs full semantic verification;
+`--verify-only` never searches for a new proof.
+
+Linux CTest **12/12** passed. A frozen Cartesian/filter oracle is compared with
+the new enumeration and order for every canonical proper ring through size 11
+and all six color pairs. Independent DP counts agree in every case. Existing
+malformed/cyclic/incomplete proof tests remain, and batch tests check timing
+accounting, including zero generation time on cached/verification-only cases.
+This latency stage subsequently passed 12/12 tests and the existing-proof audit
+on macOS in about 48.6 seconds, with generation time zero (user-reported).
+
+See [the count recurrence, timing semantics and reuse workflow](docs/closure_latency.md),
+[before/after samples](docs/results/closure_latency_benchmark.json),
+[scope and identity report](docs/results/closure_latency_summary.json), and
+[per-case phase times](docs/results/closure_latency_cases.csv).
+Regenerate the diagram with `python docs/render_latency_demo.py`.
+
+
+## v0.3 development — opt-in ring-12 pilot
+
+Default closure/audit behavior stays **ring≤11**. Ring=12 is available only with
+`--experimental-ring12`; explicit move budgets and header filtering let you try
+one case without launching all 779 matching configurations.
+
+![Ring-12 budget experiment: unknown partial coverage versus complete D0026 certificate](docs/images/ring12_trial.svg)
+
+The first four selected ring-12 files (D0026–D0029) generated complete certificates
+and passed a later verify-only run: **4/4 selected**, covering **88,576 boundary
+classes**. The other **775 ring-12 files were not run**. The measured four-case
+trial took about 52 seconds on Linux; checking those four again took about 6.4
+seconds. This is a sample result, not full ring-12 or full-corpus certification.
+
+Try only the first matching case after rebuilding:
+
+```sh
+./build/l4c_closure --limits
+./build/l4c_closure --experimental-ring12 --limits
+python3 scripts/audit_closure.py /tmp/l4c-configs/D --output /tmp/l4c-ring12-trial --experimental-ring12 --ring-size 12 --limit 1 --move-budget 100000000 --timeout 30
+```
+
+The filtered run reports `discovered=8200 matched=779 selected=1` and should
+select D0026. The measured result is `complete=1` (exit 0). Machine-specific wall
+limits may produce a timeout instead; that is not a mathematical counterexample.
+Use `--verify-only` with the same experiment/filter/limit to reuse an existing
+trial proof rather than searching again.
+
+D0026 needs **57,440,935** candidates. The unchanged default 50-million budget
+stops `unknown` with 15,986 of 22,144 classes covered by a valid partial proof.
+Allowing 100 million completes all 22,144 in 16 rounds; it does not use the whole
+allowance. Verification also needs the experiment flag, but no search budget is
+consumed by proof checking. Defaults and the ordinary 292-case scope are not
+expanded automatically.
+
+```sh
+./build/l4c_closure --experimental-ring12 --move-budget 100000000 examples/D0026.conf > /tmp/l4c-ring12.closure
+./build/l4c_closure --experimental-ring12 --verify examples/D0026.conf /tmp/l4c-ring12.closure
+```
+
+Linux CTest **13/13** passed. Tests cover all 4,096 binary pair-membership profiles
+on a 12-cycle against the Cartesian oracle, exact ordering/counts, early budget
+stops with valid partial proofs, capability/CLI guards and filter scope. Template
+tables are initialized lazily, so default cases do not build the 12-run table.
+The old ring≤11 regressions remain, and four default prefix proofs retained their
+old hashes. macOS validation of this new pilot is pending.
+
+See [trial workflow, limitations and test argument](docs/ring12_trial.md),
+[sample scope/identity report](docs/results/ring12_summary.json), and
+[four selected case records](docs/results/ring12_sample.csv).
+Regenerate the figure with `python docs/render_ring12_demo.py`.
+
+The ring-12 pilot now has two bounded four-case batches: **8/779** configurations
+passed standalone certificate verification; **771 remain untested**. The audit
+driver supports `--offset` after ring filtering for disjoint windows. See the
+[batch command and evidence](docs/ring12_trial.md#second-bounded-batch).

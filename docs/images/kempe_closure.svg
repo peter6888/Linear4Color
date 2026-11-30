@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 440" role="img" aria-labelledby="title desc">
+<title id="title">D0000 ranked closure covers all 31 boundary classes</title>
+<desc id="desc">Sixteen base extensions, then five synchronous rounds add four, three, four, three and one class. Each dependency points to a lower proof rank.</desc>
+<rect width="1000" height="440" rx="16" fill="#f6f8fc"/>
+<text x="30" y="38" text-anchor="start" font-family="Arial, sans-serif" font-size="24" fill="#16243b">D0000: all 31 boundary classes covered by ranked closure</text>
+<text x="30" y="68" text-anchor="start" font-family="Arial, sans-serif" font-size="15" fill="#334155">Counts are read from examples/D0000.closure, not fitted or estimated.</text>
+<text x="30" y="118" text-anchor="start" font-family="Arial, sans-serif" font-size="16" fill="#334155">Base rank 0</text>
+<rect x="155" y="96" width="600" height="30" rx="5" fill="#e2e8f0"/>
+<rect x="155" y="96" width="309.68" height="30" rx="5" fill="#a7d5fa"/>
+<rect x="155.00" y="96" width="309.68" height="30" rx="4" fill="#2563eb"/>
+<text x="785" y="118" text-anchor="start" font-family="Arial, sans-serif" font-size="17" fill="#16243b">+16 → 16/31</text>
+<text x="30" y="163" text-anchor="start" font-family="Arial, sans-serif" font-size="16" fill="#334155">Round 1</text>
+<rect x="155" y="141" width="600" height="30" rx="5" fill="#e2e8f0"/>
+<rect x="155" y="141" width="387.10" height="30" rx="5" fill="#a7d5fa"/>
+<rect x="464.68" y="141" width="77.42" height="30" rx="4" fill="#15803d"/>
+<text x="785" y="163" text-anchor="start" font-family="Arial, sans-serif" font-size="17" fill="#16243b">+4 → 20/31</text>
+<text x="30" y="208" text-anchor="start" font-family="Arial, sans-serif" font-size="16" fill="#334155">Round 2</text>
+<rect x="155" y="186" width="600" height="30" rx="5" fill="#e2e8f0"/>
+<rect x="155" y="186" width="445.16" height="30" rx="5" fill="#a7d5fa"/>
+<rect x="542.10" y="186" width="58.06" height="30" rx="4" fill="#15803d"/>
+<text x="785" y="208" text-anchor="start" font-family="Arial, sans-serif" font-size="17" fill="#16243b">+3 → 23/31</text>
+<text x="30" y="253" text-anchor="start" font-family="Arial, sans-serif" font-size="16" fill="#334155">Round 3</text>
+<rect x="155" y="231" width="600" height="30" rx="5" fill="#e2e8f0"/>
+<rect x="155" y="231" width="522.58" height="30" rx="5" fill="#a7d5fa"/>
+<rect x="600.16" y="231" width="77.42" height="30" rx="4" fill="#15803d"/>
+<text x="785" y="253" text-anchor="start" font-family="Arial, sans-serif" font-size="17" fill="#16243b">+4 → 27/31</text>
+<text x="30" y="298" text-anchor="start" font-family="Arial, sans-serif" font-size="16" fill="#334155">Round 4</text>
+<rect x="155" y="276" width="600" height="30" rx="5" fill="#e2e8f0"/>
+<rect x="155" y="276" width="580.65" height="30" rx="5" fill="#a7d5fa"/>
+<rect x="677.58" y="276" width="58.06" height="30" rx="4" fill="#15803d"/>
+<text x="785" y="298" text-anchor="start" font-family="Arial, sans-serif" font-size="17" fill="#16243b">+3 → 30/31</text>
+<text x="30" y="343" text-anchor="start" font-family="Arial, sans-serif" font-size="16" fill="#334155">Round 5</text>
+<rect x="155" y="321" width="600" height="30" rx="5" fill="#e2e8f0"/>
+<rect x="155" y="321" width="600.00" height="30" rx="5" fill="#a7d5fa"/>
+<rect x="735.65" y="321" width="19.35" height="30" rx="4" fill="#15803d"/>
+<text x="785" y="343" text-anchor="start" font-family="Arial, sans-serif" font-size="17" fill="#16243b">+1 → 31/31</text>
+<text x="30" y="394" text-anchor="start" font-family="Arial, sans-serif" font-size="16" fill="#334155">Every derived witness references strictly lower ranks; cycles and missing states are rejected.</text>
+<text x="30" y="421" text-anchor="start" font-family="Arial, sans-serif" font-size="14" fill="#334155">This certificate covers D0000 in the documented disk model. The 8,200-configuration corpus is not certified.</text>
+</svg>

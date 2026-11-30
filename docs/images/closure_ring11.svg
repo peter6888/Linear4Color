@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 410" role="img" aria-labelledby="title desc">
+<title id="title">Ring-11 milestone: 292 complete closure certificates</title>
+<desc id="desc">292 of 8200 corpus configurations have complete certificates. 7908 larger-ring configurations remain unsupported. All earlier 82 proof files are byte-identical.</desc>
+<rect width="1000" height="410" rx="16" fill="#f6f8fc"/>
+<text x="30" y="40" font-family="Arial, sans-serif" font-size="24" fill="#16243b">Ring-11 milestone: 292 complete certificates verified</text>
+<text x="30" y="78" font-family="Arial, sans-serif" font-size="17" fill="#334155">Full pinned corpus: 292 / 8,200 certified (3.56%)</text>
+<rect x="30" y="95" width="940" height="40" rx="5" fill="#e2e8f0"/>
+<rect x="30" y="95" width="33.47" height="40" fill="#15803d"/>
+<text x="30" y="164" font-family="Arial, sans-serif" font-size="17" fill="#334155">7,908 configurations remain outside the ring≤11 limit.</text>
+<text x="30" y="211" font-family="Arial, sans-serif" font-size="17" fill="#334155">Within the current supported range</text>
+<rect x="30" y="228" width="940" height="40" rx="5" fill="#15803d"/>
+<text x="45" y="255" font-family="Arial, sans-serif" font-size="17" fill="white">292 / 292 generated complete proofs and passed standalone verification</text>
+<text x="30" y="307" font-family="Arial, sans-serif" font-size="17" fill="#16243b">1,711,462 boundary classes; maximum closure rank 15.</text>
+<text x="30" y="341" font-family="Arial, sans-serif" font-size="16" fill="#334155">All 82 earlier proof files remain byte-identical.</text>
+<text x="30" y="380" font-family="Arial, sans-serif" font-size="14" fill="#334155">Finite certificates under the documented disk model; no full-corpus or linear-time claim.</text>
+</svg>

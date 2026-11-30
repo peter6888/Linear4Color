@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 380" role="img" aria-labelledby="title desc">
+<title id="title">82 of 8200 configurations have verified closure certificates</title>
+<desc id="desc">All 82 configurations within ring limit ten are certified. The remaining 8118 configurations have larger rings and are unsupported, not certified.</desc>
+<rect width="1000" height="380" rx="16" fill="#f6f8fc"/>
+<text x="30" y="40" font-family="Arial, sans-serif" font-size="24" fill="#16243b">Closure audit: 82 verified; 8,118 outside current limits</text>
+<text x="30" y="78" font-family="Arial, sans-serif" font-size="17" fill="#334155">Full pinned corpus: ring sizes 6–18</text>
+<rect x="30" y="95" width="940" height="40" rx="5" fill="#e2e8f0"/>
+<rect x="30" y="95" width="9.40" height="40" fill="#15803d"/>
+<text x="30" y="164" font-family="Arial, sans-serif" font-size="17" fill="#16243b">82 / 8,200 certified (1% of the full corpus)</text>
+<text x="30" y="211" font-family="Arial, sans-serif" font-size="17" fill="#334155">Supported subset: ring size ≤ 10 and at most 64 vertices</text>
+<rect x="30" y="228" width="940" height="40" rx="5" fill="#15803d"/>
+<text x="45" y="255" font-family="Arial, sans-serif" font-size="17" fill="white">82 / 82 complete certificates; independently reverified</text>
+<text x="30" y="313" font-family="Arial, sans-serif" font-size="17" fill="#16243b">161,452 boundary classes covered; maximum closure rank 13.</text>
+<text x="30" y="350" font-family="Arial, sans-serif" font-size="14" fill="#334155">Unsupported cases are not failures or reducibility counterexamples. They have not been certified by this tool.</text>
+</svg>

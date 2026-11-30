@@ -929,3 +929,31 @@ proofs without stack mutation, and empty-stack behavior. This disjoint example
 is not evidence for interacting/nested occurrences or automatic unavoidability.
 Snapshots and copied certificates can use substantial memory; no O(n) storage,
 runtime, cancellation or production guarantee is made for this experimental API.
+
+### Run the reduction stack
+
+```sh
+./build/l4c_reduce examples/D0000.conf examples/D0000.closure examples/three_disks.plan < examples/three_disks.txt
+```
+
+The plan starts with a layer count, followed by one configuration-to-host map per
+layer, using **original graph IDs**. The CLI translates those IDs at each layer,
+rejects deleted IDs, and checks each occurrence and complete certificate before
+pushing. This prototype uses one configuration/certificate for every layer.
+The graph format is the baseline `n m` and zero-based edge pairs. Output colors
+use original IDs; progress goes to stderr:
+
+```text
+layer=1 vertices=26
+layer=2 vertices=22
+layer=3 vertices=18
+verified=true layers=3 original=30 smallest=18
+```
+
+![Three disk deletions and verified reverse recovery](docs/images/reduction_stack.svg)
+
+No output coloring is emitted if a plan or recovery fails. The CLI computes the
+initial embedding, uses caller-directed occurrences, then colors the smallest
+graph with the baseline. It is not automatic configuration discovery. The
+`reduction_cli` integration test independently checks original edges and rejects
+truncated plans, negative counts, trailing data and repeated/deleted occurrences.

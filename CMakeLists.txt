@@ -88,3 +88,11 @@ add_test(NAME disk_recovery COMMAND l4c_reduction_test ${CMAKE_CURRENT_SOURCE_DI
 add_executable(l4c_stack_test tests/stack_test.cpp)
 target_link_libraries(l4c_stack_test PRIVATE l4c)
 add_test(NAME reduction_stack COMMAND l4c_stack_test ${CMAKE_CURRENT_SOURCE_DIR}/examples)
+
+add_executable(l4c_reduce src/reduce.cpp)
+target_link_libraries(l4c_reduce PRIVATE l4c)
+if(Python3_Interpreter_FOUND)
+  add_test(NAME reduction_cli COMMAND ${Python3_EXECUTABLE}
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/reduce_cli_test.py
+    $<TARGET_FILE:l4c_reduce> ${CMAKE_CURRENT_SOURCE_DIR}/examples)
+endif()

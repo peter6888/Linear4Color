@@ -130,3 +130,13 @@ Rank -1 rows are allowed only as empty unresolved claims. This is partial
 progress on stage 4. File serialization, independent-process replay and pinned
 upstream comparison remain pending. The verifier shares transition primitives
 with generation, so no independently implemented full checker claim is made.
+
+### Versioned proof files and separate-process replay
+
+L4C_CONSISTENCY_V1 serialization and --certify/--verify CLI actions are now
+implemented. Counts are bounded against regenerated state/matching coverage
+before reading payloads. Semantic replay remains search-free. D0000's 31 rows
+pass separate-process checking; partial records are explicitly partial with a
+nonzero exit code, and corrupted self-links/truncated/extra/huge payloads fail.
+This advances stage 4 but does not prove upstream equivalence or concrete host
+recovery for the new pair rules. No new corpus coverage total is claimed.

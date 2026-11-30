@@ -113,7 +113,7 @@ The library also provides `kempe_batch`: swap the union of selected two-color co
 | Automatic discovery and ordered certified catalogs (v0.5) | Implemented; deterministic candidate scheduling, catalog CLI and explicit baseline fallback; no unavoidability guarantee |
 | Search budgets and cooperative cancellation (v0.6) | Implemented in baseline, automatic reduction and recovery; CLI node budget/SIGINT statuses; no hard time/memory limit |
 | Planar endpoint pairings and vertex/edge boundary conversion (v0.7, in development) | Implemented primitives; Catalan counts through 18 endpoints and boundary round trips through ring 10 tested; no new corpus certification |
-| Full D-reducibility consistency engine and pinned 8,200-file coverage | In development: [implementation/coverage gates](docs/reducibility_plan.md); generic fixed-point pilot implemented for ring≤8; checked extension seeds and in-memory strategy replay implemented for ring≤8; serialization and upstream equivalence pending |
+| Full D-reducibility consistency engine and pinned 8,200-file coverage | In development: [implementation/coverage gates](docs/reducibility_plan.md); generic fixed-point pilot implemented for ring≤8; checked extension seeds and in-memory strategy replay implemented for ring≤8; versioned standalone replay implemented; upstream equivalence and concrete pair-rule recovery pending |
 | Independent local-rule soundness and global proof composition | Conditional stack argument documented; full mathematical obligations remain open |
 | Unavoidability/discharging and special cases outside the D corpus | Not implemented |
 | Obstructing-cycle recursion and simultaneous reductions | Not implemented |
@@ -1291,3 +1291,35 @@ coverage. This is in-memory proof replay, not yet a serialized standalone checke
 or upstream equivalence. Generator and verifier share transition enumeration;
 previous slow-oracle tests reduce but do not eliminate that common trust base.
 No mathematical full D-reducibility or additional corpus coverage claim is added.
+
+### Serialize and independently run certificate replay
+
+```sh
+./build/l4c_consistency --certify examples/D0000.conf > /tmp/D0000.consistency
+./build/l4c_consistency --verify examples/D0000.conf /tmp/D0000.consistency
+```
+
+Expected verification: `experimental=true verified=true coverage=complete states=31 covered=31`.
+Generation writes only the versioned proof to stdout and diagnostic counts to
+stderr. Verification runs in a separate process and does not call either search
+engine. Valid partial coverage returns code 2 and explicitly reports
+`coverage=partial`; complete coverage returns 0; malformed or invalid proof returns
+1 without a verification-success line. These are finite-model replay results,
+not yet an upstream-equivalence or full D-reducibility theorem claim.
+
+`L4C_CONSISTENCY_V1` records ring size, configuration vertex count and exact state
+count, followed by rows in canonical edge-state order. Rank -1 has no payload;
+rank 0 has one color per configuration vertex; positive rank has fixed color,
+exact matching count and one target index per matching. Parsing bounds counts
+before allocation, rejects missing/extra tokens and checks indices/ranges. Semantic
+replay then checks every witness, transition and decreasing-rank dependency.
+The header is not a cryptographic configuration binding: verification against the
+supplied configuration and all its edges determines validity. Proof files and
+the old `L4C_CLOSURE_V1` format are not interchangeable.
+
+`consistency_cli` generates and verifies in distinct processes, tests partial
+coverage without promoting it to complete, and rejects truncation, trailing data,
+wrong/huge counts and a syntactically valid self-link. Replay remains dependent
+on shared transition primitives; standalone process does not imply an
+independently implemented mathematical checker. These certificates are not yet
+consumed by the automatic coloring catalog.

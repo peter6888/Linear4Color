@@ -140,3 +140,13 @@ pass separate-process checking; partial records are explicitly partial with a
 nonzero exit code, and corrupted self-links/truncated/extra/huge payloads fail.
 This advances stage 4 but does not prove upstream equivalence or concrete host
 recovery for the new pair rules. No new corpus coverage total is claimed.
+
+### First pinned external state-set comparison
+
+D0000 was compared with original functions in the pinned upstream checker using
+Planar mode. All canonical states, initial extension membership and final
+feasible membership agree (31 total, 16 initial, 31 final). See
+[experiment and reproduction](upstream_consistency_comparison.md). This advances
+stage 3 on one configuration only. Mixed-vs-synchronous iteration counts are
+not compared. Larger rings, broader coverage and pair-rule concrete recovery
+remain pending; no official coverage count is increased.

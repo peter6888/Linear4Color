@@ -113,7 +113,7 @@ The library also provides `kempe_batch`: swap the union of selected two-color co
 | Automatic discovery and ordered certified catalogs (v0.5) | Implemented; deterministic candidate scheduling, catalog CLI and explicit baseline fallback; no unavoidability guarantee |
 | Search budgets and cooperative cancellation (v0.6) | Implemented in baseline, automatic reduction and recovery; CLI node budget/SIGINT statuses; no hard time/memory limit |
 | Planar endpoint pairings and vertex/edge boundary conversion (v0.7, in development) | Implemented primitives; Catalan counts through 18 endpoints and boundary round trips through ring 10 tested; no new corpus certification |
-| Full D-reducibility consistency engine and pinned 8,200-file coverage | In development: [implementation/coverage gates](docs/reducibility_plan.md); generic fixed-point pilot implemented for ring≤8; checked extension seeds and in-memory strategy replay implemented for ring≤8; versioned standalone replay implemented; upstream equivalence and concrete pair-rule recovery pending |
+| Full D-reducibility consistency engine and pinned 8,200-file coverage | In development: [implementation/coverage gates](docs/reducibility_plan.md); generic fixed-point pilot implemented for ring≤8; checked extension seeds and in-memory strategy replay implemented for ring≤8; versioned standalone replay implemented; D0000 upstream state sets agree; broader equivalence and concrete pair-rule recovery pending |
 | Independent local-rule soundness and global proof composition | Conditional stack argument documented; full mathematical obligations remain open |
 | Unavoidability/discharging and special cases outside the D corpus | Not implemented |
 | Obstructing-cycle recursion and simultaneous reductions | Not implemented |
@@ -1323,3 +1323,13 @@ wrong/huge counts and a syntactically valid self-link. Replay remains dependent
 on shared transition primitives; standalone process does not imply an
 independently implemented mathematical checker. These certificates are not yet
 consumed by the automatic coloring catalog.
+
+### Pinned upstream comparison
+
+The [D0000 planar comparison](docs/upstream_consistency_comparison.md) now runs
+original pinned upstream functions in a separate executable. All 31 canonical
+states, the 16 initial feasible states and the final 31-state set match exactly.
+The checked-in report includes every state and reproducibility hashes. This is
+one corroborating experiment, not full upstream equivalence or corpus coverage.
+Comparison tools are opt-in external harnesses, outside production builds and
+default CTest; instructions pin dependencies and generate only small planar tables.

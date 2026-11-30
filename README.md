@@ -908,3 +908,24 @@ The older colored-case APIs remain available. This permits deleting first and
 coloring afterward, but automatic occurrence selection and recursive stacks are
 not yet implemented. Tests compare both paths and reject malformed adjacency and
 noninjective mappings.
+
+### Multiple reduction layers
+
+`reduction_stack.hpp` provides `ReductionStack`: construct with a valid spherical
+host rotation, then `push(configuration, mapping, certificate)` using IDs in the
+**current** graph. The returned `DiskReduction` translates surviving IDs for the
+next layer. The stack owns snapshots and preserves cyclic order on deletion.
+Each push requires a complete verified closure certificate; partial certificates
+are rejected before mutation. `current_rotation()` exposes the smallest graph
+for coloring, and `recover(colors)` restores all layers in reverse order using
+checked single-disk recovery. Recovery is repeatable and does not consume the
+stack. The empty stack validates and returns its input coloring.
+
+The `reduction_stack` test deletes all three D0000 interiors in
+`examples/three_disks.txt` (30 to 18 vertices), tests two deletion orders and
+cross-layer renumbering, colors the smallest graph, and verifies the recovered
+original graph. It also checks invalid smallest-graph colors, rejected partial
+proofs without stack mutation, and empty-stack behavior. This disjoint example
+is not evidence for interacting/nested occurrences or automatic unavoidability.
+Snapshots and copied certificates can use substantial memory; no O(n) storage,
+runtime, cancellation or production guarantee is made for this experimental API.

@@ -84,3 +84,7 @@ add_test(NAME ring12 COMMAND l4c_ring12_test ${CMAKE_CURRENT_SOURCE_DIR}/example
 add_executable(l4c_reduction_test tests/reduction_test.cpp)
 target_link_libraries(l4c_reduction_test PRIVATE l4c)
 add_test(NAME disk_recovery COMMAND l4c_reduction_test ${CMAKE_CURRENT_SOURCE_DIR}/examples)
+
+add_executable(l4c_stack_test tests/stack_test.cpp)
+target_link_libraries(l4c_stack_test PRIVATE l4c)
+add_test(NAME reduction_stack COMMAND l4c_stack_test ${CMAKE_CURRENT_SOURCE_DIR}/examples)

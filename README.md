@@ -108,14 +108,27 @@ The library also provides `kempe_batch`: swap the union of selected two-color co
 | Conservative non-touching candidate batches | Implemented; stronger separation than the paper may require |
 | Fixed-boundary extension and small-ring census | Implemented, budgeted exact search |
 | Concrete exterior components, single/multi-step swaps and replay | Implemented, bounded search for a supplied disk-certified host |
-| Complementary partitions and ranked closure certificates | Complete certificates for all 292 supported configurations (ring≤11); larger rings unsupported |
-| Full D-reducibility, discharging and special cases outside the D corpus | Not implemented |
+| Complementary partitions and ranked closure certificates (v0.3) | Published complete certificates for 292 ring≤11 configurations; opt-in ring-12 pilot verified 8/779, remaining 771 untested; other larger rings unsupported |
+| Single/multi-layer disk deletion and verified reverse recovery (v0.4) | Implemented; caller-directed mappings, compact IDs, replay traces and runnable plan CLI; interacting/nested coverage remains incomplete |
+| Automatic discovery and ordered certified catalogs (v0.5) | Implemented; deterministic candidate scheduling, catalog CLI and explicit baseline fallback; no unavoidability guarantee |
+| Search budgets and cooperative cancellation (v0.6) | Implemented in baseline, automatic reduction and recovery; CLI node budget/SIGINT statuses; no hard time/memory limit |
+| Planar endpoint pairings and vertex/edge boundary conversion (v0.7, in development) | Implemented primitives; Catalan counts through 18 endpoints and boundary round trips through ring 10 tested; no new corpus certification |
+| Full D-reducibility consistency engine and pinned 8,200-file coverage | In development: [implementation/coverage gates](docs/reducibility_plan.md); fixed-point engine and upstream equivalence checks not yet implemented |
+| Independent local-rule soundness and global proof composition | Conditional stack argument documented; full mathematical obligations remain open |
+| Unavoidability/discharging and special cases outside the D corpus | Not implemented |
 | Obstructing-cycle recursion and simultaneous reductions | Not implemented |
 | Randomized / deterministic batched extension from near-linear paper | Not implemented |
 | Recursive r-divisions, compact encodings, tabulated Kempe changes | Not implemented |
 | End-to-end O(n log n) or O(n) bound | Not achieved |
 
-The v0.2 milestone covers configuration inspection and candidate selection. The next research milestone is to implement and verify the paper's reducibility/extension machinery, topology prerequisites and simultaneous reductions. After implementing its extension algorithm, reproduce the linear-time paper's recursive divisions, boundary connectivity and tabulation. Avoid substituting this DSATUR baseline for any of those proof-dependent steps.
+Versions v0.2–v0.6 are merged milestones: inspection, local certificates,
+checked reduction/recovery, automatic catalog scheduling and cooperative resource
+control. The current v0.7 work targets full D-reducibility mechanisms and evidence
+for the pinned configuration set. The baseline residual solver remains DSATUR;
+its fallback is not a substitute for missing proof-dependent reductions.
+Discharging/unavoidability, remaining topology prerequisites and the global
+complexity argument are still separate milestones. See the
+[release contract](docs/release_contract.md) for proof and product requirements.
 
 ## References and upstream data
 

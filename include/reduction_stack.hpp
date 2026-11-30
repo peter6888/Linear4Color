@@ -3,6 +3,7 @@
 namespace l4c {
 // Owns snapshots. Maps passed to push use CURRENT graph IDs, not original IDs.
 // Caller supplies a valid spherical planar rotation. No occurrence search.
+struct StackRecovery { std::vector<int> colors; std::vector<KempeSequence> layers; };
 class ReductionStack {
     struct Layer { Configuration configuration; Adj host; std::vector<int> map; ClosureCertificate proof; };
     Adj current_;
@@ -25,13 +26,19 @@ public:
         return reduced;
     }
     // Does not consume snapshots: repeatable recovery, no partial result on error.
-    std::vector<int> recover(std::vector<int> colors) const {
+    StackRecovery recover_with_trace(std::vector<int> colors) const {
+        StackRecovery result;
         Edges edges;
         for(int v=0;v<static_cast<int>(current_.size());++v)for(int u:current_[v])if(v<u)edges.emplace_back(v,u);
         if(!valid(static_cast<int>(current_.size()),edges,colors))throw std::invalid_argument("invalid smallest-graph coloring");
-        for(auto it=layers_.rbegin();it!=layers_.rend();++it)
-            colors=recover_disk(it->configuration,it->host,it->map,colors,it->proof).final_colors;
-        return colors;
+        for(auto it=layers_.rbegin();it!=layers_.rend();++it){
+            auto record=recover_disk(it->configuration,it->host,it->map,colors,it->proof);
+            colors=record.final_colors;result.layers.push_back(std::move(record));
+        }
+        result.colors=std::move(colors);return result;
+    }
+    std::vector<int> recover(std::vector<int> colors) const {
+        return recover_with_trace(std::move(colors)).colors;
     }
 };
 }

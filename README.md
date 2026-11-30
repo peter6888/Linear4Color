@@ -978,3 +978,20 @@ This is a bridge-connected regression, not a nested/overlapping configuration
 example. Global color permutations do not exhaust all smallest-graph colorings,
 and the test does not assert that a Kempe swap crosses the bridge. More complex
 exterior connectivity remains a separate coverage obligation.
+
+### Recovery traces with nontrivial Kempe steps
+
+`ReductionStack::recover_with_trace(colors)` returns final original-ID colors
+and one `KempeSequence` per layer in **recovery order** (last pushed first).
+Each sequence's vertex IDs belong to that layer's saved host, not necessarily the
+original graph. These in-memory records expose the checked replay path; no new
+serialized proof format is introduced. Retaining traces costs extra memory.
+
+`stack_kempe` builds two copies of `kempe_case.txt` joined at their exterior hub
+vertices, deletes both interiors (22 to 14 vertices), and supplies a deliberately
+blocked proper smallest-graph coloring. Both recovery layers must execute
+nonempty Kempe sequences (measured 2 and 1 steps). The test reconstructs each
+lifted input, verifies each sequence, rejects a corrupted component and checks
+the final original graph. This supplies explicit nontrivial recovery coverage;
+it does not establish that a swap crosses the bridge or touches the other disk's
+restored interior. Such interacting and nested cases remain open test coverage.

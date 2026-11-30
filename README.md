@@ -1027,3 +1027,25 @@ can take exponential time; no unavoidability, O(n) or production claim is made.
 The `automatic_reduction` test discovers three layers on `three_disks.txt` and
 two on `connected_disks.txt`, checks original edges and remaining sizes, exercises
 zero/one-layer caps and K4 no-match fallback, and rejects a partial certificate.
+
+### Run automatic reduction without a plan
+
+```sh
+./build/l4c_auto examples/D0000.conf examples/D0000.closure < examples/three_disks.txt
+./build/l4c_auto examples/D0000.conf examples/D0000.closure --max-layers 1 < examples/connected_disks.txt
+```
+
+The first reports `verified=true layers=3 original=30 smallest=18 stop=no_match`;
+the second reports `verified=true layers=1 original=20 smallest=16 stop=layer_limit`.
+Both also report `fallback=baseline`, `baseline_core` and
+`baseline_search_nodes` on stderr. Colors on stdout use original vertex IDs.
+`fallback=baseline` explicitly identifies the algorithm used on the residual
+(even if that graph peels completely). It does not indicate failure.
+
+`--max-layers` defaults to 64 and accepts a nonnegative integer. A cap of zero
+runs baseline coloring on the original graph after certificate validation.
+Malformed/partial proofs and invalid graphs/arguments fail without color output.
+The CLI's layer cap is not a timeout or a memory bound; baseline search is still
+potentially exponential. `automatic_cli` tests independently verify every input
+edge for both fixtures, K4 fallback, zero/one-layer caps, malformed graphs,
+invalid cap arguments and partial-certificate rejection.

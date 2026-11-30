@@ -104,3 +104,11 @@ add_test(NAME stack_kempe COMMAND l4c_stack_kempe_test ${CMAKE_CURRENT_SOURCE_DI
 add_executable(l4c_automatic_test tests/automatic_test.cpp)
 target_link_libraries(l4c_automatic_test PRIVATE l4c)
 add_test(NAME automatic_reduction COMMAND l4c_automatic_test ${CMAKE_CURRENT_SOURCE_DIR}/examples)
+
+add_executable(l4c_auto src/auto.cpp)
+target_link_libraries(l4c_auto PRIVATE l4c)
+if(Python3_Interpreter_FOUND)
+  add_test(NAME automatic_cli COMMAND ${Python3_EXECUTABLE}
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/auto_cli_test.py
+    $<TARGET_FILE:l4c_auto> ${CMAKE_CURRENT_SOURCE_DIR}/examples)
+endif()

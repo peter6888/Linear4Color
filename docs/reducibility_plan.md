@@ -1,0 +1,77 @@
+# v0.7: D-reducibility implementation and coverage plan
+
+## Pinned references
+
+- Configuration corpus: near-linear-4ct/reducible-configurations at
+  c2ce7a96e35256201526e2abb51a39d04a588b53; target is all 8,200 D files.
+- The organization profile links the actual reducibility program at
+  https://github.com/edge-coloring/reducibility_checker . Inspected revision:
+  54726f6fc9611a4cd4a794a1d27dd51e3dcd778d.
+- near-linear-4ct/computer-checks at
+  6cb85666ce89cf8bd813132e4c5dd56053e367a5 handles cartwheels and discharging;
+  it is not the D-reducibility oracle.
+
+The inspected checker defaults to projective Kempe types. A planar comparison
+must explicitly use its planar mode (`-l`), prepare the necessary tables, and
+validate the conversion format rather than blindly feeding our .conf files.
+Its converter reads an initial line before the n/r header; format compatibility
+must be tested. Do not equate all triangular cycles with embedded faces without
+checking the configuration hypotheses. We have read its implementation, not run
+or validated its output in this increment. No upstream code is vendored here.
+
+## Mathematical and implementation gap
+
+Current closure certificates use four vertex colors and overapproximated joint
+exterior partitions. Successful replay provides the documented local sufficient
+condition, not implementation equivalence with the upstream D checker.
+
+The inspected checker uses three boundary edge colors. Taking consecutive XORs
+of four vertex colors gives nonzero edge values in {1,2,3}; their XOR around the
+ring vanishes. Conversely integrate edge values from vertex color zero. Closure
+of the walk follows from XOR zero; nonzero edges imply proper adjacent colors.
+Translation by an XOR constant is removed by normalization. The three nonzero
+labels may be permuted, corresponding to the linear automorphisms of the
+four-element XOR space. This explains the boundary representation bridge; it
+does not establish equivalence of the complete algorithms.
+
+For a fixed edge color, the other two colors form ordered boundary endpoints
+paired by planar noncrossing Kempe paths. The first primitive enumerates these
+perfect matchings by Catalan interval recursion. This is different from a
+partition of boundary vertices: endpoints are boundary EDGES. Empty endpoints
+have one empty matching. Odd counts are rejected. Enumeration is currently
+bounded to 18 endpoints, not a resource guarantee for the full algorithm.
+
+## Acceptance stages
+
+1. Boundary representation and matching oracle: Catalan counts, uniqueness,
+   complete partner coverage, involution and noncrossing checks; round-trip
+   boundary conversion across existing canonical vertex classes. Implemented
+   in this increment only.
+2. Independent consistency fixed-point engine: define feasible states and exact
+   quantifier order; implement pair-union swaps, normalization, synchronous ranks
+   and failure witnesses. Test against a separate slow oracle on small rings.
+3. Soundness/comparison: justify the exterior-path abstraction, parity and color
+   symmetry; compare initial extension sets and final fixed points with the
+   pinned planar upstream checker. Resolve differences, not just counts.
+4. Certificates and recovery: independently verify sufficient witnesses and
+   connect any new rules to concrete host recovery before solver use. A yes/no
+   upstream verdict alone must not bypass existing certificate requirements.
+5. Target coverage: staged bounded audits beginning with D0000/D0017/D0026,
+   then partition all pinned 8,200 files by ring size and explicit status.
+   Preserve timeouts, unknowns, invalid inputs and unsupported configurations.
+   Publish per-file hashes, tool revisions and reproducible reports.
+
+Full coverage means every target entry has the required verified evidence, not
+that a prefix or supported subset passes. Degree-three/four trivial cases are
+outside the D directory and require separate treatment. C-reducibility,
+unavoidability/discharging, obstructing cycles and the global O(n) algorithm are
+not delivered by this stage.
+
+## Current evidence
+
+New planar_pairings test: exact Catalan counts C_0 through C_9, all matching
+partner/involution/noncrossing properties and no duplicates (up to 18 endpoints).
+Vertex-to-edge-to-vertex round trips cover all existing canonical ring classes
+for sizes 3 through 10. Invalid parity and nonzero boundary XOR are rejected.
+The new code is independently written; no full D fixed-point engine or additional
+corpus certification is claimed. Existing coverage totals remain historical.

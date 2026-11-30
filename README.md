@@ -1,4 +1,4 @@
-# Linear4Color — v0.6 development
+# Linear4Color — v0.7 development
 
 A C++17 research scaffold for reproducing the 2026 linear-time planar four-coloring algorithm. **This release is a correct-by-construction baseline, not an implementation of the paper's O(n) or O(n log n) algorithm.** It uses ordinary Kempe traversals and exact DSATUR search on a residual core. It does not guarantee practical runtime on arbitrary large planar graphs.
 
@@ -1184,3 +1184,13 @@ claimed. The library does not install process signal handlers.
 valid success with sufficient budget, peelable zero-budget success and malformed
 limit options. A local SIGINT smoke run while awaiting graph input returned 130
 with empty stdout; it is not a timing-dependent CTest requirement.
+
+## v0.7: toward complete D-reducibility checking
+
+The [reducibility implementation plan](docs/reducibility_plan.md) pins the actual
+upstream checker, distinguishes it from cartwheel/discharging code, defines the
+8,200-file target and lists required evidence gates. The first increment adds
+planar noncrossing endpoint matchings and the XOR bridge between four vertex
+colors and three edge colors. Catalan counts through 18 endpoints and complete
+ring-class round trips through ring 10 are tested. This is a representation
+foundation, not a completed D-reducibility engine or expanded certified coverage.

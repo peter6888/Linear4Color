@@ -1207,3 +1207,18 @@ planar noncrossing endpoint matchings and the XOR bridge between four vertex
 colors and three edge colors. Catalan counts through 18 endpoints and complete
 ring-class round trips through ring 10 are tested. This is a representation
 foundation, not a completed D-reducibility engine or expanded certified coverage.
+
+The next v0.7 primitive, `pairing_targets(edge_colors, fixed, matching)`, enumerates
+all canonical boundary targets obtained by swapping unions of matched endpoint
+pairs. Inputs must have zero boundary XOR and a noncrossing perfect matching of
+exactly the endpoints whose colors differ from `fixed`. Invalid partner indices,
+asymmetry, self-pairs and crossings are rejected before traversal. Targets are
+sorted and deduplicated under global permutations of the three edge colors.
+
+The implementation fixes the first pair unswapped: complementing every pair is
+a global exchange of the two non-fixed colors and gives the same normalized
+state. Empty endpoints yield the identity target. `pairing_targets` CTest checks
+4,891 cases across all existing canonical boundary classes for ring sizes 3..8
+and all three fixed colors, comparing against a separate full-subset/all-six-
+permutations oracle. This checks target enumeration, not the fixed-point theorem,
+upstream equivalence or additional corpus reducibility.

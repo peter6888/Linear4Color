@@ -75,3 +75,16 @@ Vertex-to-edge-to-vertex round trips cover all existing canonical ring classes
 for sizes 3 through 10. Invalid parity and nonzero boundary XOR are rejected.
 The new code is independently written; no full D fixed-point engine or additional
 corpus certification is claimed. Existing coverage totals remain historical.
+
+### Pair-union transition increment
+
+Pair-union target enumeration is now implemented. The XOR of both endpoint
+updates by the fixed value cancels, so valid boundary XOR closure is preserved.
+Swapping the complement of a pair subset exchanges every non-fixed edge label;
+this is a global edge-color permutation. Therefore fixing the first pair's bit
+at zero does not remove canonical targets. The implementation checks matching
+validity before applying masks and deduplicates canonical edge-color targets.
+A slow reference exhausts all masks and all six global edge-color permutations;
+4,891 cases for ring sizes 3..8 agree exactly. This is partial progress within
+stage 2: the consistency fixed point, proof certificates and external comparison
+are still pending. Stage 1 counts and full-corpus coverage claims are unchanged.

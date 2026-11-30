@@ -34,4 +34,41 @@ inline std::vector<int> boundary_vertex_colors(const std::vector<int>& edges){
     if(value)throw std::invalid_argument("boundary edge XOR must vanish");
     return canonical_ring(vertices);
 }
+inline std::vector<int> canonical_edge_colors(const std::vector<int>& edges){
+    boundary_vertex_colors(edges); // validates length, range and XOR closure
+    int names[4]={0,0,0,0},next=1;auto result=edges;
+    for(int& a:result){if(!names[a])names[a]=next++;a=names[a];}
+    return result;
+}
+// Enumerate boundary targets for one planar endpoint matching, modulo global
+// edge-color permutation. Pair zero stays unswapped: complementing all pairs
+// differs only by globally exchanging the two non-fixed colors.
+inline std::vector<std::vector<int>> pairing_targets(const std::vector<int>& edges,
+        int fixed,const EndpointMatching& partner){
+    boundary_vertex_colors(edges);
+    if(fixed<1||fixed>3)throw std::invalid_argument("invalid fixed edge color");
+    std::vector<int> endpoints;
+    for(int i=0;i<static_cast<int>(edges.size());++i)if(edges[i]!=fixed)endpoints.push_back(i);
+    if(partner.size()!=endpoints.size()||partner.size()%2)throw std::invalid_argument("matching size mismatch");
+    std::vector<std::pair<int,int>> pairs;
+    for(int i=0;i<static_cast<int>(partner.size());++i){
+        int j=partner[i];
+        if(j<0||j>=static_cast<int>(partner.size())||j==i||partner[j]!=i)
+            throw std::invalid_argument("invalid endpoint partner");
+        if(i<j)pairs.emplace_back(i,j);
+    }
+    for(auto [a,b]:pairs)for(auto [c,d]:pairs)
+        if(a<c&&c<b&&b<d)throw std::invalid_argument("crossing endpoint matching");
+    std::set<std::vector<int>> targets;
+    const unsigned masks=1u<<(pairs.empty()?0:pairs.size()-1);
+    for(unsigned mask=0;mask<masks;++mask){
+        auto changed=edges;
+        for(std::size_t k=1;k<pairs.size();++k)if(mask&(1u<<(k-1))){
+            auto [a,b]=pairs[k];changed[endpoints[a]]^=fixed;changed[endpoints[b]]^=fixed;
+        }
+        targets.insert(canonical_edge_colors(changed));
+    }
+    return {targets.begin(),targets.end()};
+}
+
 }

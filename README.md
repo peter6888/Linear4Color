@@ -1155,3 +1155,32 @@ The automatic-control test sweeps cancellation across all checkpoints of its
 successful fixture path and checks no interrupted colors, residual-node budget
 propagation, peelable zero-budget success and compatibility. Existing catalog
 regressions remain.
+
+### CLI node budgets and cancellation
+
+```sh
+./build/l4c_auto --catalog examples/demo.catalog --node-budget 100000 --max-layers 64 < graph.txt
+```
+
+Options follow the configuration/proof or catalog arguments, in either order.
+`--node-budget N` caps residual baseline DSATUR assignments; default is uint64
+maximum. Negative/overflowing values and duplicate/unknown options are rejected.
+Exit codes: 0 successful verified coloring; 1 input/exception failure; 2 node
+budget exhausted; 130 cooperative SIGINT cancellation. Codes 2/130 emit no
+coloring on stdout and report `status=node_limit|cancelled verified=false` with
+completed-layer and baseline-search counts on stderr. Zero budget can succeed
+when the residual graph peels completely. This is not a budget for matching,
+certificate checks, Kempe traversal, allocations or total runtime.
+
+Ctrl+C sets a signal-safe flag. The controlled solver observes it at cooperative
+checkpoints; expensive individual operations may delay exit. Catalog/input
+reading is not itself cancellable, so pending cancellation is checked only after
+successful parsing enters the solver; parse failures still return code 1.
+Once a completed coloring begins writing, this handler does not retract output
+or cancel publication. No hard deadline or guaranteed signal-response latency is
+claimed. The library does not install process signal handlers.
+
+`controlled_cli` checks icosahedron budget exhaustion at exactly zero/one nodes,
+valid success with sufficient budget, peelable zero-budget success and malformed
+limit options. A local SIGINT smoke run while awaiting graph input returned 130
+with empty stdout; it is not a timing-dependent CTest requirement.

@@ -1,4 +1,4 @@
-# Linear4Color — v0.3 development
+# Linear4Color — v0.4 development
 
 A C++17 research scaffold for reproducing the 2026 linear-time planar four-coloring algorithm. **This release is a correct-by-construction baseline, not an implementation of the paper's O(n) or O(n log n) algorithm.** It uses ordinary Kempe traversals and exact DSATUR search on a residual core. It does not guarantee practical runtime on arbitrary large planar graphs.
 
@@ -877,3 +877,23 @@ The ring-12 pilot now has two bounded four-case batches: **8/779** configuration
 passed standalone certificate verification; **771 remain untested**. The audit
 driver supports `--offset` after ring filtering for disjoint windows. See the
 [batch command and evidence](docs/ring12_trial.md#second-bounded-batch).
+
+## v0.4: single-disk deletion and recovery
+
+`disk_reduction.hpp` adds a low-level bridge from a validated `KempeCase` to a
+smaller graph with compact vertex IDs (`reduce_colored_disk`). Color that graph
+with the baseline `color` API, then call `recover_colored_disk` with its coloring
+and a closure certificate. Recovery recomputes the mapping, checks the reduced
+coloring and replays the certificate to obtain and verify a full host coloring.
+
+The input still requires a valid spherical planar rotation and an already colored
+exterior, as documented for `KempeCase`. This first bridge is therefore not an
+automatic recursive solver: finding occurrences before coloring, validating
+untrusted rotations, stacking reductions, and global proof composition remain
+open work. The reduced graph is colored by the existing exponential baseline.
+A partial certificate can only recover a boundary it actually certifies.
+
+`disk_recovery` tests deletion and inverse IDs, baseline coloring of the smaller
+graph, full-host recovery and edge checks, wrong-length color rejection and
+rejection of an uncertified boundary. No O(n) or production-readiness claim is
+introduced.

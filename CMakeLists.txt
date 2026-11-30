@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(Linear4Color VERSION 0.3.0 LANGUAGES CXX)
+project(Linear4Color VERSION 0.4.0 LANGUAGES CXX)
 if(POLICY CMP0167)
   cmake_policy(SET CMP0167 NEW)
 endif()
@@ -80,3 +80,7 @@ add_test(NAME direct_partitions COMMAND l4c_direct_partitions_test ${CMAKE_CURRE
 add_executable(l4c_ring12_test tests/ring12_test.cpp)
 target_link_libraries(l4c_ring12_test PRIVATE l4c)
 add_test(NAME ring12 COMMAND l4c_ring12_test ${CMAKE_CURRENT_SOURCE_DIR}/examples)
+
+add_executable(l4c_reduction_test tests/reduction_test.cpp)
+target_link_libraries(l4c_reduction_test PRIVATE l4c)
+add_test(NAME disk_recovery COMMAND l4c_reduction_test ${CMAKE_CURRENT_SOURCE_DIR}/examples)

@@ -144,3 +144,7 @@ add_test(NAME planar_pairings COMMAND l4c_pairings_test)
 add_executable(l4c_pairing_targets_test tests/pairing_targets_test.cpp)
 target_link_libraries(l4c_pairing_targets_test PRIVATE l4c)
 add_test(NAME pairing_targets COMMAND l4c_pairing_targets_test)
+
+add_executable(l4c_consistency_test tests/consistency_test.cpp)
+target_link_libraries(l4c_consistency_test PRIVATE l4c)
+add_test(NAME consistency_fixed_point COMMAND l4c_consistency_test)

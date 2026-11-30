@@ -113,7 +113,7 @@ The library also provides `kempe_batch`: swap the union of selected two-color co
 | Automatic discovery and ordered certified catalogs (v0.5) | Implemented; deterministic candidate scheduling, catalog CLI and explicit baseline fallback; no unavoidability guarantee |
 | Search budgets and cooperative cancellation (v0.6) | Implemented in baseline, automatic reduction and recovery; CLI node budget/SIGINT statuses; no hard time/memory limit |
 | Planar endpoint pairings and vertex/edge boundary conversion (v0.7, in development) | Implemented primitives; Catalan counts through 18 endpoints and boundary round trips through ring 10 tested; no new corpus certification |
-| Full D-reducibility consistency engine and pinned 8,200-file coverage | In development: [implementation/coverage gates](docs/reducibility_plan.md); fixed-point engine and upstream equivalence checks not yet implemented |
+| Full D-reducibility consistency engine and pinned 8,200-file coverage | In development: [implementation/coverage gates](docs/reducibility_plan.md); generic fixed-point pilot implemented for ring≤8; verified seed integration, certificates and upstream equivalence pending |
 | Independent local-rule soundness and global proof composition | Conditional stack argument documented; full mathematical obligations remain open |
 | Unavoidability/discharging and special cases outside the D corpus | Not implemented |
 | Obstructing-cycle recursion and simultaneous reductions | Not implemented |
@@ -1222,3 +1222,26 @@ state. Empty endpoints yield the identity target. `pairing_targets` CTest checks
 and all three fixed colors, comparing against a separate full-subset/all-six-
 permutations oracle. This checks target enumeration, not the fixed-point theorem,
 upstream equivalence or additional corpus reducibility.
+
+### Consistency fixed-point pilot
+
+`consistency.hpp` provides canonical `edge_boundary_states(ring)` and
+`consistency_closure(ring, seeds, limits)` for ring sizes 3..8. A state is promoted
+when there exists a fixed color such that every planar endpoint matching has at
+least one target already feasible in the **previous** round. Updates are
+synchronous. Ranks are zero for caller seeds, positive for promoted states and
+-1 for unresolved states. Seed order is the lexicographic edge-state order.
+
+Statuses distinguish `complete`, `fixed_point`, `round_limit` and `budget_limit`.
+The budget counts matching evaluations, not total work/time/memory. An interrupted
+round is discarded; returned ranks include only completed rounds. An all-seeded
+input is complete even with zero budgets. Seeds are caller assumptions: this
+utility does not verify configuration extensions, emit a reducibility certificate
+or establish upstream equivalence. `complete` means only closure of these seeds
+under this finite rule. It is not yet connected to automatic solver catalogs.
+
+The new `consistency_fixed_point` test checks every seed subset for rings 3..5
+against a separate finite-lattice oracle: enumerate all rule-closed supersets and
+intersect them. The oracle shares transition primitives (separately compared to
+a full-subset/color-permutation oracle), but does not use iterative closure.
+Zero-round/zero-pairing limits, all-seeded completion and bad seed sizes are tested.

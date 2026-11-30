@@ -88,3 +88,21 @@ A slow reference exhausts all masks and all six global edge-color permutations;
 4,891 cases for ring sizes 3..8 agree exactly. This is partial progress within
 stage 2: the consistency fixed point, proof certificates and external comparison
 are still pending. Stage 1 counts and full-corpus coverage claims are unchanged.
+
+### Consistency pilot increment
+
+The generic synchronous fixed-point engine is implemented for ring 3..8, with
+explicit round/matching budgets and separate completed/fixed/limited statuses.
+Caller-provided seeds are not checked configuration extension witnesses. Thus
+this does not deliver a configuration-level D-reducibility verdict. The
+quantifiers are exists fixed color, every matching, some feasible target.
+Updates only use the previous completed round; interrupted rounds are discarded.
+The finite monotone iteration terminates without limits because every productive
+round adds a state, and a nonproductive round returns the fixed point.
+
+For every seed subset at rings 3..5, an independent lattice-level test enumerates
+all rule-closed supersets and intersects them. This intersection equals the
+least closure since the rules are monotone. It agrees with the iterative engine.
+Both share previously tested transition primitives; this is not an independently
+implemented full D checker. Stage 2 now has a generic pilot; extension-witness
+seeding, proof output/replay and pinned upstream comparisons remain pending.

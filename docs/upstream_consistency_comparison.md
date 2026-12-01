@@ -335,7 +335,9 @@ final state sets across all 199,291 states each. Both certificates replayed
 completely. The [ring 14 budget report](results/ring14_extension_budget_pilot.json)
 preserves the partial attempts and successful retries.
 
-The continuation uses the verified retry budgets on the remaining 2,797
+## Complete ring 14 corpus window
+
+The continuation used the verified retry budgets on the remaining 2,797
 configurations and allows 240 seconds per subprocess. Each comparison and
 replay is saved as soon as the configuration finishes.
 
@@ -346,3 +348,10 @@ python3 scripts/audit_consistency_corpus.py /tmp/l4c-configs/D \
   --local-probe /tmp/l4c_local_probe --upstream-probe /tmp/l4c_upstream_probe \
   --certificate-cli ./build/l4c_consistency --output /tmp/l4c-ring14-remainder
 ```
+
+All 2,797 remaining configurations matched the upstream initial and final
+state sets and passed complete replay. With the two pilot cases, ring 14 covers
+2,799 configurations and 557,815,509 states. The largest observed counts were
+1,889,140 extension nodes on D6734, 62,923,533 matching evaluations on D0609, and
+20 rounds on D2044. The [follow-up report](results/ring14_comparison_remainder.json)
+records the pinned tools and per-file input, state-map and proof hashes.

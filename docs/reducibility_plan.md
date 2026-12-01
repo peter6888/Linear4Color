@@ -199,3 +199,11 @@ The ring 13 follow-up verified the remaining 2,009 configurations, completing
 all 2,025 in that ring. Together with smaller rings, 3,096 configurations and
 153,482,388 states matched upstream and passed separate-process replay. See the
 [full ring 13 evidence](upstream_consistency_comparison.md#complete-ring-13-corpus-window).
+
+### Complete comparison through ring 14
+
+All 2,799 ring 14 configurations matched the pinned upstream planar state sets
+and passed independent-process certificate replay. The completed ring 4–14
+window covers 5,895 configurations and 711,297,897 states. The remaining 2,305
+configurations have rings above 14. See the
+[full ring 14 evidence](upstream_consistency_comparison.md#complete-ring-14-corpus-window).

@@ -1,4 +1,4 @@
-# Linear4Color — v0.7 development
+# Linear4Color — v0.8 development
 
 A C++17 research scaffold for reproducing the 2026 linear-time planar four-coloring algorithm. **This release is a correct-by-construction baseline, not an implementation of the paper's O(n) or O(n log n) algorithm.** It uses ordinary Kempe traversals and exact DSATUR search on a residual core. It does not guarantee practical runtime on arbitrary large planar graphs.
 
@@ -112,8 +112,8 @@ The library also provides `kempe_batch`: swap the union of selected two-color co
 | Single/multi-layer disk deletion and verified reverse recovery (v0.4) | Implemented; caller-directed mappings, compact IDs, replay traces and runnable plan CLI; interacting/nested coverage remains incomplete |
 | Automatic discovery and ordered certified catalogs (v0.5) | Implemented; deterministic candidate scheduling, catalog CLI and explicit baseline fallback; no unavoidability guarantee |
 | Search budgets and cooperative cancellation (v0.6) | Implemented in baseline, automatic reduction and recovery; CLI node budget/SIGINT statuses; no hard time/memory limit |
-| Planar endpoint pairings and vertex/edge boundary conversion (v0.7, in development) | Implemented primitives; Catalan counts through 18 endpoints and boundary round trips through ring 10 tested; no new corpus certification |
-| Full D-reducibility consistency engine and pinned 8,200-file coverage | In development: [implementation/coverage gates](docs/reducibility_plan.md); generic fixed-point pilot implemented for ring≤8; checked extension seeds and in-memory strategy replay implemented for ring≤8; versioned standalone replay implemented; D0000 upstream state sets agree; broader equivalence and concrete pair-rule recovery pending |
+| Planar endpoint pairings and vertex/edge boundary conversion (v0.7) | Implemented primitives; Catalan counts through 18 endpoints and boundary round trips through ring 12 tested |
+| Full D-reducibility consistency engine and pinned 8,200-file coverage | Experimental fixed point, checked extension seeds and standalone strategy replay through ring 14. Published comparisons and replays cover all 5,895 ring 4–14 configurations. See the [implementation and coverage gates](docs/reducibility_plan.md). |
 | Independent local-rule soundness and global proof composition | Conditional stack argument documented; full mathematical obligations remain open |
 | Unavoidability/discharging and special cases outside the D corpus | Not implemented |
 | Obstructing-cycle recursion and simultaneous reductions | Not implemented |
@@ -1205,7 +1205,7 @@ upstream checker, distinguishes it from cartwheel/discharging code, defines the
 8,200-file target and lists required evidence gates. The first increment adds
 planar noncrossing endpoint matchings and the XOR bridge between four vertex
 colors and three edge colors. Catalan counts through 18 endpoints and complete
-ring-class round trips through ring 10 are tested. This is a representation
+ring-class round trips through ring 12 are tested. This is a representation
 foundation, not a completed D-reducibility engine or expanded certified coverage.
 
 The next v0.7 primitive, `pairing_targets(edge_colors, fixed, matching)`, enumerates
@@ -1218,7 +1218,7 @@ sorted and deduplicated under global permutations of the three edge colors.
 The implementation fixes the first pair unswapped: complementing every pair is
 a global exchange of the two non-fixed colors and gives the same normalized
 state. Empty endpoints yield the identity target. `pairing_targets` CTest checks
-4,891 cases across all existing canonical boundary classes for ring sizes 3..8
+90,359 cases across all existing canonical boundary classes for ring sizes 3..10
 and all three fixed colors, comparing against a separate full-subset/all-six-
 permutations oracle. This checks target enumeration, not the fixed-point theorem,
 upstream equivalence or additional corpus reducibility.
@@ -1226,7 +1226,7 @@ upstream equivalence or additional corpus reducibility.
 ### Consistency fixed-point pilot
 
 `consistency.hpp` provides canonical `edge_boundary_states(ring)` and
-`consistency_closure(ring, seeds, limits)` for ring sizes 3..8. A state is promoted
+`consistency_closure(ring, seeds, limits)` for ring sizes 3..14. A state is promoted
 when there exists a fixed color such that every planar endpoint matching has at
 least one target already feasible in the **previous** round. Updates are
 synchronous. Ranks are zero for caller seeds, positive for promoted states and
@@ -1252,7 +1252,7 @@ Zero-round/zero-pairing limits, all-seeded completion and bad seed sizes are tes
 ./build/l4c_consistency examples/D0000.conf
 ```
 
-The experimental ring≤8 diagnostic validates the configuration's abstract disk,
+The experimental ring≤14 diagnostic validates the configuration's abstract disk,
 searches every edge-boundary class for an interior extension and checks every
 successful witness against the boundary and configuration edges before seeding
 closure. The extension node budget is shared across all states (default one
@@ -1268,6 +1268,8 @@ independent strategy replay and mathematical/upstream comparisons before a
 formal configuration-level certification claim. Exit 0 means diagnostic closure
 complete, 1 input/error, 2 incomplete closure with unknown seeds, 3 other
 incomplete closure (fixed/round/budget limits); no exit code proves non-reducibility.
+Append `--node-budget N` or `--pairing-budget N` to diagnostic or `--certify`
+commands to override the corresponding one-million limit. Verification is search-free.
 
 `configuration_consistency` tests D0000's 16 checked witnesses and 15 blocked
 states, malformed witness rejection, zero/one-node shared budgets, unknown
@@ -1333,3 +1335,35 @@ The checked-in report includes every state and reproducibility hashes. This is
 one corroborating experiment, not full upstream equivalence or corpus coverage.
 Comparison tools are opt-in external harnesses, outside production builds and
 default CTest; instructions pin dependencies and generate only small planar tables.
+
+## v0.8: bounded external comparison batches
+
+`scripts/batch_compare_consistency.py` selects sorted configurations with at most
+64 vertices. `--min-ring` and `--max-ring` select a window within ring 4..14 and
+default to 4..8. `--offset` and `--limit` (default 4) apply within that window.
+It checkpoints `batch.json`, retains individual state-set reports, and separates
+equal, different, timeout, unknown, resource-limit, probe-error and invalid-output
+statuses. Each batch requires a fresh output manifest. The timeout applies to
+each probe invocation. `--pairing-budget N` and `--node-budget N` override the
+local probe's matching and extension-search limits.
+
+All **5,895** ring 4–14 configurations in the pinned corpus matched the upstream
+planar initial and final state sets and passed separate certificate replay,
+covering **711,297,897 states**. The remaining **2,305** configurations have
+rings above 14. See the
+[comparison evidence and reproduction instructions](docs/upstream_consistency_comparison.md).
+
+After building the external probes as documented in the
+[comparison instructions](docs/upstream_consistency_comparison.md):
+
+```sh
+python3 scripts/batch_compare_consistency.py /tmp/l4c-configs/D \
+  --local-probe /tmp/l4c_local_probe --upstream-probe /tmp/l4c_upstream_probe \
+  --output /tmp/l4c-ring8-comparison --limit 7
+```
+
+`comparison_batch` uses simulated probes to check selection denominators,
+timeout/mismatch/error preservation and overwrite rejection without network
+dependencies. Actual external comparison remains opt-in. Batch equality alone
+is not a certificate replay: the published measurement additionally records
+separate proof verification and proof hashes.

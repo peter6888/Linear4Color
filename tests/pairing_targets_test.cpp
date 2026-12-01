@@ -11,7 +11,7 @@ std::vector<int> normalize(const std::vector<int>& colors){
 }
 int main(){
     std::size_t cases=0;
-    for(int r=3;r<=8;++r)for(const auto& ring:boundary_orbits(r)){
+    for(int r=3;r<=10;++r)for(const auto& ring:boundary_orbits(r)){
         auto edges=boundary_edge_colors(ring);
         for(int fixed=1;fixed<=3;++fixed){
             std::vector<int> endpoints;for(int i=0;i<r;++i)if(edges[i]!=fixed)endpoints.push_back(i);

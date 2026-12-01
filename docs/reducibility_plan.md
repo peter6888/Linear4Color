@@ -150,3 +150,60 @@ feasible membership agree (31 total, 16 initial, 31 final). See
 stage 3 on one configuration only. Mixed-vs-synchronous iteration counts are
 not compared. Larger rings, broader coverage and pair-rule concrete recovery
 remain pending; no official coverage count is increased.
+
+### Bounded coverage comparison through ring 10
+
+The experimental consistency pipeline and separate-process replay now support
+rings through 10. All 82 corpus configurations in this range matched the
+upstream planar initial and final state sets and passed replay. This covers
+161,452 states via the new comparison path. Connecting pair-strategy witnesses
+to concrete host recovery remains a separate acceptance stage. See the
+[comparison instructions and evidence](upstream_consistency_comparison.md#complete-ring-910-corpus-window).
+
+### Ring 11–12 pilot
+
+The first two configurations at each ring matched the pinned upstream planar
+initial and final state sets and passed complete separate-process replay. The
+two ring 12 cases initially reached the default matching budget and completed
+with an explicit higher budget. Coverage after this pilot was 86 configurations
+and 220,502 states. See the
+[reproduction and evidence](upstream_consistency_comparison.md#ring-1112-pilot).
+
+### Complete comparison through ring 12
+
+Every one of the 1,071 ring 4–12 corpus configurations matched upstream and
+passed separate-process replay, covering 18,961,638 states. The corpus contains
+7,129 configurations above this completed ring window. See the
+[follow-up evidence](upstream_consistency_comparison.md#complete-ring-1112-corpus-window).
+
+### Ring 13 pilot
+
+Direct edge-color enumeration extends the experimental consistency path to
+ring 13. It preserves the ordered state lists and certificate format. The
+first 16 ring 13 configurations matched the upstream planar initial and final
+sets and passed separate-process replay across 1,062,880 states. The new
+comparison path now covers 1,087 configurations. See the
+[pilot reproduction and evidence](upstream_consistency_comparison.md#ring-13-pilot).
+
+### Ring 14 extension-node limit
+
+The first two ring 14 configurations reached the default million-node ceiling
+with unresolved extension states and partial replays. Both matched upstream
+and passed complete replay after increasing the node budget. The evidence
+covers 398,582 states. See the
+[budget experiment and reproduction](upstream_consistency_comparison.md#ring-14-extension-node-limit).
+
+### Complete comparison through ring 13
+
+The ring 13 follow-up verified the remaining 2,009 configurations, completing
+all 2,025 in that ring. Together with smaller rings, 3,096 configurations and
+153,482,388 states matched upstream and passed separate-process replay. See the
+[full ring 13 evidence](upstream_consistency_comparison.md#complete-ring-13-corpus-window).
+
+### Complete comparison through ring 14
+
+All 2,799 ring 14 configurations matched the pinned upstream planar state sets
+and passed independent-process certificate replay. The completed ring 4–14
+window covers 5,895 configurations and 711,297,897 states. The remaining 2,305
+configurations have rings above 14. See the
+[full ring 14 evidence](upstream_consistency_comparison.md#complete-ring-14-corpus-window).

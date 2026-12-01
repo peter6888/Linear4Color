@@ -8,6 +8,18 @@ r=subprocess.run([exe,'--certify',conf],text=True,capture_output=True,timeout=30
 assert r.returncode==0 and r.stdout.startswith('L4C_CONSISTENCY_V1\n'),r
 assert 'closure=complete' in r.stderr
 original=r.stdout
+limited=subprocess.run([exe,'--certify',conf,'--pairing-budget','0'],text=True,capture_output=True,timeout=30)
+assert limited.returncode==3 and 'closure=budget_limit' in limited.stderr and 'pairings=0' in limited.stderr,limited
+node_limited=subprocess.run([exe,'--certify',conf,'--node-budget','0','--pairing-budget','1000000'],
+                            text=True,capture_output=True,timeout=30)
+assert node_limited.returncode==2 and 'unknown=31' in node_limited.stderr and 'nodes=0' in node_limited.stderr,node_limited
+for budget in ('-1','1x','18446744073709551616'):
+    invalid=subprocess.run([exe,conf,'--pairing-budget',budget],text=True,capture_output=True,timeout=30)
+    assert invalid.returncode==1 and 'invalid pairing budget' in invalid.stderr,invalid
+for budget, code, rounds in ((169,3,4),(170,0,5)):
+    boundary=subprocess.run([exe,conf,'--pairing-budget',str(budget)],text=True,capture_output=True,timeout=30)
+    assert boundary.returncode==code and f'rounds={rounds}' in boundary.stdout,boundary
+    assert f'pairings={budget}' in boundary.stdout,boundary
 with tempfile.TemporaryDirectory() as tmp:
     p=Path(tmp)/'proof.txt'
     def verify(text):
@@ -15,6 +27,10 @@ with tempfile.TemporaryDirectory() as tmp:
         return subprocess.run([exe,'--verify',conf,str(p)],text=True,capture_output=True,timeout=30)
     good=verify(original)
     assert good.returncode==0 and 'coverage=complete states=31 covered=31' in good.stdout,good
+    limited_replay=verify(limited.stdout)
+    assert limited_replay.returncode==2 and 'coverage=partial states=31 covered=16' in limited_replay.stdout,limited_replay
+    no_seeds=verify(node_limited.stdout)
+    assert no_seeds.returncode==2 and 'coverage=partial states=31 covered=0' in no_seeds.stdout,no_seeds
     partial=verify('L4C_CONSISTENCY_V1\n6 10 31\n'+'-1\n'*31)
     assert partial.returncode==2 and 'coverage=partial' in partial.stdout and 'covered=0' in partial.stdout
     rows=original.splitlines()

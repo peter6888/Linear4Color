@@ -40,9 +40,9 @@ inline std::vector<BoundaryPartition> noncrossing_partitions(const std::vector<i
 }
 // Configurations must have validated .conf neighbor indices (as read by
 // read_configuration). Certify the abstract disk before making universal claims.
-inline void validate_abstract_case(const Configuration& c,const std::vector<int>& ring){
-    if(c.ring<3||c.ring>=static_cast<int>(c.rotation.size())||c.rotation.size()>64||ring.size()!=static_cast<std::size_t>(c.ring))
-        throw std::invalid_argument("abstract case requires matching ring size and at most 64 vertices");
+inline void validate_abstract_disk(const Configuration& c){
+    if(c.ring<3||c.ring>=static_cast<int>(c.rotation.size())||c.rotation.size()>64)
+        throw std::invalid_argument("abstract disk requires 3 <= ring < vertices <= 64");
     for(int i=c.ring;i<static_cast<int>(c.rotation.size());++i){
         const auto& row=c.rotation[i];
         if(row.size()<3||row.size()>=c.rotation.size())throw std::invalid_argument("invalid configuration row");
@@ -53,10 +53,15 @@ inline void validate_abstract_case(const Configuration& c,const std::vector<int>
             seen.push_back(j);
         }
     }
-    validate_pair_ring(ring,0,1);
     auto host=planar_embedding(static_cast<int>(c.rotation.size()),configuration_edges(c));
     std::vector<int> identity(c.rotation.size());std::iota(identity.begin(),identity.end(),0);
     if(!certifies_disk(c,host,identity))throw std::invalid_argument("configuration does not certify as an abstract disk");
+}
+inline void validate_abstract_case(const Configuration& c,const std::vector<int>& ring){
+    if(ring.size()!=static_cast<std::size_t>(c.ring))
+        throw std::invalid_argument("abstract case requires matching ring size");
+    validate_pair_ring(ring,0,1);
+    validate_abstract_disk(c);
 }
 struct PartitionWitness { BoundaryPartition partition; unsigned mask=0; std::vector<int> colors; };
 struct PairCertificate { std::vector<int> ring; int a,b; std::vector<PartitionWitness> witnesses; };

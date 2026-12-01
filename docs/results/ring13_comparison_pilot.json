@@ -1,0 +1,424 @@
+{
+  "baseline_commit": "d319e6e",
+  "batches": [
+    {
+      "outcomes": {
+        "equal/complete": 2
+      },
+      "run": {
+        "certificate_cli_sha256": "0dfbda77a9465a8aea169618b1cf5481e3059552d7e7beabd3b22232c0afe971",
+        "comparison_sha256": "3066767a0500bea1dc0b9ce14cbed2dbcd449294b95b6b5b8bb7cadc2bbf73e6",
+        "corpus_revision": "c2ce7a96e35256201526e2abb51a39d04a588b53",
+        "eligible": 2025,
+        "invalid_headers": [],
+        "local_probe_sha256": "4f14280ca9f85f51f12a1f4843ad3450d30dd758a3c8819cf3a5465b5bc4a26d",
+        "offset": 0,
+        "pairing_budget": 25000000,
+        "ring": 13,
+        "runner_sha256": "76b88dcdc2892a55f1cf5517e7a77d432afec9982707c4031efcb9350b9cfea0",
+        "selected": {
+          "D0034.conf": "27ba63eb806da568a60365e17f8af8dd0524fc918326539203c609f52388f7bd",
+          "D0035.conf": "7c0973d89ee6d012c29ce9fa65106cea8924c20778d583a0c42e0496490a4b06"
+        },
+        "timeout_per_subprocess": 120.0,
+        "upstream_probe_sha256": "88e971ed934969057e59ea56d70488db169491d6e64de88f8970f3745951a156"
+      }
+    },
+    {
+      "outcomes": {
+        "equal/complete": 14
+      },
+      "run": {
+        "certificate_cli_sha256": "0dfbda77a9465a8aea169618b1cf5481e3059552d7e7beabd3b22232c0afe971",
+        "comparison_sha256": "3066767a0500bea1dc0b9ce14cbed2dbcd449294b95b6b5b8bb7cadc2bbf73e6",
+        "corpus_revision": "c2ce7a96e35256201526e2abb51a39d04a588b53",
+        "eligible": 2025,
+        "invalid_headers": [],
+        "local_probe_sha256": "4f14280ca9f85f51f12a1f4843ad3450d30dd758a3c8819cf3a5465b5bc4a26d",
+        "offset": 2,
+        "pairing_budget": 25000000,
+        "ring": 13,
+        "runner_sha256": "76b88dcdc2892a55f1cf5517e7a77d432afec9982707c4031efcb9350b9cfea0",
+        "selected": {
+          "D0036.conf": "e090e3ef0ff0e6d0cf05e88a634a4d134c1b98a1c94190cf2191542005eacfe9",
+          "D0037.conf": "5c8abeb198d97a3c5ef121dfff79d53ab3c6efb3c6f5db68ea4403d28a068213",
+          "D0038.conf": "dd78aa1c4739248c99fbe62948f253e9508a90b2efc603cdec02cecebbc279a2",
+          "D0189.conf": "1007abd140fe23267b4cbb2ff5d5375b30e384cff716ea53be6ac62f47fed274",
+          "D0190.conf": "c68233f5052e1eccf4dfe3dffdefbcb21041345cee5c18b0910b6d2808936397",
+          "D0191.conf": "5db0acd0c0e52f86ebfef91d98838de23f2b77fb1a2c7833a82448afb131a489",
+          "D0192.conf": "ce340592bcf3a615847e210f787f3ed56e7519e1a80706ee605ccf03ab1a371e",
+          "D0198.conf": "fb7a5a36b4221e061d817f9f805e229c0c8ebe3c2b2c37cfacd96b8ec2fe9f4e",
+          "D0199.conf": "c77431115d6f71c1475be1e597f6045d4b702288b65783dd76fab15303de706c",
+          "D0200.conf": "40209f1724a159bab4be0204ac88987424855368b2ee10b06ae5f53b2c546dc7",
+          "D0217.conf": "3a0e389d5c1d842a5ed1f5c25f9f9e10e205dc37812a3d2ea18e9b2092985350",
+          "D0218.conf": "7d08491e115373f7b522c811e78744277b9f691e2d31362a16f633bacf3671de",
+          "D0219.conf": "343bf565f193c1981702d1b0fe169d5bd919e4918ef6ec789b6f7265e19027d3",
+          "D0220.conf": "d7282c01232e3b3ebe2203b1d052cf839287b0d5a3c47b5f8fce9671573cc78f"
+        },
+        "timeout_per_subprocess": 120.0,
+        "upstream_probe_sha256": "88e971ed934969057e59ea56d70488db169491d6e64de88f8970f3745951a156"
+      }
+    }
+  ],
+  "corpus_revision": "c2ce7a96e35256201526e2abb51a39d04a588b53",
+  "eligible_ring13": 2025,
+  "local_compiler": "Apple clang version 21.0.0 (clang-2100.0.123.102)",
+  "matchings_per_exhaustive_pass": 6128486,
+  "max_matchings_per_state_and_fixed_color": 132,
+  "new_configurations_compared_and_replayed": 16,
+  "new_states_compared_and_replayed": 1062880,
+  "previous_report": "ring11_12_comparison_remainder.json",
+  "probe_source_sha256": {
+    "tools/local_consistency_probe.cpp": "4df7f9453cad1c7f812ce2fb6072e83f5b2c2f4f701d074e9a6036dea905bb53",
+    "tools/upstream_consistency_probe.cpp": "f83f139fa86063ac19f399ad1fbcbfbcc1ecd6c638be54c64f126a1e7cb86b00"
+  },
+  "regression_ring12_files": [
+    "D0026.conf",
+    "D0027.conf"
+  ],
+  "rows": [
+    {
+      "comparison": {
+        "base": 8528,
+        "canonical_state_map_sha256": "dbbff8b37c032c6aa8b539a4cb4d85d2e0cbaafbc119f4af04d9b278fe393715",
+        "dual_sha256": "bf9bd1bbfd56a64a61ba9c553bf44ea9d625f5d6d3aa01d5f525070cabd64ae2",
+        "final": 66430,
+        "states": 66430,
+        "status": "equal"
+      },
+      "configuration_sha256": "27ba63eb806da568a60365e17f8af8dd0524fc918326539203c609f52388f7bd",
+      "file": "D0034.conf",
+      "replay": {
+        "certification": "experimental=true closure=complete states=66430 base=8528 blocked=57902 unknown=0 rounds=11 nodes=331901 pairings=6677864",
+        "certification_exit": 0,
+        "diagnostic": "",
+        "proof_sha256": "2b5e1fa341ad180b28ad2b431f6883f6fdf0ac552c3bf9e697985ff4360e75ac",
+        "replay_exit": 0,
+        "status": "complete",
+        "verification": "experimental=true verified=true coverage=complete states=66430 covered=66430"
+      }
+    },
+    {
+      "comparison": {
+        "base": 8442,
+        "canonical_state_map_sha256": "f6f6fce1dd3dc44f3fc04c3038ea0f880cc3f8d41ca50b3f9c70bb022e88be38",
+        "dual_sha256": "91107c8b841700e4fc53aa6179388b273edcde58383798a64d6ab4973c5f9d33",
+        "final": 66430,
+        "states": 66430,
+        "status": "equal"
+      },
+      "configuration_sha256": "7c0973d89ee6d012c29ce9fa65106cea8924c20778d583a0c42e0496490a4b06",
+      "file": "D0035.conf",
+      "replay": {
+        "certification": "experimental=true closure=complete states=66430 base=8442 blocked=57988 unknown=0 rounds=12 nodes=343153 pairings=7816751",
+        "certification_exit": 0,
+        "diagnostic": "",
+        "proof_sha256": "642abc13d9c7bb09ee6bd9dc90e5ca8ba0b78de198c04ae94a91ca7b33c588a2",
+        "replay_exit": 0,
+        "status": "complete",
+        "verification": "experimental=true verified=true coverage=complete states=66430 covered=66430"
+      }
+    },
+    {
+      "comparison": {
+        "base": 10205,
+        "canonical_state_map_sha256": "3d9109b0093aed3696578f08d5bc051917acf3f7f17167febdfe9789807232f2",
+        "dual_sha256": "9404d418a8e262bffddfd29c15b7b2686f3e640e06b4ecd0abd4c78fe6011671",
+        "final": 66430,
+        "states": 66430,
+        "status": "equal"
+      },
+      "configuration_sha256": "e090e3ef0ff0e6d0cf05e88a634a4d134c1b98a1c94190cf2191542005eacfe9",
+      "file": "D0036.conf",
+      "replay": {
+        "certification": "experimental=true closure=complete states=66430 base=10205 blocked=56225 unknown=0 rounds=9 nodes=405380 pairings=6478971",
+        "certification_exit": 0,
+        "diagnostic": "",
+        "proof_sha256": "770b2af7ebc811e844542a795fbcffe606ae9e299ad4ad4c53037442bfcd6c5c",
+        "replay_exit": 0,
+        "status": "complete",
+        "verification": "experimental=true verified=true coverage=complete states=66430 covered=66430"
+      }
+    },
+    {
+      "comparison": {
+        "base": 10095,
+        "canonical_state_map_sha256": "c04555f9ceaf99d3cce28e549e53c506bea9e8371ed4f841c23ea6eeb2c99be4",
+        "dual_sha256": "5d9b2b6ddbe04c0cfdaa2602d7af2a4b4b1dec17e53417dc0a24190bf006b801",
+        "final": 66430,
+        "states": 66430,
+        "status": "equal"
+      },
+      "configuration_sha256": "5c8abeb198d97a3c5ef121dfff79d53ab3c6efb3c6f5db68ea4403d28a068213",
+      "file": "D0037.conf",
+      "replay": {
+        "certification": "experimental=true closure=complete states=66430 base=10095 blocked=56335 unknown=0 rounds=9 nodes=381582 pairings=6562467",
+        "certification_exit": 0,
+        "diagnostic": "",
+        "proof_sha256": "2fd89f3b2c096ceb4c1d64a43e7dc2f121a6311a10e07088902917e9d3109701",
+        "replay_exit": 0,
+        "status": "complete",
+        "verification": "experimental=true verified=true coverage=complete states=66430 covered=66430"
+      }
+    },
+    {
+      "comparison": {
+        "base": 8637,
+        "canonical_state_map_sha256": "257a41a220d22d55de974c213342a831e7d9d55388998147a45d2d596b8122cd",
+        "dual_sha256": "c4bb8892ea733a6c63107a74cc3d0bc9d97c2b0a7542d729806f5e2b5abc526f",
+        "final": 66430,
+        "states": 66430,
+        "status": "equal"
+      },
+      "configuration_sha256": "dd78aa1c4739248c99fbe62948f253e9508a90b2efc603cdec02cecebbc279a2",
+      "file": "D0038.conf",
+      "replay": {
+        "certification": "experimental=true closure=complete states=66430 base=8637 blocked=57793 unknown=0 rounds=9 nodes=349034 pairings=6062955",
+        "certification_exit": 0,
+        "diagnostic": "",
+        "proof_sha256": "b8c49bd8c709579c2bf663a4fc6b2ca4481c94b27fb865ca4a8d29699680bda7",
+        "replay_exit": 0,
+        "status": "complete",
+        "verification": "experimental=true verified=true coverage=complete states=66430 covered=66430"
+      }
+    },
+    {
+      "comparison": {
+        "base": 8134,
+        "canonical_state_map_sha256": "6dbede50500f87016a1b6cff43d5e50f2a018ac68f24f8be629984c3d17e0196",
+        "dual_sha256": "5117eed58765f93467facd1d94bb49256dbd82798fd218f19bbd2ae05f7e7533",
+        "final": 66430,
+        "states": 66430,
+        "status": "equal"
+      },
+      "configuration_sha256": "1007abd140fe23267b4cbb2ff5d5375b30e384cff716ea53be6ac62f47fed274",
+      "file": "D0189.conf",
+      "replay": {
+        "certification": "experimental=true closure=complete states=66430 base=8134 blocked=58296 unknown=0 rounds=15 nodes=337087 pairings=9985887",
+        "certification_exit": 0,
+        "diagnostic": "",
+        "proof_sha256": "e045427a826b25ce1d7f418e1dd2bcd045dd7c72ed52d3859f47b773c5b4b610",
+        "replay_exit": 0,
+        "status": "complete",
+        "verification": "experimental=true verified=true coverage=complete states=66430 covered=66430"
+      }
+    },
+    {
+      "comparison": {
+        "base": 8134,
+        "canonical_state_map_sha256": "e1101d7f488d29f956b43dbf0013682c3ee24ebb527288412b1de37237d4c44a",
+        "dual_sha256": "3dfd67b3b928b6f1054bfab2cbadc137e433e746ecb720fc1dac1d2a0e549d62",
+        "final": 66430,
+        "states": 66430,
+        "status": "equal"
+      },
+      "configuration_sha256": "c68233f5052e1eccf4dfe3dffdefbcb21041345cee5c18b0910b6d2808936397",
+      "file": "D0190.conf",
+      "replay": {
+        "certification": "experimental=true closure=complete states=66430 base=8134 blocked=58296 unknown=0 rounds=15 nodes=329656 pairings=10184718",
+        "certification_exit": 0,
+        "diagnostic": "",
+        "proof_sha256": "5274e7cd52f8309acbb2562f83228957988e3d0ff1f5f98fc78209ab519a52de",
+        "replay_exit": 0,
+        "status": "complete",
+        "verification": "experimental=true verified=true coverage=complete states=66430 covered=66430"
+      }
+    },
+    {
+      "comparison": {
+        "base": 8669,
+        "canonical_state_map_sha256": "faf696b8d8614c69f5aaf39e53381561a62578a02a3d328a12a06ce70d73aea0",
+        "dual_sha256": "52965587eae36e2cf959ce0675abdcdd4a428da79986c69dce412a544604dad5",
+        "final": 66430,
+        "states": 66430,
+        "status": "equal"
+      },
+      "configuration_sha256": "5db0acd0c0e52f86ebfef91d98838de23f2b77fb1a2c7833a82448afb131a489",
+      "file": "D0191.conf",
+      "replay": {
+        "certification": "experimental=true closure=complete states=66430 base=8669 blocked=57761 unknown=0 rounds=13 nodes=348853 pairings=9679293",
+        "certification_exit": 0,
+        "diagnostic": "",
+        "proof_sha256": "935deb8f4c0fe0b33c65fb8155a93ec80be743e31795e5d422ca1864876abdad",
+        "replay_exit": 0,
+        "status": "complete",
+        "verification": "experimental=true verified=true coverage=complete states=66430 covered=66430"
+      }
+    },
+    {
+      "comparison": {
+        "base": 8633,
+        "canonical_state_map_sha256": "39daa72fd4e55ba34236e196b7ff5636530241e8905572594c6044d6ffc8d12a",
+        "dual_sha256": "d9a5a17ede8b74c841f65cc980483755df5c2adf3a031fdb577043654ae1943c",
+        "final": 66430,
+        "states": 66430,
+        "status": "equal"
+      },
+      "configuration_sha256": "ce340592bcf3a615847e210f787f3ed56e7519e1a80706ee605ccf03ab1a371e",
+      "file": "D0192.conf",
+      "replay": {
+        "certification": "experimental=true closure=complete states=66430 base=8633 blocked=57797 unknown=0 rounds=13 nodes=362184 pairings=9673988",
+        "certification_exit": 0,
+        "diagnostic": "",
+        "proof_sha256": "6a596e9954d4b40ebd1950e06288cd285ad561763eda31546cc51ea145d72e29",
+        "replay_exit": 0,
+        "status": "complete",
+        "verification": "experimental=true verified=true coverage=complete states=66430 covered=66430"
+      }
+    },
+    {
+      "comparison": {
+        "base": 9347,
+        "canonical_state_map_sha256": "c8d87a97a9d08300ea805454dd452cfdaa5d3c1106be22ba901840b1063373d6",
+        "dual_sha256": "690e53b20619b97bbe5d43ad09a29f1852acb00ba310c347ab0a5c387cfe6f9e",
+        "final": 66430,
+        "states": 66430,
+        "status": "equal"
+      },
+      "configuration_sha256": "fb7a5a36b4221e061d817f9f805e229c0c8ebe3c2b2c37cfacd96b8ec2fe9f4e",
+      "file": "D0198.conf",
+      "replay": {
+        "certification": "experimental=true closure=complete states=66430 base=9347 blocked=57083 unknown=0 rounds=14 nodes=351983 pairings=9274992",
+        "certification_exit": 0,
+        "diagnostic": "",
+        "proof_sha256": "c54b6cfac6e5f55abc3f18a2d2daea4504e25ed5be7ea671243299d7474f2ab1",
+        "replay_exit": 0,
+        "status": "complete",
+        "verification": "experimental=true verified=true coverage=complete states=66430 covered=66430"
+      }
+    },
+    {
+      "comparison": {
+        "base": 10008,
+        "canonical_state_map_sha256": "cb0fc6e4c711d398c53a12d89b555f0e751bd380354eea196e744324c52b211d",
+        "dual_sha256": "9245b6b24b0f59c2f249e092797756d36a98b89c31816c2c24e7e4d7eb2f6957",
+        "final": 66430,
+        "states": 66430,
+        "status": "equal"
+      },
+      "configuration_sha256": "c77431115d6f71c1475be1e597f6045d4b702288b65783dd76fab15303de706c",
+      "file": "D0199.conf",
+      "replay": {
+        "certification": "experimental=true closure=complete states=66430 base=10008 blocked=56422 unknown=0 rounds=8 nodes=387377 pairings=5517816",
+        "certification_exit": 0,
+        "diagnostic": "",
+        "proof_sha256": "35cc6f2ff19045399cb9bc50c66ba7221d60703ba72626042647fe2f2879a43d",
+        "replay_exit": 0,
+        "status": "complete",
+        "verification": "experimental=true verified=true coverage=complete states=66430 covered=66430"
+      }
+    },
+    {
+      "comparison": {
+        "base": 9935,
+        "canonical_state_map_sha256": "6c26aace85c6d00f6df2a6e578d09491fc7aa6679f1122370af14c9c16adce5a",
+        "dual_sha256": "c9260a12e31ab757291b7bdd04a1fb8b81d7650a8e46311ecb8fabf0797f8fb1",
+        "final": 66430,
+        "states": 66430,
+        "status": "equal"
+      },
+      "configuration_sha256": "40209f1724a159bab4be0204ac88987424855368b2ee10b06ae5f53b2c546dc7",
+      "file": "D0200.conf",
+      "replay": {
+        "certification": "experimental=true closure=complete states=66430 base=9935 blocked=56495 unknown=0 rounds=8 nodes=355061 pairings=5961270",
+        "certification_exit": 0,
+        "diagnostic": "",
+        "proof_sha256": "fade303ccb036e33822e21277e977a421a4e9798d2f15501a73fe7a95cc258b0",
+        "replay_exit": 0,
+        "status": "complete",
+        "verification": "experimental=true verified=true coverage=complete states=66430 covered=66430"
+      }
+    },
+    {
+      "comparison": {
+        "base": 8790,
+        "canonical_state_map_sha256": "8ca146e908ed8357bd62c604db98375c3b0896cf61df7942ad0a74d13cbdf92f",
+        "dual_sha256": "8d099a4861df7e59f889d0cd14653795c907cddc1d7d199bca89f55ec5ed516c",
+        "final": 66430,
+        "states": 66430,
+        "status": "equal"
+      },
+      "configuration_sha256": "3a0e389d5c1d842a5ed1f5c25f9f9e10e205dc37812a3d2ea18e9b2092985350",
+      "file": "D0217.conf",
+      "replay": {
+        "certification": "experimental=true closure=complete states=66430 base=8790 blocked=57640 unknown=0 rounds=10 nodes=355219 pairings=6939287",
+        "certification_exit": 0,
+        "diagnostic": "",
+        "proof_sha256": "399f8d537ee75fbb1aaa9c86c61b1dbed3cb62f8db83b55e142f16a1de783e45",
+        "replay_exit": 0,
+        "status": "complete",
+        "verification": "experimental=true verified=true coverage=complete states=66430 covered=66430"
+      }
+    },
+    {
+      "comparison": {
+        "base": 8872,
+        "canonical_state_map_sha256": "5f2b4474e61d4d55d34ef223d8f3e498d0d4db9cff99ee918cebd1766321639b",
+        "dual_sha256": "b10730580ab5909e572c27da544ab65d665035ddf50d3975a3c1f040e32a0847",
+        "final": 66430,
+        "states": 66430,
+        "status": "equal"
+      },
+      "configuration_sha256": "7d08491e115373f7b522c811e78744277b9f691e2d31362a16f633bacf3671de",
+      "file": "D0218.conf",
+      "replay": {
+        "certification": "experimental=true closure=complete states=66430 base=8872 blocked=57558 unknown=0 rounds=11 nodes=347085 pairings=7078265",
+        "certification_exit": 0,
+        "diagnostic": "",
+        "proof_sha256": "3073c1d6233b54e09ef2f8160391e566d2d0af9c7d369bc5826cd770f8533ab7",
+        "replay_exit": 0,
+        "status": "complete",
+        "verification": "experimental=true verified=true coverage=complete states=66430 covered=66430"
+      }
+    },
+    {
+      "comparison": {
+        "base": 8866,
+        "canonical_state_map_sha256": "232f6660b0ce5eccd848bcc14e1b3783f95bd23e03c88cf8bf641acdfd141f63",
+        "dual_sha256": "1e78bbea4cf07c2136ba9f3e4545cf1e81313fa4cd17d952fb1c8a8a0b9f515a",
+        "final": 66430,
+        "states": 66430,
+        "status": "equal"
+      },
+      "configuration_sha256": "343bf565f193c1981702d1b0fe169d5bd919e4918ef6ec789b6f7265e19027d3",
+      "file": "D0219.conf",
+      "replay": {
+        "certification": "experimental=true closure=complete states=66430 base=8866 blocked=57564 unknown=0 rounds=10 nodes=356642 pairings=6571651",
+        "certification_exit": 0,
+        "diagnostic": "",
+        "proof_sha256": "64f302af5cbee29bb4d072715be973520c11ec5c1bcddba04526989a09f9465a",
+        "replay_exit": 0,
+        "status": "complete",
+        "verification": "experimental=true verified=true coverage=complete states=66430 covered=66430"
+      }
+    },
+    {
+      "comparison": {
+        "base": 8767,
+        "canonical_state_map_sha256": "0f13e941a5289440f59e11f06d8c46f40484482b13593dddff599248fec5d44c",
+        "dual_sha256": "139c366c2ebc152d616f2b7e4f6d5f3ef359d1dba5b60cca5fea34ed13453e58",
+        "final": 66430,
+        "states": 66430,
+        "status": "equal"
+      },
+      "configuration_sha256": "d7282c01232e3b3ebe2203b1d052cf839287b0d5a3c47b5f8fce9671573cc78f",
+      "file": "D0220.conf",
+      "replay": {
+        "certification": "experimental=true closure=complete states=66430 base=8767 blocked=57663 unknown=0 rounds=11 nodes=353954 pairings=7437790",
+        "certification_exit": 0,
+        "diagnostic": "",
+        "proof_sha256": "2d6e24f037bcf66c32c558b7f843558f1b0eaffead7c264db614a7d6ae6a23e9",
+        "replay_exit": 0,
+        "status": "complete",
+        "verification": "experimental=true verified=true coverage=complete states=66430 covered=66430"
+      }
+    }
+  ],
+  "spdlog_commit": "6fa36017cfd5731d617e1a934f0e5ea9c4445b13",
+  "states_per_ring13_configuration": 66430,
+  "total_configurations_compared_and_replayed": 1087,
+  "total_states_compared_and_replayed": 20024518,
+  "unchecked_configurations": 7113,
+  "upstream_commit": "54726f6fc9611a4cd4a794a1d27dd51e3dcd778d",
+  "upstream_compiler": "g++-15 (Homebrew GCC 15.2.0_1) 15.2.0"
+}

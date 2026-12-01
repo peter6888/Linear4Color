@@ -1,0 +1,128 @@
+{
+  "claim": "All 7 eligible ring4..8 configurations compared and replayed; 8193 larger/unsupported configurations not checked.",
+  "comparison": {
+    "comparison_sha256": "8973f59c16bd8afa8f98589aac8ccd86ae5aadcc94905f13325404e5b4df3f47",
+    "corpus_revision": "c2ce7a96e35256201526e2abb51a39d04a588b53",
+    "counts": {
+      "equal": 7
+    },
+    "discovered": 8200,
+    "elapsed_seconds": 0.086274,
+    "eligible": 7,
+    "invalid_headers": [],
+    "local_probe_sha256": "a703b12e28689aa7620abde11166509d175965ab0b7ba69977150de543a8ef4c",
+    "offset": 0,
+    "rows": [
+      {
+        "base": 16,
+        "configuration_sha256": "d849e1d37b84fe8f37def9fbf292ead6de3a11c1d34c08b07d576d5dfaa022be",
+        "file": "D0000.conf",
+        "final": 31,
+        "states": 31,
+        "status": "equal"
+      },
+      {
+        "base": 39,
+        "configuration_sha256": "5a25f39fbc901852feb35f6ca4ad3416a5c555e808d6f0624257c2bfb8f97119",
+        "file": "D0001.conf",
+        "final": 91,
+        "states": 91,
+        "status": "equal"
+      },
+      {
+        "base": 111,
+        "configuration_sha256": "5d278bec12a56a3846b49d6d7781e990cea6fce480807eca71475d6b59968ae1",
+        "file": "D0002.conf",
+        "final": 274,
+        "states": 274,
+        "status": "equal"
+      },
+      {
+        "base": 100,
+        "configuration_sha256": "9943e40991fd36bc993fe525e2f2a930ba0c86ea883850d173ce756012777b19",
+        "file": "D0003.conf",
+        "final": 274,
+        "states": 274,
+        "status": "equal"
+      },
+      {
+        "base": 98,
+        "configuration_sha256": "8be840f6bb62324656880e63c18c797209720e80ece856d2b770c3ce71d6ed0d",
+        "file": "D0004.conf",
+        "final": 274,
+        "states": 274,
+        "status": "equal"
+      },
+      {
+        "base": 104,
+        "configuration_sha256": "aa81ea411bb7a47f1918ece8b790cd465230b51dd4255dc263e3a3306e500829",
+        "file": "D0007.conf",
+        "final": 274,
+        "states": 274,
+        "status": "equal"
+      },
+      {
+        "base": 95,
+        "configuration_sha256": "26a10f84d0f61f42c873eb8349f28215d75d7e1e6a632ea479c65f8f7940eaad",
+        "file": "D0040.conf",
+        "final": 274,
+        "states": 274,
+        "status": "equal"
+      }
+    ],
+    "runner_sha256": "eacd60029b44b2287a2d5c57b622a2429669c497d1558c4b3f5fcda45bf712cc",
+    "scope": "ring4_8_filename_window",
+    "selected": 7,
+    "selected_files": [
+      "D0000.conf",
+      "D0001.conf",
+      "D0002.conf",
+      "D0003.conf",
+      "D0004.conf",
+      "D0007.conf",
+      "D0040.conf"
+    ],
+    "timeout_per_subprocess": 30,
+    "unsupported": 8193,
+    "upstream_probe_sha256": "a444f62984e47a4fb0d86af7cbd96282a8c535dab4abec1af44ce8ed0a57f8b2"
+  },
+  "parent_commit": "bdc75038ce75da4dd4844741ca8578ab6d9ba476",
+  "replayed_proofs": [
+    {
+      "file": "D0000.conf",
+      "proof_sha256": "2ec2f4df0e2095afd2e81162a56cb607ca3684cbc28818535cc8c1f4c538de0e",
+      "verification": "experimental=true verified=true coverage=complete states=31 covered=31"
+    },
+    {
+      "file": "D0001.conf",
+      "proof_sha256": "ba557d021d14f63acc29a1380a0b7bb584c35d6d9fd931ba8e33c0d600759645",
+      "verification": "experimental=true verified=true coverage=complete states=91 covered=91"
+    },
+    {
+      "file": "D0002.conf",
+      "proof_sha256": "67103d86371e0132623563388c05cb4c5dc61918efd040f0fc9abc459593feeb",
+      "verification": "experimental=true verified=true coverage=complete states=274 covered=274"
+    },
+    {
+      "file": "D0003.conf",
+      "proof_sha256": "5337085a9f8915705f1b0fa64495bd717a5c4df74a034747ac269cb81cfb99a0",
+      "verification": "experimental=true verified=true coverage=complete states=274 covered=274"
+    },
+    {
+      "file": "D0004.conf",
+      "proof_sha256": "82f9c8918810084f4b4e254f9e9e73a522e771dc5ee1aa491fa387dbc173481d",
+      "verification": "experimental=true verified=true coverage=complete states=274 covered=274"
+    },
+    {
+      "file": "D0007.conf",
+      "proof_sha256": "8b26328dec3503d6fc44b4872e8c00751ec82f3d2056f8acc6a8f4e7f5874e25",
+      "verification": "experimental=true verified=true coverage=complete states=274 covered=274"
+    },
+    {
+      "file": "D0040.conf",
+      "proof_sha256": "5b6b294c3c6ab96ea3e6f5928043f6c5e189b64e3459253386cbabc3ae10d1c0",
+      "verification": "experimental=true verified=true coverage=complete states=274 covered=274"
+    }
+  ],
+  "upstream_commit": "54726f6fc9611a4cd4a794a1d27dd51e3dcd778d"
+}

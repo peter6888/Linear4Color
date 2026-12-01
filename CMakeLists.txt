@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(Linear4Color VERSION 0.7.0 LANGUAGES CXX)
+project(Linear4Color VERSION 0.8.0 LANGUAGES CXX)
 if(POLICY CMP0167)
   cmake_policy(SET CMP0167 NEW)
 endif()
@@ -163,4 +163,9 @@ if(Python3_Interpreter_FOUND)
   add_test(NAME consistency_cli COMMAND ${Python3_EXECUTABLE}
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/consistency_cli_test.py
     $<TARGET_FILE:l4c_consistency> ${CMAKE_CURRENT_SOURCE_DIR}/examples)
+endif()
+
+if(Python3_Interpreter_FOUND)
+  add_test(NAME comparison_batch COMMAND ${Python3_EXECUTABLE}
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/batch_compare_test.py)
 endif()

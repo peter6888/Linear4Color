@@ -1,0 +1,223 @@
+{
+  "completed_batches": [
+    {
+      "comparison_sha256": "3066767a0500bea1dc0b9ce14cbed2dbcd449294b95b6b5b8bb7cadc2bbf73e6",
+      "corpus_revision": "c2ce7a96e35256201526e2abb51a39d04a588b53",
+      "counts": {
+        "equal": 2
+      },
+      "discovered": 8200,
+      "elapsed_seconds": 4.577459,
+      "eligible": 210,
+      "invalid_headers": [],
+      "local_probe_sha256": "f63e4d9225543d4a740638d54031bdad6151569dc413d405f975a646e0d24780",
+      "matchings_per_exhaustive_pass": 305767,
+      "max_matchings_per_state_and_fixed_color": 42,
+      "offset": 0,
+      "outside_ring_window": 861,
+      "proof_timeout_per_subprocess": 30,
+      "replay_counts": {
+        "complete": 2
+      },
+      "ring": 11,
+      "rows": [
+        {
+          "base": 1430,
+          "canonical_state_map_sha256": "c4d746df2f4588bb52bea06220415370a505614fd6221e155f736f7e50fd1ed5",
+          "certification": "experimental=true closure=complete states=7381 base=1430 blocked=5951 unknown=0 rounds=11 nodes=36620 pairings=392960",
+          "certification_exit": 0,
+          "certification_seconds": 3.740151,
+          "configuration_sha256": "24f91e3c25cd9e16cc13568ac64eb3b05c80b0e88f222ef4137dd7f97c20f94d",
+          "dual_sha256": "d6f7813dfb7409a109e91d2079a751c2527880c6cd53e0d3151007a3882826e0",
+          "file": "D0017.conf",
+          "final": 7381,
+          "proof_sha256": "c8c463128e08798cbbea939c31fb3e784acace3b6e2caabc25868dab0561c316",
+          "replay_exit": 0,
+          "states": 7381,
+          "status": "equal",
+          "verification": "experimental=true verified=true coverage=complete states=7381 covered=7381",
+          "verification_seconds": 0.543051
+        },
+        {
+          "base": 1582,
+          "canonical_state_map_sha256": "8a0114169e517cb2442f5ddb52b38cf46a6991cbf71fce81030c1e8b4d334684",
+          "certification": "experimental=true closure=complete states=7381 base=1582 blocked=5799 unknown=0 rounds=9 nodes=39905 pairings=375759",
+          "certification_exit": 0,
+          "certification_seconds": 3.468692,
+          "configuration_sha256": "fd6117b6869daedda868f61c109d678103e671d95dd07dca91a8cccaa2cefbfb",
+          "dual_sha256": "4061f228577a7337ede1a9c85e4fa2e8ad2f4941c106e9ef2271d9322177b0aa",
+          "file": "D0018.conf",
+          "final": 7381,
+          "proof_sha256": "9081e3265102e27478fb8b90067fb2a2ecae316cbcc2c1861d0584065a7bb7d6",
+          "replay_exit": 0,
+          "states": 7381,
+          "status": "equal",
+          "verification": "experimental=true verified=true coverage=complete states=7381 covered=7381",
+          "verification_seconds": 0.556548
+        }
+      ],
+      "runner_sha256": "af01e586ee2ce2eaeda5d434dba6f374eeb2c2cc7dab6c12060b64a10401fb47",
+      "scope": "ring11_11_filename_window",
+      "selected": 2,
+      "selected_files": [
+        "D0017.conf",
+        "D0018.conf"
+      ],
+      "timeout_per_subprocess": 30.0,
+      "unsupported": 7129,
+      "upstream_probe_sha256": "abbc24c519ee8d71fd7d91daa6f29704c6195f876663c2370fd9a6b0fa359458"
+    },
+    {
+      "comparison_sha256": "3066767a0500bea1dc0b9ce14cbed2dbcd449294b95b6b5b8bb7cadc2bbf73e6",
+      "corpus_revision": "c2ce7a96e35256201526e2abb51a39d04a588b53",
+      "counts": {
+        "equal": 2
+      },
+      "discovered": 8200,
+      "elapsed_seconds": 34.736907,
+      "eligible": 779,
+      "invalid_headers": [],
+      "local_probe_sha256": "f63e4d9225543d4a740638d54031bdad6151569dc413d405f975a646e0d24780",
+      "matchings_per_exhaustive_pass": 1366399,
+      "max_matchings_per_state_and_fixed_color": 132,
+      "offset": 0,
+      "outside_ring_window": 292,
+      "pairing_budget": 5000000,
+      "proof_timeout_per_subprocess": 120,
+      "replay_counts": {
+        "complete": 2
+      },
+      "ring": 12,
+      "rows": [
+        {
+          "base": 3350,
+          "canonical_state_map_sha256": "1882266dae807f34d1d0642af8ae93b5605586b48ff34adb099a69f4e3f4353a",
+          "certification": "experimental=true closure=complete states=22144 base=3350 blocked=18794 unknown=0 rounds=13 nodes=105119 pairings=2248663",
+          "certification_exit": 0,
+          "certification_seconds": 25.450704,
+          "configuration_sha256": "aa40629ac0c781062f984fdf6de81fb94781c2c99388757003e5f1d207d5a0e9",
+          "dual_sha256": "339f63323c5f75971dc292b7445d09550a213d219d9feea7f441df3694a032fe",
+          "file": "D0026.conf",
+          "final": 22144,
+          "proof_sha256": "d9746244de6cf336353afd7836223f145d6611e35679bdee9e5faac9fc25b897",
+          "replay_exit": 0,
+          "states": 22144,
+          "status": "equal",
+          "verification": "experimental=true verified=true coverage=complete states=22144 covered=22144",
+          "verification_seconds": 3.219666
+        },
+        {
+          "base": 3350,
+          "canonical_state_map_sha256": "23314df32f703c095bf3713510afe44b6adb5f8184da749811072c8a8a12ead4",
+          "certification": "experimental=true closure=complete states=22144 base=3350 blocked=18794 unknown=0 rounds=13 nodes=105277 pairings=2255491",
+          "certification_exit": 0,
+          "certification_seconds": 25.02043,
+          "configuration_sha256": "df81b3876225ac2154bdc9b39aa107c9f3832a7686c7ea47477cc8a34fa734a5",
+          "dual_sha256": "fd870e8570345d0de46cb83532b210ba5de4eb87f5ca072a83a36dd681379cff",
+          "file": "D0027.conf",
+          "final": 22144,
+          "proof_sha256": "40dba5c4c2d36aa7461e4c480f5a7e20f774d21b91528a0d9b35de3631f3353c",
+          "replay_exit": 0,
+          "states": 22144,
+          "status": "equal",
+          "verification": "experimental=true verified=true coverage=complete states=22144 covered=22144",
+          "verification_seconds": 3.155742
+        }
+      ],
+      "runner_sha256": "af01e586ee2ce2eaeda5d434dba6f374eeb2c2cc7dab6c12060b64a10401fb47",
+      "scope": "ring12_12_filename_window",
+      "selected": 2,
+      "selected_files": [
+        "D0026.conf",
+        "D0027.conf"
+      ],
+      "timeout_per_subprocess": 120.0,
+      "unsupported": 7129,
+      "upstream_probe_sha256": "abbc24c519ee8d71fd7d91daa6f29704c6195f876663c2370fd9a6b0fa359458"
+    }
+  ],
+  "corpus_revision": "c2ce7a96e35256201526e2abb51a39d04a588b53",
+  "current_certificate_cli_sha256": "00987231d5fb172c24ec61bfec699677426d65cadd1b4fe4437b5b66b845e2c4",
+  "default_ring12_attempt": {
+    "comparison": {
+      "comparison_sha256": "8973f59c16bd8afa8f98589aac8ccd86ae5aadcc94905f13325404e5b4df3f47",
+      "corpus_revision": "c2ce7a96e35256201526e2abb51a39d04a588b53",
+      "counts": {
+        "resource_limit": 2
+      },
+      "discovered": 8200,
+      "elapsed_seconds": 16.127359,
+      "eligible": 779,
+      "invalid_headers": [],
+      "local_probe_sha256": "a0c9d72dcd2bc040e43a84d358bdbb31f319f8f7ca88961714dbab18de4acc93",
+      "offset": 0,
+      "outside_ring_window": 292,
+      "rows": [
+        {
+          "configuration_sha256": "aa40629ac0c781062f984fdf6de81fb94781c2c99388757003e5f1d207d5a0e9",
+          "diagnostic": "consistency closure reached a resource limit\n",
+          "file": "D0026.conf",
+          "returncode": 3,
+          "status": "resource_limit"
+        },
+        {
+          "configuration_sha256": "df81b3876225ac2154bdc9b39aa107c9f3832a7686c7ea47477cc8a34fa734a5",
+          "diagnostic": "consistency closure reached a resource limit\n",
+          "file": "D0027.conf",
+          "returncode": 3,
+          "status": "resource_limit"
+        }
+      ],
+      "runner_sha256": "aa4c826f42fb7a6f5b5d8639ba9989c8d6eb0368bd51208b72f174d4d5e9ae82",
+      "scope": "ring12_12_filename_window",
+      "selected": 2,
+      "selected_files": [
+        "D0026.conf",
+        "D0027.conf"
+      ],
+      "timeout_per_subprocess": 30.0,
+      "unsupported": 7129,
+      "upstream_probe_sha256": "abbc24c519ee8d71fd7d91daa6f29704c6195f876663c2370fd9a6b0fa359458"
+    },
+    "pairing_budget": 1000000,
+    "replays": [
+      {
+        "certification": "experimental=true closure=budget_limit states=22144 base=3350 blocked=18794 unknown=0 rounds=4 nodes=105119 pairings=1000000",
+        "certification_exit": 3,
+        "certification_seconds": 11.03438,
+        "file": "D0026.conf",
+        "proof_sha256": "b089823970aa09b2c4438dceef8aa0582e4f82c230b6a38ff54692f168983e25",
+        "replay_exit": 2,
+        "status": "partial",
+        "verification": "experimental=true verified=true coverage=partial states=22144 covered=9091",
+        "verification_seconds": 1.197045
+      },
+      {
+        "certification": "experimental=true closure=budget_limit states=22144 base=3350 blocked=18794 unknown=0 rounds=4 nodes=105277 pairings=1000000",
+        "certification_exit": 3,
+        "certification_seconds": 11.440351,
+        "file": "D0027.conf",
+        "proof_sha256": "fc9ca9edea22277605e44b83eb6e3e41589439244606f8f1bf12a20c2ec69264",
+        "replay_exit": 2,
+        "status": "partial",
+        "verification": "experimental=true verified=true coverage=partial states=22144 covered=9079",
+        "verification_seconds": 1.254566
+      }
+    ]
+  },
+  "local_compiler": "Apple clang version 21.0.0 (clang-2100.0.123.102)",
+  "new_configurations_compared_and_replayed": 4,
+  "new_states_compared_and_replayed": 59050,
+  "previous_report": "ring9_10_comparison_remainder.json",
+  "probe_source_sha256": {
+    "tools/local_consistency_probe.cpp": "f08e4d55d70e390db4e8b3892e561fa1d05a016df2b1589a11df55b61f6bee17",
+    "tools/upstream_consistency_probe.cpp": "7c23eefa079db3a64805b77df9ddf2e8c206764b6073ee7957a151a3b081cdeb"
+  },
+  "ring4_to_8_regression_equal": 7,
+  "spdlog_commit": "6fa36017cfd5731d617e1a934f0e5ea9c4445b13",
+  "total_configurations_compared_and_replayed": 86,
+  "total_states_compared_and_replayed": 220502,
+  "unchecked_configurations": 8114,
+  "upstream_commit": "54726f6fc9611a4cd4a794a1d27dd51e3dcd778d",
+  "upstream_compiler": "g++-15 (Homebrew GCC 15.2.0_1) 15.2.0"
+}
